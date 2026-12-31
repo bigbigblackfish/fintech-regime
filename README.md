@@ -65,7 +65,6 @@
 - 预警 WebSocket 为 ws://127.0.0.1:8003/ws/alerts，查询参数 token 携带登录令牌。工作台订阅的是同源代理 /ws/alerts。
 - 自研前端为 React，地址 http://127.0.0.1:<WEB_PORT>/（compose 默认 5173，本机 `.env` 常覆盖为 4888 等，生产部署为 80）。登录后默认打开该账号侧栏的第一项，三个内置账号现在都落在市场特征。导航分投研、研究、系统管理三组，菜单由登录后的 GET /feat/api/v1/auth/menus 按角色返回。投研组含市场特征、市场概况、跨资产读数、状态热力图、新闻研报、数据浏览器、国元数据。研究组按宏观研究、汇率研究、债券研究、商品研究、股票研究、模型库、交叉研究分页，读各层状态、特征目录与模型卡片。系统管理组含演示准备、数据接入、运行日志，接口文档在页脚。页面为浅底工作台，顶栏用深蓝。跨资产读数页内可切「完整依据 / 紧凑读数」，同一份库内指标；市场概况是公开与库内关键序列的一屏对照（最新收盘优先库内正式代码，缺日由公开轻量序列补上），新闻研报分财经新闻、公司公告、研究报告三栏，新闻读 ods_news，公告 PDF 在右侧预览，数据浏览器按库浏览时序，国元数据页读 gyzq_* 清洗表上的计算结果。右上角是用户菜单，含关于与技术栈页和退出；侧栏可折叠。
 - 登录用 JWT。演示账号是系统管理员 admin、分析师 analyst 与实习生 intern，口令在 .env 的 ADMIN_PASSWORD、ANALYST_PASSWORD 与 INTERN_PASSWORD，不写进代码，页面也不预填。实习生只看到投研组；分析师另可进研究组与演示准备、数据接入、运行日志；角色管理、账号管理、权限管理、LLM 配置、演示视频只对系统管理员开放。菜单可见性可在权限管理里按角色勾选。业务接口没有令牌时返回 401。/health、/ready、/docs 和登录接口不鉴权。
-- 系统管理的「LLM 配置」与「演示视频」页配合宿主机 agent（demo-video/agent，仅监听 127.0.0.1:8099）在网页上重建演示视频：填外部 API 的地址、KEY 与模型名，选音色与语速，可选 LLM 改写旁白，产物归档 demo-video/runs/，自动保留最近 3 版。
 - 限流默认 100 次 / 60 秒，超过返回 429。登录和健康检查不计入限额。这只说明限流存在，不是并发 100 已经达标。
 - 合规导出认登录令牌里的角色。分析师导出内部字段返回 200 并留下复核，实习生返回 403。
 - 各服务自带 OpenAPI，路径为 /docs。工作台页脚对分析师列出四个入口和 GraphQL 查询页，另有关于与技术栈入口。
@@ -409,15 +408,12 @@ tests/ 共 40 个测试文件，覆盖接入、时点、披露、特征、守卫
 | deploy/seed/realdata | 真实数据 ETL、质量探针、模型试算、跨资产采集 |
 | deploy/seed/backup | 备用采集链路（公开源）：日历补数、行情补缺、跨资产快照、宏观/新闻/研报/舆情代理采集与影子表提升，见 docs/17-备用数据链路设计方案.md |
 | packages/core | 统一数据模型、时点、血缘与调度中的领域定义 |
-| docs/00-目录结构.md | 文档与目录索引。进度与缺口以 docs/00-项目总览与TODO-v2.0.md 为准 |
+| docs/00-目录结构.md | 文档与目录索引 |
 | docs/23-交付审核-接口与数据表.md | 接口与存量审核要求与检查记录。脚本是 deploy/audit/check_delivery.sh |
 | deploy/audit/check_delivery.sh | 接口、表、存量行数审核。退出码 0 才算可直接使用 |
 | deploy/images/minio-minio-amd64.tar | MinIO 离线镜像，linux/amd64。Docker Hub 已下架，启动时优先加载 |
-| delivery/ | 交付与验收文档：技术方案提交稿（md/html）、方案.pdf、演示片与质检脚本、交付清单与数据一致性说明 |
-| AGENTS.md | 开发代理规则唯一权威来源：运行栈红线、ClickHouse 容量守卫、数据交付、前端与日志约定。.cursor/rules 与 CLAUDE.md 都是它的薄引用 |
-| mcp.json / mcp.json.example | MCP 网关注册与令牌，内部仓随库分发，example 为脱敏示例 |
-| demo-video/ | 演示视频制作：分镜、旁白、TTS 与渲染脚本，以及配合系统管理「演示视频」页的宿主机 agent |
-| deploy/gitea/ | 内部 Gitea 服务安装与账号管理脚本，含一键重置账号密码 |
+| AGENTS.md | 开发代理规则唯一权威来源：运行栈红线、ClickHouse 容量守卫、数据交付、前端与日志约定 |
+| mcp.json.example | MCP 网关注册脱敏模板；含凭据的 mcp.json 仅内部仓分发，不在本镜像 |
 
 ---
 
@@ -426,7 +422,6 @@ tests/ 共 40 个测试文件，覆盖接入、时点、披露、特征、守卫
 | 方向 | 当前 |
 | :--- | :--- |
 | 字段血缘 | 已有 field_lineage 与血缘接口 |
-| 架构决策记录（ADR） | 已有 docs/adr/，11 条决策，含实测依据与被弃替代方案 |
 | 时点正确性、合规引擎 | 平台自拟能力，已有接口 |
 | 特征平台化 | 特征服务提供目录查询 |
 | 质量修复建议 | 未做 |
@@ -437,7 +432,7 @@ tests/ 共 40 个测试文件，覆盖接入、时点、披露、特征、守卫
 
 ## 8. 获取代码与部署形态
 
-- **GitHub 公开镜像（外部以此为准）**：`git clone https://github.com/bigbigblackfish/fintech-regime.git`，默认分支 `main`，为单提交清洁快照：不含凭据四件套（`.env`、`mcp.json`、`configs/mcp_servers.json`、`demo-video/agent/config.json`）与演示成片。克隆后先 `cp .env.example .env` 按模板填写，再 `docker compose up -d`。
+- **GitHub 公开镜像（外部以此为准）**：`git clone https://github.com/bigbigblackfish/fintech-regime.git`，默认分支 `main`，为清洁快照：不含凭据四件套（`.env`、`mcp.json`、`configs/mcp_servers.json`、`demo-video/agent/config.json`）与演示成片。克隆后先 `cp .env.example .env` 按模板填写，再 `docker compose up -d`。
 - **内部 Gitea（局域网）**：含 `.env` 与已灌数据的可运行版，分支 `feature/lite-board-and-offline-bundle`；地址随 DHCP 漂移时以当前 origin 为准。外部不可达。
 - **离线包**：镜像 + 已灌好的库 + 带 `.git` 历史的源码检出，面向空机器一键导入，见 [Windows11离线包](docs/25-Windows11离线包.md)。
 - **生产部署**：对外 HTTP 80，见第 3.4 节与 [部署操作步骤指南](docs/51-主办方部署操作步骤指南.md)。
