@@ -1,0 +1,175 @@
+# ============================================================
+# 部署差异层（主办方服务器用）
+#
+# 用法：
+#   docker compose -f docker-compose.yml -f docker-compose.deploy.yml up -d --pull never
+#
+# 四类差异：
+#   1. 镜像标签：全部改为 <仓库>:${TAG}（团队标签，默认 guihuagao-v1）
+#   2. 端口收敛：对外只开 80（web），其余管理端口绑 127.0.0.1
+#   3. 去源码树：ingestion-worker 移除 .:/workspace（镜像内已 COPY 采集代码）
+#   4. 数据自动加载：三个 data-init 一次性容器（幂等、空库才导）
+#
+# ★ 镜像标签
+#   主办方要求「镜像带标签、不用 latest」。13 个镜像统一重打为 <仓库>:${TAG}，
+#   由 deploy/bundle/retag.sh 完成（保留原始 tag，并生成 tag-map.tsv 记录映射，
+#   上游版本仍可追溯）。换标签：TAG=xxx ./retag.sh，并在 .env 里设同一个 TAG。
+#
+# ★ 必须用 !override：
+#   Compose 对 ports / volumes 这类多值项是「追加」而不是替换
+#   （规范原文：ports, expose, external_links, dns, dns_search, tmpfs 为 concatenate），
+#   直接写列表会得到双份端口绑定（up 报 port is already allocated），
+#   以及「看起来删了其实还在」的源码挂载。!override 自 Compose 2.24 起支持，
+#   与主办方 2.27.0 兼容。
+# ============================================================
+name: fintech-regime
+
+services:
+
+  # ---------- 对外唯一入口 ----------
+  web:
+    image: "fintech-regime-web:${TAG:-guihuagao-v1}"
+    ports: !override
+      - "${WEB_PORT:-80}:5173"
+
+  # ---------- 存储层：只在本机回环暴露，供排障 ----------
+  clickhouse:
+    image: "clickhouse/clickhouse-server:${TAG:-guihuagao-v1}"
+    ports: !override
+      - "127.0.0.1:${CH_HTTP_PORT:-8123}:8123"
+
+  mysql:
+    image: "mysql:${TAG:-guihuagao-v1}"
+    ports: !override
+      - "127.0.0.1:3306:3306"
+
+  redis:
+    image: "redis:${TAG:-guihuagao-v1}"
+    ports: !override
+      - "127.0.0.1:6379:6379"
+
+  kafka:
+    image: "apache/kafka:${TAG:-guihuagao-v1}"
+    ports: !override
+      - "127.0.0.1:${KAFKA_PORT:-19092}:9092"
+
+  minio:
+    image: "minio/minio:${TAG:-guihuagao-v1}"
+    ports: !override
+      - "127.0.0.1:${MINIO_CONSOLE_PORT:-19001}:9001"
+      - "127.0.0.1:${MINIO_API_PORT:-19002}:9000"
+
+  flink-jobmanager:
+    image: "flink:${TAG:-guihuagao-v1}"
+    ports: !override
+      - "127.0.0.1:8081:8081"
+
+  flink-taskmanager:
+    image: "flink:${TAG:-guihuagao-v1}"
+
+  # ---------- 一次性准备容器 ----------
+  minio-image-init:
+    image: "docker:${TAG:-guihuagao-v1}"
+
+  flink-vol-init:
+    image: "flink:${TAG:-guihuagao-v1}"
+
+  kafka-init:
+    image: "apache/kafka:${TAG:-guihuagao-v1}"
+
+  minio-init:
+    image: "fintech-regime-ingestion-worker:${TAG:-guihuagao-v1}"
+
+  flink-init:
+    image: "flink:${TAG:-guihuagao-v1}"
+
+  # ---------- 业务服务 ----------
+  data-svc:
+    image: "fintech-regime-data-svc:${TAG:-guihuagao-v1}"
+    ports: !override
+      - "127.0.0.1:8001:8001"
+    # quartDB 改指 data/ 层；其余与主文件一致
+    volumes: !override
+      - ./configs/crossasset_targets.json:/app/configs/crossasset_targets.json:rw
+      - ./configs/mcp_servers.json:/app/configs/mcp_servers.json:ro
+      - ./mcp.json:/app/mcp.json:ro
+      - ./deploy/seed/realdata:/workspace/realdata:ro
+      - ./data/quartDB:/data/gyzq:ro
+
+  feature-svc:
+    image: "fintech-regime-feature-svc:${TAG:-guihuagao-v1}"
+    ports: !override
+      - "127.0.0.1:8002:8002"
+
+  alert-svc:
+    image: "fintech-regime-alert-svc:${TAG:-guihuagao-v1}"
+    ports: !override
+      - "127.0.0.1:8003:8003"
+
+  compliance-svc:
+    image: "fintech-regime-compliance-svc:${TAG:-guihuagao-v1}"
+    ports: !override
+      - "127.0.0.1:8004:8004"
+
+  ingestion-worker:
+    image: "fintech-regime-ingestion-worker:${TAG:-guihuagao-v1}"
+    # 关键差异：去掉 .:/workspace，部署机没有源码树。
+    # 镜像内 /workspace 已含 packages/core、deploy/seed/realdata、deploy/seed/backup、configs。
+    volumes: !override
+      - /var/run/docker.sock:/var/run/docker.sock
+
+  # ============================================================
+  # 数据自动加载（三个一次性容器，restart: "no"）
+  # 门条件：对应存储为「业务空」才导入；已有数据绝不重写（AGENTS §0-3）
+  # data/ 不存在时容器直接成功退出，不阻塞启动（纯镜像演练可用）
+  # ============================================================
+
+  mysql-data-init:
+    image: "mysql:${TAG:-guihuagao-v1}"
+    container_name: mysql-data-init
+    restart: "no"
+    networks: [regime-net]
+    depends_on:
+      mysql: { condition: service_healthy }
+    volumes:
+      - ./data/mysql:/data:ro
+      - ./deploy/bundle/data-init/mysql.sh:/init.sh:ro
+    environment:
+      MYSQL_HOST: mysql
+      MYSQL_USER: ${MYSQL_USER:-regime}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?必须通过 .env 提供}
+      MYSQL_DATABASE: regime
+    entrypoint: ["/bin/bash", "/init.sh"]
+
+  ch-data-init:
+    image: "clickhouse/clickhouse-server:${TAG:-guihuagao-v1}"
+    container_name: ch-data-init
+    restart: "no"
+    networks: [regime-net]
+    depends_on:
+      clickhouse: { condition: service_healthy }
+    volumes:
+      - ./data/clickhouse:/data:ro
+      - ./deploy/bundle/data-init/clickhouse.sh:/init.sh:ro
+    environment:
+      CH_HOST: clickhouse
+      CH_USER: ${CH_USER:-regime}
+      CH_PASSWORD: ${CH_PASSWORD:?必须通过 .env 提供}
+    entrypoint: ["/bin/bash", "/init.sh"]
+
+  minio-data-init:
+    # 复用 ingestion-worker 镜像（自带 minio SDK，无需联网装包）
+    image: "fintech-regime-ingestion-worker:${TAG:-guihuagao-v1}"
+    container_name: minio-data-init
+    restart: "no"
+    networks: [regime-net]
+    depends_on:
+      minio: { condition: service_healthy }
+    volumes:
+      - ./data/minio:/data:ro
+      - ./deploy/bundle/data-init/minio.py:/init.py:ro
+    environment:
+      MINIO_ENDPOINT: minio:9000
+      MINIO_USER: ${MINIO_USER:?必须通过 .env 提供}
+      MINIO_PASSWORD: ${MINIO_PASSWORD:?必须通过 .env 提供}
+    entrypoint: ["python3", "/init.py"]

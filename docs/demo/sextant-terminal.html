@@ -1,0 +1,3129 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>六分仪 SEXTANT · 市场信号与智能投研终端</title>
+<style>
+/* ============================================================
+   六分仪 SEXTANT — Design System
+   Tokens / Shell / Components
+   ============================================================ */
+:root{
+  --font-sans:"Inter","PingFang SC","HarmonyOS Sans SC","Microsoft YaHei",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --font-serif:"Songti SC","Source Han Serif SC","Noto Serif SC",Georgia,"Times New Roman",serif;
+  --font-mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
+
+  --ink:#0A1836;
+  --ink-2:#12234A;
+  --navy:#132D86;
+  --navy-600:#1E43A5;
+  --navy-500:#2E5AC8;
+  --navy-100:#E4EBFA;
+  --navy-50:#F2F6FD;
+
+  --gold:#F9BE00;
+  --gold-deep:#8C6700;
+  --gold-100:#FFF5D1;
+  --gold-50:#FFFBEC;
+
+  --canvas:#F1F4F9;
+  --panel:#FFFFFF;
+  --line:#DEE5F1;
+  --line-2:#EAEFF8;
+
+  --text:#0D1B33;
+  --text-2:#4C5C79;
+  --text-3:#5F6D85;
+
+  --up:#D32029;
+  --down:#0E9A6B;
+  --bull:#0C7C57;
+  --bear:#8C2416;
+  --chop:#B2761B;
+  --neutral:#5C6B7A;
+
+  --r-sm:6px;
+  --r:10px;
+  --r-lg:14px;
+  --sh-1:0 1px 2px rgba(13,27,51,.05);
+  --sh-2:0 1px 2px rgba(13,27,51,.05),0 14px 30px -20px rgba(13,27,51,.30);
+}
+
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;
+  background:var(--canvas);
+  color:var(--text);
+  font-family:var(--font-sans);
+  font-size:13.5px;
+  line-height:1.62;
+  font-variant-numeric:tabular-nums;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+a{color:var(--navy-600);text-decoration:none}
+h1,h2,h3,h4,p{margin:0}
+::selection{background:var(--gold-100);color:var(--ink)}
+:focus-visible{outline:2px solid var(--navy-500);outline-offset:2px;border-radius:4px}
+
+/* thin scrollbars */
+*::-webkit-scrollbar{width:9px;height:9px}
+*::-webkit-scrollbar-track{background:transparent}
+*::-webkit-scrollbar-thumb{background:#C9D4E6;border-radius:99px;border:2px solid transparent;background-clip:content-box}
+*::-webkit-scrollbar-thumb:hover{background:#AEBBD2;background-clip:content-box}
+
+/* ---------------- Shell ---------------- */
+.app{display:flex;flex-direction:column;height:100vh;overflow:hidden}
+
+.topbar{
+  position:relative;
+  flex:none;
+  height:64px;
+  display:flex;
+  align-items:center;
+  gap:18px;
+  padding:0 20px 0 18px;
+  color:#fff;
+  background:linear-gradient(104deg,#081428 0%,#0C1F49 42%,#132D86 100%);
+  border-bottom:1px solid rgba(255,255,255,.10);
+  z-index:40;
+}
+.topbar::after{
+  content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;
+  background:linear-gradient(90deg,var(--gold) 0%,rgba(249,190,0,.55) 18%,rgba(249,190,0,0) 46%);
+}
+.brand{display:flex;align-items:center;gap:11px;padding-right:16px}
+.brand-mark{
+  width:34px;height:34px;flex:none;border-radius:8px;
+  border:1px solid rgba(255,255,255,.22);
+  background:linear-gradient(150deg,rgba(255,255,255,.14),rgba(255,255,255,.02));
+  display:grid;place-items:center;
+}
+.brand-mark svg{width:19px;height:19px}
+.brand-text{display:flex;flex-direction:column;line-height:1.1}
+.brand-name{
+  font-family:var(--font-serif);
+  font-size:19px;font-weight:600;letter-spacing:.10em;color:#fff;
+}
+.brand-en{
+  font-family:var(--font-mono);
+  font-size:8.5px;letter-spacing:.30em;color:rgba(255,255,255,.70);margin-top:3px;
+}
+.topbar-div{width:1px;height:26px;background:rgba(255,255,255,.16)}
+.plat-name{font-size:12px;color:rgba(255,255,255,.86);letter-spacing:.06em}
+.plat-name b{font-weight:600;color:#fff;letter-spacing:.02em}
+
+.tb-spacer{flex:1}
+.tb-meta{display:flex;align-items:center;gap:14px}
+.linkstate{
+  display:inline-flex;align-items:center;gap:7px;
+  height:26px;padding:0 10px;border-radius:99px;
+  border:1px solid rgba(255,255,255,.16);
+  background:rgba(255,255,255,.06);
+  font-size:11.5px;color:rgba(255,255,255,.92);
+}
+.dot{width:6px;height:6px;border-radius:99px;background:var(--down);box-shadow:0 0 0 3px rgba(14,154,107,.20);flex:none}
+.dot--warn{background:var(--gold);box-shadow:0 0 0 3px rgba(249,190,0,.20)}
+.dot--off{background:#9AA6B8;box-shadow:none}
+
+.tb-search{
+  width:216px;height:32px;display:flex;align-items:center;gap:8px;
+  padding:0 10px;border-radius:8px;
+  border:1px solid rgba(255,255,255,.16);
+  background:rgba(255,255,255,.07);
+  color:rgba(255,255,255,.80);font-size:12px;
+  transition:background .16s,border-color .16s;
+}
+.tb-search:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.26)}
+.tb-search svg{width:14px;height:14px;flex:none;opacity:.8}
+.kbd{
+  margin-left:auto;font-family:var(--font-mono);font-size:10px;
+  padding:1px 5px;border-radius:4px;color:rgba(255,255,255,.92);
+  border:1px solid rgba(255,255,255,.20);background:rgba(255,255,255,.08);
+}
+.role-chip{
+  height:30px;display:inline-flex;align-items:center;gap:8px;
+  padding:0 10px 0 4px;border-radius:99px;
+  border:1px solid rgba(255,255,255,.18);
+  background:rgba(255,255,255,.07);
+  font-size:12px;color:#fff;
+}
+.avatar{
+  width:23px;height:23px;border-radius:99px;flex:none;
+  display:grid;place-items:center;font-size:10.5px;font-weight:600;
+  color:var(--ink);background:linear-gradient(160deg,#FFE07A,var(--gold));
+}
+.role-chip .role-name{color:rgba(255,255,255,.84);font-size:11px;padding-left:1px}
+.icon-btn-tb{
+  width:32px;height:32px;border-radius:8px;display:grid;place-items:center;
+  color:rgba(255,255,255,.80);border:1px solid transparent;
+}
+.icon-btn-tb:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.18)}
+.icon-btn-tb svg{width:17px;height:17px}
+
+/* ---------------- Body ---------------- */
+.body{flex:1;display:flex;min-height:0}
+
+.sidebar{
+  flex:none;width:236px;
+  background:var(--panel);
+  border-right:1px solid var(--line);
+  display:flex;flex-direction:column;
+  padding:16px 12px 10px;
+  overflow-y:auto;
+  transition:width .18s ease;
+}
+.nav-group{margin-bottom:16px}
+.nav-label{
+  font-size:9.5px;letter-spacing:.22em;color:#66748C;
+  padding:0 10px 6px;display:flex;align-items:center;gap:8px;
+}
+.nav-label::after{content:"";flex:1;height:1px;background:var(--line-2)}
+.nav-item{
+  position:relative;width:100%;height:36px;
+  display:flex;align-items:center;gap:10px;
+  padding:0 10px;margin-bottom:1px;
+  border-radius:8px;color:var(--text-2);font-size:13px;
+  transition:background .14s,color .14s;
+  text-align:left;
+}
+.nav-item svg{width:15px;height:15px;flex:none;opacity:.72}
+.nav-item:hover{background:var(--navy-50);color:var(--navy-600)}
+.nav-item:hover svg{opacity:1}
+.nav-item .badge{
+  margin-left:auto;font-size:10px;font-weight:600;color:var(--gold-deep);
+  background:var(--gold-100);border-radius:4px;padding:0 5px;line-height:15px;
+}
+.nav-item.is-active{
+  background:linear-gradient(90deg,#EDF3FD,#F7FAFF);
+  color:var(--navy);font-weight:600;
+}
+.nav-item.is-active svg{opacity:1;color:var(--navy)}
+.nav-item.is-active::before{
+  content:"";position:absolute;left:0;top:8px;bottom:8px;width:3px;
+  border-radius:0 3px 3px 0;background:var(--gold);
+}
+.side-foot{
+  margin-top:auto;padding:12px 10px 4px;border-top:1px solid var(--line-2);
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  font-size:10.5px;color:var(--text-3);
+}
+.side-foot .mono{font-family:var(--font-mono);font-size:10px}
+.collapse-btn{
+  width:26px;height:26px;border-radius:6px;display:grid;place-items:center;
+  color:var(--text-3);border:1px solid var(--line);background:#fff;
+}
+.collapse-btn:hover{color:var(--navy);border-color:#C6D3E8}
+.collapse-btn svg{width:13px;height:13px}
+
+body.nav-min .sidebar{width:64px;padding:16px 8px 10px}
+body.nav-min .nav-label{justify-content:center;padding:0 0 6px;font-size:0}
+body.nav-min .nav-label::after{display:none}
+body.nav-min .nav-item{justify-content:center;padding:0}
+body.nav-min .nav-item span,body.nav-min .nav-item .badge{display:none}
+body.nav-min .side-foot{display:none}
+
+.main{
+  flex:1;min-width:0;overflow-y:auto;overflow-x:hidden;
+  padding:24px 28px 40px;
+  scroll-behavior:smooth;
+}
+.screen{display:none}
+.screen.is-on{display:block;animation:fade .22s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){
+  .screen.is-on{animation:none}
+  *{transition-duration:.01ms!important;animation-duration:.01ms!important}
+}
+
+/* ---------------- Page head ---------------- */
+.page-head{
+  display:flex;align-items:flex-start;justify-content:space-between;gap:20px;
+  margin-bottom:18px;
+}
+.eyebrow{
+  display:flex;align-items:center;gap:7px;
+  font-family:var(--font-mono);font-size:10px;letter-spacing:.16em;
+  color:var(--text-3);text-transform:uppercase;margin-bottom:6px;
+}
+.eyebrow i{display:block;width:14px;height:1px;background:var(--gold);font-style:normal}
+.page-head h1{
+  font-size:21px;font-weight:600;color:var(--ink);letter-spacing:-.01em;
+  display:flex;align-items:center;gap:10px;
+}
+.page-desc{font-size:12px;color:var(--text-3);margin-top:4px;max-width:760px}
+.page-actions{display:flex;align-items:center;gap:8px;flex:none;padding-top:16px}
+
+/* ---------------- Cards & layout ---------------- */
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.g5{grid-template-columns:repeat(5,minmax(0,1fr))}
+.mt{margin-top:14px}
+
+.card{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:var(--r-lg);
+  box-shadow:var(--sh-1);
+  min-width:0;
+  position:relative;
+}
+.card-hd{
+  display:flex;align-items:flex-start;justify-content:space-between;gap:12px;
+  padding:14px 16px 10px;
+}
+.card-hd h3{font-size:13px;font-weight:600;color:var(--ink);letter-spacing:.01em}
+.card-hd .sub{font-size:11px;color:var(--text-3);margin-top:2px}
+.card-bd{padding:0 16px 16px}
+.card-hd + .card-bd{padding-top:2px}
+.card--flush .card-bd{padding:0}
+.card-tag{
+  font-size:10px;letter-spacing:.06em;color:var(--text-3);
+  border:1px solid var(--line);border-radius:5px;padding:1px 6px;
+  background:#FBFCFE;white-space:nowrap;
+}
+.card-tag--gold{color:var(--gold-deep);border-color:#F0DCA0;background:var(--gold-50)}
+.hair{height:1px;background:var(--line-2);margin:0 16px}
+
+/* ---------------- Buttons ---------------- */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  height:32px;padding:0 13px;border-radius:7px;
+  background:var(--navy);color:#fff;border:1px solid var(--navy);
+  font-size:12.5px;font-weight:500;white-space:nowrap;
+  transition:background .15s,border-color .15s,box-shadow .15s,transform .1s;
+}
+.btn:hover{background:var(--navy-600);border-color:var(--navy-600);box-shadow:0 4px 12px -6px rgba(19,45,134,.6)}
+.btn:active{transform:translateY(.5px)}
+.btn svg{width:14px;height:14px}
+.btn--ghost{background:#fff;color:var(--navy);border-color:#C9D6EB}
+.btn--ghost:hover{background:var(--navy-50);border-color:#A9BEE0;box-shadow:none}
+.btn--quiet{background:transparent;color:var(--text-2);border-color:var(--line)}
+.btn--quiet:hover{background:#F7F9FD;color:var(--navy);border-color:#C9D6EB;box-shadow:none}
+.btn--gold{background:linear-gradient(180deg,#FFD24A,var(--gold));color:#3A2A00;border-color:#E0AB00;font-weight:600}
+.btn--gold:hover{background:linear-gradient(180deg,#FFDC6E,#FFC81A);border-color:#C99A00}
+.btn--sm{height:27px;padding:0 10px;font-size:11.5px;border-radius:6px}
+.btn--xs{height:24px;padding:0 8px;font-size:11px;border-radius:5px}
+.btn[disabled]{opacity:.45;cursor:not-allowed;box-shadow:none;transform:none}
+.linkish{color:var(--navy-600);font-size:12px;border-bottom:1px solid transparent}
+.linkish:hover{border-bottom-color:#9FB6DC}
+.ghost-inline{color:var(--text-3);font-size:11.5px;padding:2px 4px;border-radius:4px}
+.ghost-inline:hover{color:var(--bear);background:#FBF1EF}
+
+.icon-btn{
+  width:27px;height:27px;border-radius:6px;display:inline-grid;place-items:center;
+  border:1px solid var(--line);background:#fff;color:var(--text-2);
+  transition:all .14s;
+}
+.icon-btn:hover{border-color:#B9C9E4;color:var(--navy);background:var(--navy-50)}
+.icon-btn svg{width:13px;height:13px}
+
+/* ---------------- Inputs ---------------- */
+input[type=text],input[type=date],input[type=password],select{
+  height:32px;padding:0 9px;border-radius:7px;
+  border:1px solid #D3DDED;background:#fff;font-size:12.5px;color:var(--text);
+  transition:border-color .14s,box-shadow .14s;
+}
+input:hover,select:hover{border-color:#BCCBE3}
+input:focus,select:focus{
+  outline:none;border-color:var(--navy-500);
+  box-shadow:0 0 0 3px rgba(46,90,200,.12);
+}
+input::placeholder{color:#A7B3C6}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-size:11px;color:var(--text-2);font-weight:500}
+.toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.toolbar .sep{width:1px;height:20px;background:var(--line);margin:0 3px}
+.tb-text{font-size:11px;color:var(--text-3)}
+
+/* segmented */
+.seg{display:inline-flex;align-items:center;background:#F0F4FA;border:1px solid var(--line);border-radius:7px;padding:2px;gap:2px}
+.seg button{
+  height:25px;padding:0 10px;border-radius:5px;font-size:11.5px;color:var(--text-2);
+  transition:all .14s;
+}
+.seg button:hover{color:var(--navy-600)}
+.seg button.is-on{background:#fff;color:var(--navy);font-weight:600;box-shadow:0 1px 2px rgba(13,27,51,.10)}
+
+/* filter pills */
+.pills{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.pills-label{font-size:11px;color:var(--text-3);margin-right:2px;letter-spacing:.02em}
+.pill{
+  height:27px;padding:0 11px;border-radius:99px;font-size:12px;
+  border:1px solid var(--line);background:#fff;color:var(--text-2);
+  transition:all .14s;
+}
+.pill:hover{border-color:#B9C9E4;color:var(--navy-600);background:var(--navy-50)}
+.pill.is-on{background:var(--navy);border-color:var(--navy);color:#fff;font-weight:500}
+.pill.is-on:hover{background:var(--navy-600)}
+
+/* ---------------- Pills / badges ---------------- */
+.tag{
+  display:inline-flex;align-items:center;gap:5px;
+  height:21px;padding:0 8px;border-radius:5px;
+  font-size:11px;font-weight:500;white-space:nowrap;line-height:1;
+}
+.tag--bull{color:var(--bull);background:#E9F5F0;border:1px solid #C6E5D9}
+.tag--bear{color:var(--bear);background:#FBEDEB;border:1px solid #EFD2CC}
+.tag--chop{color:var(--chop);background:#FDF4E4;border:1px solid #F0DEBB}
+.tag--neutral{color:var(--neutral);background:#F2F5F9;border:1px solid #DFE6F0}
+.tag--navy{color:var(--navy);background:var(--navy-50);border:1px solid #D6E2F6}
+.tag--gold{color:var(--gold-deep);background:var(--gold-50);border:1px solid #F0DEA6}
+.tag--dot::before{content:"";width:5px;height:5px;border-radius:99px;background:currentColor}
+
+.delta{display:inline-flex;align-items:center;gap:3px;font-size:11.5px;font-weight:600}
+.delta svg{width:8px;height:8px}
+.up{color:var(--up)}
+.down{color:var(--down)}
+.flat{color:var(--text-3)}
+
+/* ---------------- Status bar ---------------- */
+.statusbar{
+  flex:none;height:28px;display:flex;align-items:center;gap:16px;
+  padding:0 16px;background:#fff;border-top:1px solid var(--line);
+  font-size:10.5px;color:var(--text-3);
+}
+.statusbar .sb-item{display:inline-flex;align-items:center;gap:6px}
+.statusbar .sb-spacer{flex:1}
+.statusbar b{font-weight:600;color:var(--text-2)}
+.statusbar .demo-tag{
+  font-family:var(--font-mono);font-size:9px;letter-spacing:.14em;
+  color:var(--gold-deep);background:var(--gold-50);border:1px solid #F0DEA6;
+  border-radius:3px;padding:0 5px;line-height:15px;
+}
+
+/* ---------------- Tooltip ---------------- */
+#tip{
+  position:fixed;z-index:999;pointer-events:none;opacity:0;
+  transform:translate(-50%,-118%);
+  background:#0C1B36;color:#fff;border:1px solid rgba(255,255,255,.14);
+  border-radius:6px;padding:5px 8px;font-size:11px;line-height:1.5;
+  box-shadow:0 8px 22px -10px rgba(0,0,0,.6);
+  transition:opacity .10s;
+  white-space:nowrap;
+}
+#tip.on{opacity:1}
+#tip b{color:var(--gold);font-weight:600}
+
+/* ============================================================
+   Screen 01 — 状态看板
+   ============================================================ */
+.hero{
+  overflow:hidden;
+  background:
+    radial-gradient(680px 220px at 88% -30%,rgba(249,190,0,.10),transparent 70%),
+    linear-gradient(180deg,#FFFFFF,#FCFDFF);
+}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:0}
+.hero-left{padding:4px 22px 20px;border-right:1px solid var(--line-2)}
+.hero-right{padding:4px 20px 20px 22px;background:linear-gradient(180deg,rgba(242,246,253,.55),rgba(255,255,255,0))}
+.hero-main{display:flex;align-items:center;gap:22px;padding-top:2px}
+.gauge-wrap{position:relative;flex:none;width:212px}
+.gauge-wrap svg{display:block;width:212px;height:138px}
+.gauge-num{font-family:var(--font-sans);font-size:31px;font-weight:600;fill:var(--ink);letter-spacing:-.02em}
+.gauge-cap{font-size:9px;fill:#6B798F;letter-spacing:.10em}
+.gauge-tick{font-size:9px;fill:#6B798F;font-family:var(--font-mono)}
+.gauge-state{
+  font-size:9.5px;letter-spacing:.18em;color:var(--gold-deep);
+  font-weight:600;margin-bottom:-6px;padding-left:2px;
+}
+.hero-kv{flex:1;min-width:0;display:grid;grid-template-columns:1fr 1fr;gap:14px 18px}
+.kv{}
+.kv dt{font-size:10.5px;color:var(--text-3);letter-spacing:.04em;margin-bottom:3px}
+.kv dd{margin:0;display:flex;align-items:baseline;gap:6px;font-size:15px;font-weight:600;color:var(--ink)}
+.kv dd em{font-style:normal;font-size:10.5px;font-weight:400;color:var(--text-3)}
+.kv dd.big{font-size:19px}
+
+.regime-line{
+  display:flex;align-items:center;gap:10px;margin-top:16px;
+  padding-top:14px;border-top:1px dashed #E3EAF6;
+  font-size:11px;color:var(--text-3);
+}
+.regime-line b{color:var(--text-2);font-weight:600}
+.regime-arrow{color:#8494AC;font-family:var(--font-mono)}
+
+/* weight bar */
+.weights{margin-top:14px}
+.w-head{display:flex;justify-content:space-between;font-size:10.5px;color:var(--text-3);margin-bottom:6px}
+.w-head b{color:var(--ink);font-size:12px;font-weight:600}
+.w-bar{display:flex;height:9px;border-radius:99px;overflow:hidden;background:#EDF1F8}
+.w-bar i{display:block;height:100%}
+.w-bar .eq{background:linear-gradient(90deg,var(--navy),var(--navy-600))}
+.w-bar .df{background:#DCE4F1}
+.w-foot{display:flex;gap:14px;margin-top:6px;font-size:10px;color:var(--text-3)}
+.w-foot span{display:inline-flex;align-items:center;gap:5px}
+.w-foot i{width:6px;height:6px;border-radius:2px;background:var(--navy)}
+.w-foot i.gray{background:#DCE4F1}
+
+/* rule baseline rows */
+.rl-row{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:9px 0;border-bottom:1px solid var(--line-2);font-size:12px;
+}
+.rl-row:last-of-type{border-bottom:0}
+.rl-row span{color:var(--text-3)}
+.rl-row strong{font-weight:600;color:var(--ink);font-size:12.5px}
+.rl-note{
+  margin-top:10px;padding:9px 10px;border-radius:7px;
+  background:var(--gold-50);border:1px solid #F2E3B8;
+  font-size:11px;color:#6E5715;line-height:1.55;
+}
+.agree{
+  display:inline-flex;align-items:center;gap:5px;color:var(--bull);
+  font-weight:600;font-size:12px;
+}
+.agree svg{width:12px;height:12px}
+
+/* layer cards */
+.layer{padding:13px 14px 14px;transition:box-shadow .18s,transform .18s,border-color .18s}
+.layer:hover{box-shadow:var(--sh-2);transform:translateY(-1px);border-color:#CBD8EA}
+.layer-top{display:flex;align-items:center;gap:7px;margin-bottom:11px}
+.layer-ic{
+  width:24px;height:24px;border-radius:6px;display:grid;place-items:center;flex:none;
+  background:var(--navy-50);color:var(--navy-600);border:1px solid #E1E9F7;
+}
+.layer-ic svg{width:13px;height:13px}
+.layer-name{font-size:12px;font-weight:600;color:var(--text-2);letter-spacing:.02em}
+.layer-top .tag{margin-left:auto;height:19px;padding:0 6px;font-size:10px}
+.layer-val{font-size:20px;font-weight:600;color:var(--ink);letter-spacing:-.01em;line-height:1.25}
+.layer-val em{font-style:normal;font-size:11px;color:var(--text-3);font-weight:400;margin-left:3px}
+.layer-lab{font-size:10.5px;color:var(--text-3);margin-top:1px}
+.layer-foot{
+  margin-top:10px;padding-top:8px;border-top:1px solid var(--line-2);
+  display:flex;align-items:center;justify-content:space-between;
+  font-size:10px;color:#66748C;
+}
+
+/* timeline */
+.tl{position:relative;padding-left:16px}
+.tl::before{content:"";position:absolute;left:3px;top:6px;bottom:10px;width:1px;background:linear-gradient(180deg,#DDE5F2,#EDF1F8)}
+.tl-item{position:relative;padding:0 0 14px}
+.tl-item:last-child{padding-bottom:0}
+.tl-item::before{
+  content:"";position:absolute;left:-16px;top:5px;width:7px;height:7px;border-radius:99px;
+  background:#fff;border:2px solid #C4D1E6;
+}
+.tl-item.is-cur::before{border-color:var(--gold);background:var(--gold);box-shadow:0 0 0 3px rgba(249,190,0,.18)}
+.tl-date{font-family:var(--font-mono);font-size:10px;color:var(--text-3);letter-spacing:.04em}
+.tl-txt{font-size:12px;color:var(--text);margin-top:2px}
+.tl-txt b{font-weight:600}
+.tl-sub{font-size:10.5px;color:var(--text-3);margin-top:1px}
+
+/* alert card */
+.alert-row{display:flex;gap:10px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--line-2)}
+.alert-row:last-child{border-bottom:0;padding-bottom:0}
+.alert-ic{
+  width:26px;height:26px;border-radius:7px;flex:none;display:grid;place-items:center;
+  background:#FDF4EC;color:#B2661B;border:1px solid #F2DFC9;
+}
+.alert-ic svg{width:13px;height:13px}
+.alert-t{font-size:12px;color:var(--text);font-weight:500}
+.alert-d{font-size:10.5px;color:var(--text-3);margin-top:2px}
+.alert-time{font-family:var(--font-mono);font-size:10px;color:#6B798F;margin-left:auto;flex:none}
+
+/* ============================================================
+   Screen 02 — 一屏看板
+   ============================================================ */
+.lite-banner{
+  display:flex;align-items:center;gap:16px;
+  padding:16px 18px;border-radius:var(--r-lg);
+  background:linear-gradient(102deg,#0A1836,#132D86 70%,#1B3F9E);
+  color:#fff;position:relative;overflow:hidden;
+  box-shadow:0 10px 26px -18px rgba(10,24,54,.7);
+}
+.lite-banner::after{
+  content:"";position:absolute;right:-40px;top:-60px;width:220px;height:220px;border-radius:50%;
+  background:radial-gradient(circle,rgba(249,190,0,.24),transparent 65%);
+}
+.lite-banner h2{font-size:15px;font-weight:600;letter-spacing:.01em}
+.lite-banner p{font-size:10.5px;color:rgba(255,255,255,.80);margin-top:2px;font-family:var(--font-mono);letter-spacing:.04em}
+.lite-banner .lb-right{margin-left:auto;display:flex;align-items:center;gap:10px;position:relative;z-index:1}
+.lb-kpi{text-align:right}
+.lb-kpi b{display:block;font-size:19px;font-weight:600;letter-spacing:-.01em}
+.lb-kpi span{font-size:9.5px;color:rgba(255,255,255,.78);letter-spacing:.06em}
+
+.mini{
+  padding:12px 13px 10px;border-radius:var(--r);
+  background:#fff;border:1px solid var(--line);
+  transition:border-color .16s,box-shadow .16s,transform .16s;
+  cursor:default;
+}
+.mini:hover{border-color:#C7D5E9;box-shadow:var(--sh-2);transform:translateY(-1px)}
+.mini-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.mini-name{font-size:11.5px;color:var(--text-2);font-weight:500}
+.mini-val{display:flex;align-items:baseline;gap:7px;margin-top:5px}
+.mini-val b{font-size:18px;font-weight:600;color:var(--ink);letter-spacing:-.015em}
+.mini-val .delta{font-size:11px}
+.mini-spark{height:34px;margin:4px -2px 0}
+.mini-spark svg{display:block;width:100%;height:34px;overflow:visible}
+.mini-foot{display:flex;justify-content:space-between;font-size:9.5px;color:#66748C;margin-top:2px}
+.mini--wide{grid-column:span 2}
+
+/* ============================================================
+   Screen 03 — 热力图
+   ============================================================ */
+.legend{display:flex;align-items:center;gap:14px;font-size:11px;color:var(--text-2);flex-wrap:wrap}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{width:10px;height:10px;border-radius:2px;display:block}
+.legend .sc{width:78px;height:9px;border-radius:2px;background:linear-gradient(90deg,rgba(26,95,208,.14),rgba(26,95,208,.95))}
+
+.heat-card{padding:6px 18px 16px}
+.band-head{display:flex;align-items:center;justify-content:space-between;margin:10px 0 6px}
+.band-title{font-size:11.5px;font-weight:600;color:var(--text-2);letter-spacing:.02em}
+.band-sub{font-size:10px;color:var(--text-3)}
+.months{display:flex;margin-left:96px;font-family:var(--font-mono);font-size:9.5px;color:#6B798F}
+.months div{flex:1;border-left:1px solid #EDF1F8;padding-left:4px}
+.ribbon{display:flex;height:26px;margin-left:96px;border-radius:5px;overflow:hidden;gap:1px}
+.ribbon i{display:block;height:100%;flex:1}
+.ribbon i:hover{filter:brightness(1.12)}
+.heat-rows{margin-top:18px}
+.heat-row{display:flex;align-items:center;gap:0;margin-bottom:3px}
+.heat-row .row-lab{
+  width:96px;flex:none;font-size:11px;color:var(--text-2);padding-right:8px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.heat-cells{display:flex;gap:1.5px;flex:1}
+.heat-cells i{
+  flex:1;height:19px;border-radius:2px;background:#F4F7FC;
+  transition:transform .1s,box-shadow .1s;
+}
+.heat-cells i:hover{transform:scaleY(1.18);box-shadow:0 0 0 1px rgba(19,45,134,.35);z-index:2}
+.heat-x{display:flex;margin-left:96px;margin-top:6px;font-family:var(--font-mono);font-size:9px;color:#6B798F}
+.heat-x span{flex:1;text-align:left}
+.stat-list{}
+.stat-line{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line-2);font-size:11.5px}
+.stat-line:last-child{border-bottom:0}
+.stat-line span{color:var(--text-3)}
+.stat-line b{color:var(--ink);font-weight:600}
+
+/* ============================================================
+   Screen 04 — 新闻
+   ============================================================ */
+.news-wrap{display:grid;grid-template-columns:396px minmax(0,1fr);gap:14px;align-items:start}
+.news-filters{padding:12px 14px;border-bottom:1px solid var(--line-2);display:flex;flex-direction:column;gap:9px}
+.news-list{max-height:calc(100vh - 300px);overflow-y:auto}
+.news-item{
+  padding:12px 15px;border-bottom:1px solid var(--line-2);
+  cursor:pointer;position:relative;transition:background .13s;
+}
+.news-item:hover{background:#F8FAFE}
+.news-item.is-on{background:linear-gradient(90deg,#F3F7FE,#FBFCFE)}
+.news-item.is-on::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--navy)}
+.ni-meta{display:flex;align-items:center;gap:7px;font-size:10px;color:var(--text-3);margin-bottom:4px}
+.ni-src{
+  font-size:9.5px;padding:0 5px;border-radius:3px;line-height:15px;
+  background:#F1F5FB;color:#66799A;border:1px solid #E4EAF5;
+}
+.ni-title{font-size:12.5px;line-height:1.5;color:var(--text);font-weight:500}
+.news-item.is-on .ni-title{color:var(--navy)}
+.ni-foot{display:flex;align-items:center;gap:6px;margin-top:5px}
+.senti{font-size:10px;display:inline-flex;align-items:center;gap:4px}
+.senti::before{content:"";width:5px;height:5px;border-radius:99px;background:currentColor}
+
+.reader{padding:24px 28px 26px;min-height:520px}
+.reader h2{font-size:20px;line-height:1.45;font-weight:600;color:var(--ink);letter-spacing:-.01em}
+.reader-meta{display:flex;align-items:center;gap:10px;margin-top:10px;padding-bottom:14px;border-bottom:1px solid var(--line-2);font-size:11px;color:var(--text-3);flex-wrap:wrap}
+.reader-body{margin-top:16px;font-size:13.5px;line-height:1.95;color:#23324C}
+.reader-body p{margin-bottom:14px}
+.reader-body p:first-child::first-letter{
+  font-family:var(--font-serif);font-size:30px;line-height:1;float:left;
+  margin:5px 8px 0 0;color:var(--navy);
+}
+.reader-body strong{font-weight:600;color:var(--ink);background:linear-gradient(180deg,transparent 62%,var(--gold-100) 62%)}
+.reader-chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:18px}
+.chip{
+  font-size:11px;padding:3px 9px;border-radius:99px;
+  border:1px solid var(--line);background:#FBFCFE;color:var(--text-2);
+}
+.chip:hover{border-color:#B9C9E4;color:var(--navy)}
+.reader-foot{display:flex;align-items:center;gap:8px;margin-top:20px;padding-top:14px;border-top:1px solid var(--line-2)}
+
+/* ============================================================
+   Screen 05 — 数据浏览器
+   ============================================================ */
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin-bottom:16px}
+.tab{
+  position:relative;height:34px;padding:0 14px;font-size:12.5px;color:var(--text-2);
+  border-bottom:2px solid transparent;margin-bottom:-1px;transition:color .14s;
+}
+.tab:hover{color:var(--navy-600)}
+.tab.is-on{color:var(--navy);font-weight:600;border-bottom-color:var(--navy)}
+.browser-wrap{display:grid;grid-template-columns:minmax(0,1fr) 272px;gap:14px;align-items:start}
+.chart-card{padding:0 0 10px}
+.chart-hd{display:flex;align-items:flex-start;justify-content:space-between;padding:16px 18px 0}
+.chart-name{display:flex;align-items:center;gap:9px}
+.chart-name b{font-size:14px;font-weight:600;color:var(--ink)}
+.chart-code{font-family:var(--font-mono);font-size:10.5px;color:var(--text-3);letter-spacing:.04em}
+.chart-quote{text-align:right}
+.chart-quote b{font-size:24px;font-weight:600;color:var(--ink);letter-spacing:-.02em}
+.chart-quote .delta{font-size:12px;margin-top:-2px}
+#chartBox{margin-top:8px;padding:0 4px}
+#chartBox svg{display:block;width:100%;height:284px}
+.axis-t{font-family:var(--font-mono);font-size:9.5px;fill:#5F6D85}
+.grid-l{stroke:#EDF1F8;stroke-width:1}
+.chart-note{display:flex;gap:16px;padding:6px 18px 0;font-size:10px;color:var(--text-3);flex-wrap:wrap}
+.selchips{display:flex;gap:6px;flex-wrap:wrap}
+.selchip{
+  display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 6px 0 9px;
+  border-radius:6px;background:var(--navy-50);border:1px solid #D8E3F6;
+  font-size:11.5px;color:var(--navy);
+}
+.selchip button{color:#8496B4;font-size:13px;line-height:1;padding:2px}
+.selchip button:hover{color:var(--bear)}
+.side-stat{padding:4px 16px 14px}
+.side-hd{
+  font-size:10px;letter-spacing:.14em;color:var(--text-3);
+  padding:14px 16px 6px;
+}
+
+/* ============================================================
+   Screen 06 — 研究空间
+   ============================================================ */
+.research-wrap{display:grid;grid-template-columns:296px minmax(0,1fr);gap:14px;align-items:start}
+.rs-block{margin-bottom:16px}
+.rs-block:last-child{margin-bottom:0}
+.rs-lab{font-size:10px;letter-spacing:.14em;color:var(--text-3);margin-bottom:8px;display:flex;align-items:center;justify-content:space-between}
+.choice{
+  display:block;width:100%;text-align:left;
+  padding:9px 11px;border-radius:8px;border:1px solid var(--line);background:#fff;
+  margin-bottom:7px;transition:all .15s;position:relative;
+}
+.choice:hover{border-color:#B9C9E4;background:#FBFCFE}
+.choice.is-on{border-color:var(--navy);background:linear-gradient(180deg,#F4F8FE,#EEF4FD);box-shadow:0 0 0 1px rgba(19,45,134,.06)}
+.choice.is-on::after{
+  content:"";position:absolute;right:10px;top:11px;width:6px;height:6px;border-radius:99px;
+  background:var(--gold);box-shadow:0 0 0 3px rgba(249,190,0,.20);
+}
+.choice b{display:block;font-size:12.5px;font-weight:500;color:var(--ink);padding-right:16px}
+.choice.is-on b{color:var(--navy);font-weight:600}
+.choice span{display:block;font-size:10px;color:var(--text-3);margin-top:2px}
+.choice .st{font-size:9.5px;color:var(--bull)}
+.choice .st--pend{color:var(--text-3)}
+.choice.is-off{opacity:.68;background:#FAFBFD}
+
+.slice{
+  display:flex;align-items:center;gap:14px;padding:14px 16px;
+  border-bottom:1px solid var(--line-2);
+}
+.slice:last-child{border-bottom:0}
+.slice-k{font-size:10.5px;color:var(--text-3);width:96px;flex:none}
+.slice-v{font-size:13px;font-weight:600;color:var(--ink)}
+.slice-v em{font-style:normal;font-weight:400;font-size:10.5px;color:var(--text-3);margin-left:4px}
+.slice .bar{flex:1;height:5px;border-radius:99px;background:#EDF1F8;overflow:hidden}
+.slice .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--navy),var(--navy-500))}
+.ro-note{font-size:10px;color:var(--text-3);display:flex;align-items:center;gap:5px}
+.res-card-reserved{background:repeating-linear-gradient(135deg,#FBFCFE,#FBFCFE 8px,#F7F9FD 8px,#F7F9FD 16px);border-style:dashed}
+.reserved-val{font-size:19px;font-weight:600;color:#6B798F}
+.src-line{display:flex;align-items:center;gap:8px;font-size:10.5px;color:var(--text-3);margin-top:2px}
+
+/* ============================================================
+   Screen 07 — 主办方面板
+   ============================================================ */
+.host-card{padding:15px 15px 14px}
+.host-card h4{font-size:12px;font-weight:600;color:var(--ink);display:flex;align-items:center;gap:7px}
+.host-card h4 i{width:3px;height:12px;border-radius:2px;background:var(--gold);display:block}
+.host-card p{font-size:10.5px;color:var(--text-3);margin-top:6px;line-height:1.6}
+.host-num{font-size:22px;font-weight:600;color:var(--ink);letter-spacing:-.015em;margin-top:8px}
+.host-num em{font-style:normal;font-size:11px;color:var(--text-3);margin-left:3px;font-weight:400}
+.host-viz{margin-top:8px;height:44px}
+.host-viz svg{width:100%;height:44px;display:block}
+.calc-panel{margin-top:14px;border:1px solid var(--line);border-radius:var(--r-lg);background:#fff;overflow:hidden}
+.calc-hd{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;cursor:pointer;background:#FBFCFE}
+.calc-hd:hover{background:#F7FAFE}
+.calc-hd h3{font-size:12.5px;font-weight:600;color:var(--ink)}
+.calc-bd{display:none;padding:0 16px 16px;border-top:1px solid var(--line-2)}
+.calc-panel.is-open .calc-bd{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding-top:16px}
+.calc-col h5{font-size:10.5px;letter-spacing:.10em;color:var(--text-3);margin:0 0 7px;font-weight:500}
+.calc-col ul{margin:0;padding-left:14px;font-size:11.5px;color:var(--text-2);line-height:1.85}
+.calc-col li::marker{color:#8494AC}
+.calc-hd .chev{transition:transform .2s;color:var(--text-3);font-size:11px;display:inline-flex;align-items:center;gap:6px}
+.calc-panel.is-open .chev{transform:rotate(180deg)}
+
+/* ============================================================
+   Screen 08 — 数据接入
+   ============================================================ */
+.ingest-wrap{display:grid;grid-template-columns:186px minmax(0,1fr);gap:14px;align-items:start}
+.split-nav{padding:8px;position:sticky;top:0}
+.split-nav button{
+  display:flex;align-items:center;gap:8px;width:100%;height:32px;padding:0 9px;
+  border-radius:6px;font-size:12px;color:var(--text-2);text-align:left;transition:all .13s;
+}
+.split-nav button:hover{background:var(--navy-50);color:var(--navy-600)}
+.split-nav button.is-on{background:var(--navy-50);color:var(--navy);font-weight:600;box-shadow:inset 2px 0 0 var(--navy)}
+.split-nav .sn{font-family:var(--font-mono);font-size:9px;color:#66748C;margin-left:auto}
+.split-nav .sn--on{color:var(--gold-deep)}
+.clockbar{
+  display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:9px;
+  background:#FBFCFE;border:1px solid var(--line);font-size:11px;color:var(--text-2);
+  margin-bottom:14px;
+}
+.clockbar .mono{font-family:var(--font-mono);font-size:10.5px;color:var(--text-3)}
+.clockbar b{font-weight:600;color:var(--ink)}
+.stat-tile{
+  padding:12px 14px;border-radius:var(--r);border:1px solid var(--line);background:#fff;
+}
+.stat-tile span{font-size:10.5px;color:var(--text-3)}
+.stat-tile b{display:block;font-size:21px;font-weight:600;color:var(--ink);margin-top:2px;letter-spacing:-.015em}
+.stat-tile b em{font-style:normal;font-size:10.5px;color:var(--text-3);font-weight:400;margin-left:3px}
+.stat-tile .delta{font-size:10.5px;margin-top:-2px}
+.progress{height:6px;border-radius:99px;background:#EDF1F8;overflow:hidden;margin-top:10px}
+.progress i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--navy),var(--navy-500))}
+.progress--gold i{background:linear-gradient(90deg,#D9A400,var(--gold))}
+.steps{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+.step{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--text-3)}
+.step i{
+  width:13px;height:13px;border-radius:99px;border:1px solid #D6E0EF;display:grid;place-items:center;flex:none;
+  font-size:8px;color:#fff;background:#fff;
+}
+.step.is-done i{background:var(--bull);border-color:var(--bull)}
+.step.is-done{color:var(--text-2)}
+.step.is-run i{border-color:var(--navy);background:#fff}
+.step.is-run{color:var(--navy);font-weight:500}
+.step.is-run i::after{content:"";width:5px;height:5px;border-radius:99px;background:var(--navy);animation:pulse 1.4s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+
+/* ============================================================
+   Screen 09 — 权限
+   ============================================================ */
+.iam-wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:14px;align-items:start}
+.matrix{width:100%;border-collapse:collapse;font-size:11.5px}
+.matrix th{
+  font-size:10px;font-weight:500;color:var(--text-3);text-align:center;
+  padding:9px 6px;border-bottom:1px solid var(--line);letter-spacing:.02em;background:#FBFCFE;
+}
+.matrix th:first-child{text-align:left;padding-left:14px}
+.matrix td{padding:7px 6px;border-bottom:1px solid var(--line-2);text-align:center}
+.matrix td:first-child{text-align:left;padding-left:14px;color:var(--text-2)}
+.matrix tr.grp td{
+  background:#F7F9FD;font-size:10px;color:var(--text-3);letter-spacing:.14em;
+  padding:6px 14px;border-bottom:1px solid var(--line);
+}
+.matrix tr:hover td{background:#FBFCFE}
+.matrix tr.grp:hover td{background:#F7F9FD}
+.cb{
+  appearance:none;width:14px;height:14px;border-radius:3px;border:1.5px solid #C6D2E5;
+  background:#fff;display:inline-grid;place-items:center;cursor:pointer;position:relative;
+  transition:all .13s;
+}
+.cb:hover{border-color:var(--navy-500)}
+.cb:checked{background:var(--navy);border-color:var(--navy)}
+.cb:checked::after{
+  content:"";width:7px;height:4px;border-left:1.6px solid #fff;border-bottom:1.6px solid #fff;
+  transform:rotate(-45deg) translate(0,-1px);
+}
+.cb:disabled{background:#E8EDF6;border-color:#D5DEEB;cursor:not-allowed}
+.cb:disabled::after{border-color:#98A6BC}
+.mn-note{font-size:9px;color:#66748C;display:inline-block;margin-left:5px;padding:0 4px;border:1px solid #E5EBF5;border-radius:3px;line-height:14px}
+.iam-foot{display:flex;align-items:center;gap:12px;padding:12px 16px;border-top:1px solid var(--line-2);background:#FBFCFE}
+.okmsg{font-size:11px;color:var(--bull);display:inline-flex;align-items:center;gap:5px}
+.okmsg svg{width:12px;height:12px}
+.role-tag{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;padding:1px 7px;border-radius:99px;background:#F2F5FA;border:1px solid #E2E9F5;color:#5D6E8C;margin-right:4px}
+
+/* ============================================================
+   Tables
+   ============================================================ */
+.tbl{width:100%;border-collapse:collapse;font-size:12px}
+.tbl th{
+  text-align:left;font-size:10px;font-weight:500;letter-spacing:.06em;color:var(--text-3);
+  padding:9px 12px;border-bottom:1px solid var(--line);background:#FBFCFE;white-space:nowrap;
+}
+.tbl td{padding:10px 12px;border-bottom:1px solid var(--line-2);color:var(--text-2);vertical-align:middle}
+.tbl tr:hover td{background:#FBFCFE}
+.tbl td b{font-weight:600;color:var(--ink)}
+.tbl .mono{font-family:var(--font-mono);font-size:10.5px;color:var(--text-3)}
+.tbl .right{text-align:right}
+
+/* ============================================================
+   Spec panel
+   ============================================================ */
+.spec-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.sw{border:1px solid var(--line);border-radius:8px;padding:7px;background:#fff}
+.sw i{display:block;height:30px;border-radius:5px;margin-bottom:6px}
+.sw b{display:block;font-family:var(--font-mono);font-size:10px;font-weight:500;color:var(--ink)}
+.sw span{display:block;font-family:var(--font-mono);font-size:9.5px;color:var(--text-3);letter-spacing:.02em}
+.sw em{display:block;font-style:normal;font-size:9.5px;color:var(--text-3);margin-top:2px;line-height:1.35}
+.spec-sub{font-size:10px;letter-spacing:.14em;color:var(--text-3);margin:14px 0 7px;display:flex;align-items:center;gap:8px}
+.spec-sub::after{content:"";flex:1;height:1px;background:var(--line-2)}
+.spec-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.spec-note{font-size:10px;color:var(--text-3);margin-top:7px;line-height:1.6}
+.type-row{display:flex;align-items:baseline;gap:14px;padding:6px 0;border-bottom:1px solid var(--line-2)}
+.type-row:last-of-type{border-bottom:0}
+.type-row > span:first-child{width:64px;flex:none;font-family:var(--font-mono);font-size:9.5px;color:#6B798F}
+.space-scale{display:flex;align-items:flex-end;gap:12px;padding:4px 0 10px}
+.space-scale div{display:flex;flex-direction:column;align-items:center;gap:4px}
+.space-scale i{display:block;height:16px;background:var(--navy);border-radius:2px;opacity:.85}
+.space-scale span{font-family:var(--font-mono);font-size:9px;color:#6B798F}
+.rules{margin:0;padding-left:16px;font-size:11.5px;line-height:1.9;color:var(--text-2)}
+.rules li::marker{color:var(--gold-deep);font-family:var(--font-mono);font-size:10px}
+.rules b{color:var(--ink);font-weight:600}
+.page-list{display:flex;flex-wrap:wrap;gap:5px}
+.page-list span{
+  font-size:10.5px;padding:2px 8px;border-radius:4px;
+  background:#F7F9FD;border:1px solid var(--line-2);color:var(--text-2);
+}
+
+/* ============================================================
+   Responsive
+   ============================================================ */
+.spec-entry{
+  margin-top:8px;margin-bottom:2px;
+  height:30px;font-size:11.5px;color:var(--text-3);
+  border-top:1px solid var(--line-2);border-radius:0;padding-left:10px;
+}
+.spec-entry:hover{border-radius:8px}
+.spec-entry.is-active{background:var(--navy-50);color:var(--navy)}
+.nav-group:last-of-type{margin-bottom:6px}
+
+@media (max-width:1500px){
+  .g5{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width:1240px){
+  .hero-grid{grid-template-columns:1fr}
+  .hero-left{border-right:0;border-bottom:1px solid var(--line-2);padding-bottom:16px}
+  .hero-right{padding-top:16px}
+  .research-wrap{grid-template-columns:250px minmax(0,1fr)}
+  .news-wrap{grid-template-columns:330px minmax(0,1fr)}
+  .browser-wrap{grid-template-columns:minmax(0,1fr)}
+  .iam-wrap{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:1080px){
+  .g4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tb-search{display:none}
+  .main{padding:18px 18px 32px}
+  .news-wrap{grid-template-columns:minmax(0,1fr)}
+  .news-list{max-height:none}
+}
+@media (max-width:820px){
+  .g2,.g3,.g4,.g5{grid-template-columns:minmax(0,1fr)}
+  .sidebar{display:none}
+  .ingest-wrap,.research-wrap{grid-template-columns:minmax(0,1fr)}
+  .hero-main{flex-direction:column;align-items:flex-start}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ================= Topbar ================= -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#F9BE00" stroke-width="1.5" stroke-linecap="round">
+          <circle cx="12" cy="12" r="8.2"/>
+          <path d="M12 3.8v3.4M12 16.8v3.4M3.8 12h3.4M16.8 12h3.4"/>
+          <path d="M12 8.6 15.4 14.6 12 13.2 8.6 14.6Z" fill="#F9BE00" stroke="none" opacity=".9"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <div class="brand-name">六分仪</div>
+        <div class="brand-en">SEXTANT</div>
+      </div>
+    </div>
+    <div class="topbar-div"></div>
+    <div class="plat-name">市场信号<span style="opacity:.4"> / </span><b>智能投研终端</b></div>
+
+    <div class="tb-spacer"></div>
+
+    <div class="tb-meta">
+      <span class="linkstate"><i class="dot"></i>数据链路正常</span>
+      <button class="tb-search" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="6.6"/><path d="m16 16 4 4"/></svg>
+        搜索标的、指标、报告
+        <span class="kbd">⌘K</span>
+      </button>
+    </div>
+
+    <button class="icon-btn-tb" type="button" aria-label="消息">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6.5 9.5a5.5 5.5 0 0 1 11 0c0 4.2 1.3 5.6 1.3 5.6H5.2s1.3-1.4 1.3-5.6Z"/><path d="M10 18a2 2 0 0 0 4 0"/></svg>
+    </button>
+    <div class="role-chip">
+      <span class="avatar">陈</span>
+      研究总监
+      <span class="role-name">· 资产管理部</span>
+    </div>
+    <button class="icon-btn-tb" type="button" aria-label="设置">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="2.8"/><path d="M19.4 14.6a1.6 1.6 0 0 0 .32 1.77l.06.06a1.9 1.9 0 1 1-2.7 2.7l-.06-.06a1.6 1.6 0 0 0-1.77-.32 1.6 1.6 0 0 0-.97 1.47V21a1.9 1.9 0 1 1-3.8 0v-.14a1.6 1.6 0 0 0-1.05-1.46 1.6 1.6 0 0 0-1.77.32l-.06.06a1.9 1.9 0 1 1-2.7-2.7l.06-.06a1.6 1.6 0 0 0 .32-1.77 1.6 1.6 0 0 0-1.47-.97H3a1.9 1.9 0 1 1 0-3.8h.14a1.6 1.6 0 0 0 1.46-1.05 1.6 1.6 0 0 0-.32-1.77l-.06-.06a1.9 1.9 0 1 1 2.7-2.7l.06.06a1.6 1.6 0 0 0 1.77.32H9a1.6 1.6 0 0 0 .97-1.47V3a1.9 1.9 0 1 1 3.8 0v.14a1.6 1.6 0 0 0 .97 1.47 1.6 1.6 0 0 0 1.77-.32l.06-.06a1.9 1.9 0 1 1 2.7 2.7l-.06.06a1.6 1.6 0 0 0-.32 1.77V9a1.6 1.6 0 0 0 1.47.97H21a1.9 1.9 0 1 1 0 3.8h-.14a1.6 1.6 0 0 0-1.46.97Z"/></svg>
+    </button>
+  </header>
+
+  <div class="body">
+    <!-- ================= Sidebar ================= -->
+    <aside class="sidebar">
+      <div class="nav-group">
+        <div class="nav-label">投研</div>
+        <button class="nav-item is-active" data-screen="dashboard" title="状态看板">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3.2" y="4" width="17.6" height="16" rx="2.4"/><path d="M3.2 9h17.6M9 9v11"/></svg>
+          <span>状态看板</span>
+        </button>
+        <button class="nav-item" data-screen="lite" title="一屏看板">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3.2" y="4.6" width="17.6" height="14.8" rx="2"/><path d="M7 14.4l3.2-3.4 2.6 2.2 4.2-4.6"/></svg>
+          <span>一屏看板</span>
+        </button>
+        <button class="nav-item" data-screen="invest" title="投资看板">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3.6a8.4 8.4 0 1 0 8.4 8.4H12Z"/><path d="M14.4 3.9A8.4 8.4 0 0 1 20.1 9.6h-5.7Z"/></svg>
+          <span>投资看板</span>
+        </button>
+        <button class="nav-item" data-screen="heatmap" title="状态热力图">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3.4" y="3.4" width="7" height="7" rx="1.2"/><rect x="13.6" y="3.4" width="7" height="7" rx="1.2"/><rect x="3.4" y="13.6" width="7" height="7" rx="1.2"/><rect x="13.6" y="13.6" width="7" height="7" rx="1.2"/></svg>
+          <span>状态热力图</span>
+        </button>
+        <button class="nav-item" data-screen="news" title="新闻资讯">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 5.5h12.4A1.6 1.6 0 0 1 18 7.1v11.4H5.6A1.6 1.6 0 0 1 4 16.9Z"/><path d="M18 9h2v8.2a1.3 1.3 0 0 1-2.6 0"/><path d="M7 9h4M7 12.4h7M7 15.6h7"/></svg>
+          <span>新闻资讯</span>
+          <span class="badge">12</span>
+        </button>
+        <button class="nav-item" data-screen="browser" title="数据浏览器">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><ellipse cx="12" cy="6.4" rx="7.4" ry="2.9"/><path d="M4.6 6.4v11.2c0 1.6 3.3 2.9 7.4 2.9s7.4-1.3 7.4-2.9V6.4"/><path d="M4.6 12c0 1.6 3.3 2.9 7.4 2.9s7.4-1.3 7.4-2.9"/></svg>
+          <span>数据浏览器</span>
+        </button>
+        <button class="nav-item" data-screen="host" title="主办方面板">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3.6 20.4V9.6L12 4.2l8.4 5.4v10.8"/><path d="M9.2 20.4v-5.6h5.6v5.6"/></svg>
+          <span>主办方面板</span>
+        </button>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-label">研究</div>
+        <button class="nav-item" data-screen="research" data-title="宏观研究">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8.4"/><path d="M3.8 12h16.4M12 3.6c4.4 4.6 4.4 12.2 0 16.8-4.4-4.6-4.4-12.2 0-16.8Z"/></svg>
+          <span>宏观研究</span>
+        </button>
+        <button class="nav-item" data-screen="research" data-title="汇率研究">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 8.6h11.6M11.4 4.2 16 8.6l-4.6 4.4"/><path d="M20 15.4H8.4M12.6 11l-4.6 4.4 4.6 4.4"/></svg>
+          <span>汇率研究</span>
+        </button>
+        <button class="nav-item" data-screen="research" data-title="债券研究">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 3.6h9.6l4.4 4.4v12.4H5Z"/><path d="M14.2 3.8V8h4.2M8.4 12.2h7M8.4 15.6h7"/></svg>
+          <span>债券研究</span>
+        </button>
+        <button class="nav-item" data-screen="research" data-title="商品研究">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3.4c3.6 4.2 5.6 7 5.6 9.6A5.6 5.6 0 0 1 6.4 13c0-2.6 2-5.4 5.6-9.6Z"/><path d="M9.6 13.6a2.4 2.4 0 0 0 2.4 2.4"/></svg>
+          <span>商品研究</span>
+        </button>
+        <button class="nav-item" data-screen="research" data-title="股票研究">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6.6 4v3.2M6.6 14.8V18"/><rect x="4.6" y="7.2" width="4" height="7.6" rx="1"/><path d="M17.4 4.4v2.4M17.4 15.6v2.4"/><rect x="15.4" y="6.8" width="4" height="8.8" rx="1"/></svg>
+          <span>股票研究</span>
+        </button>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-label">系统管理</div>
+        <button class="nav-item" data-screen="ingest" title="数据接入">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3.4v9.8M8.4 9.8 12 13.4l3.6-3.6"/><path d="M4.6 14.4v3.4a2 2 0 0 0 2 2h10.8a2 2 0 0 0 2-2v-3.4"/></svg>
+          <span>数据接入</span>
+        </button>
+        <button class="nav-item" data-screen="logs" title="运行日志">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 4.6h11l3 3v11.8H5Z"/><path d="M8.4 9.4h7M8.4 12.6h7M8.4 15.8h4.4"/></svg>
+          <span>运行日志</span>
+        </button>
+        <button class="nav-item" data-screen="iam" title="权限管理">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3.4 5 6.2v5.4c0 4.2 2.9 7.3 7 9 4.1-1.7 7-4.8 7-9V6.2Z"/><path d="m9.2 11.8 2 2 3.6-4"/></svg>
+          <span>权限管理</span>
+        </button>
+      </div>
+
+      <div class="side-foot">
+        <span>数据截至 <span class="mono">10-30</span></span>
+        <button class="collapse-btn" id="collapseBtn" type="button" aria-label="收起侧栏">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 6l-6 6 6 6"/></svg>
+        </button>
+      </div>
+      <button class="nav-item spec-entry" data-screen="spec" title="设计规范">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3.8 4.6 8v8L12 20.2 19.4 16V8Z"/><path d="M12 12v8.2M12 12 4.6 8M12 12l7.4-4"/></svg>
+        <span>设计规范</span>
+      </button>
+    </aside>
+
+    <!-- ================= Main ================= -->
+    <main class="main" id="main">
+<!-- ============ 01 状态看板 ============ -->
+<section class="screen is-on" id="s-dashboard">
+  <div class="page-head">
+    <div>
+      <div class="eyebrow"><i></i>MARKET REGIME · 日频</div>
+      <h1>状态看板
+        <span class="tag tag--bull tag--dot">牛市</span>
+      </h1>
+      <p class="page-desc">以隐马尔可夫状态模型给出市场所处的宏观状态与后验概率，并与规则基线交叉验证；下方五张层卡片给出各资产类的分层判读。</p>
+    </div>
+    <div class="page-actions">
+      <span class="tb-text">更新于 18:30</span>
+      <button class="btn btn--ghost btn--sm">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 5.4V11h-5.6"/></svg>
+        刷新
+      </button>
+    </div>
+  </div>
+
+  <!-- Hero -->
+  <div class="card hero">
+    <div class="hero-grid">
+      <div class="hero-left">
+        <div class="hero-main">
+          <div class="gauge-wrap">
+            <div class="gauge-state">POSTERIOR · 后验概率</div>
+            <svg viewBox="0 0 212 138" role="img" aria-label="牛市后验概率 0.78">
+              <defs>
+                <linearGradient id="gg" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#2E5AC8"/>
+                  <stop offset="60%" stop-color="#132D86"/>
+                  <stop offset="100%" stop-color="#F9BE00"/>
+                </linearGradient>
+              </defs>
+              <!-- track -->
+              <path d="M26 100 A80 80 0 0 1 186 100" fill="none" stroke="#EDF1F8" stroke-width="10" stroke-linecap="round"/>
+              <!-- progress 78% -->
+              <path d="M26 100 A80 80 0 0 1 186 100" fill="none" stroke="url(#gg)" stroke-width="10"
+                    stroke-linecap="round" stroke-dasharray="196 252"/>
+              <!-- ticks -->
+              <g stroke="#DCE4F1" stroke-width="1.4" stroke-linecap="round">
+                <line x1="38" y1="100" x2="32" y2="100"/>
+                <line x1="58.3" y1="50.7" x2="54.1" y2="46.5"/>
+                <line x1="153.7" y1="50.7" x2="157.9" y2="46.5"/>
+                <line x1="174" y1="100" x2="180" y2="100"/>
+              </g>
+              <text class="gauge-tick" x="24" y="116" text-anchor="middle">0.00</text>
+              <text class="gauge-tick" x="188" y="116" text-anchor="middle">1.00</text>
+              <!-- marker at 0.78 -->
+              <circle cx="167.6" cy="49" r="9" fill="#F9BE00" opacity=".18"/>
+              <circle cx="167.6" cy="49" r="4.6" fill="#F9BE00" stroke="#fff" stroke-width="2"/>
+              <!-- reading -->
+              <text class="gauge-num" x="106" y="92" text-anchor="middle">0.78</text>
+              <text class="gauge-cap" x="106" y="110" text-anchor="middle" letter-spacing="1.2">SIGNAL CONFIDENCE</text>
+            </svg>
+          </div>
+          <div class="hero-kv">
+            <div class="kv">
+              <dt>交易日</dt>
+              <dd>2026-10-30 <em>周五</em></dd>
+            </div>
+            <div class="kv">
+              <dt>方向判读</dt>
+              <dd class="up">偏多 <em>较上日持平</em></dd>
+            </div>
+            <div class="kv">
+              <dt>权益仓位</dt>
+              <dd class="big">72% <em>+0pp</em></dd>
+            </div>
+            <div class="kv">
+              <dt>防御仓位</dt>
+              <dd class="big">28% <em>−0pp</em></dd>
+            </div>
+          </div>
+        </div>
+
+        <div class="weights">
+          <div class="w-head"><span>资产权重分布</span><b>权益 72 / 防御 28</b></div>
+          <div class="w-bar">
+            <i class="eq" style="width:72%"></i><i class="df" style="width:28%"></i>
+          </div>
+          <div class="w-foot">
+            <span><i></i>权益（沪深300 / 股票多头）</span>
+            <span><i class="gray"></i>防御（中债 / 货币 / 黄金）</span>
+          </div>
+        </div>
+
+        <div class="regime-line">
+          <span>状态序列</span>
+          <b>震荡</b><span class="regime-arrow">→</span><b>震荡</b><span class="regime-arrow">→</span>
+          <b>牛市</b>
+          <span style="margin-left:auto;color:var(--bull);font-weight:600">已持续 6 个交易日</span>
+        </div>
+      </div>
+
+      <div class="hero-right">
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:2px 0 4px">
+          <h3 style="font-size:12.5px;font-weight:600;color:var(--ink)">规则基线</h3>
+          <span class="tag tag--gold">独立计算</span>
+        </div>
+        <div class="rl-row"><span>均线组结构</span><strong>多头排列</strong></div>
+        <div class="rl-row"><span>20 日波动分位</span><strong>34%</strong></div>
+        <div class="rl-row"><span>信用利差方向</span><strong>收窄 8bp</strong></div>
+        <div class="rl-row"><span>两市成交额</span><strong>1.84 万亿</strong></div>
+        <div class="rl-row">
+          <span>与模型一致性</span>
+          <span class="agree">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m5 12.5 4.6 4.6L19 7"/></svg>
+            一致
+          </span>
+        </div>
+        <div class="rl-note">规则基线与 HMM 后验同向，未触发分歧预警。基线不复用模型输出，独立从行情原值计算。</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Layer cards -->
+  <div class="grid g5 mt">
+    <div class="card layer">
+      <div class="layer-top">
+        <div class="layer-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.2"/><path d="M3.8 12h16.4"/><path d="M12 3.8c4.2 4.4 4.2 12 0 16.4"/></svg></div>
+        <span class="layer-name">宏观</span>
+        <span class="tag tag--bull">扩张</span>
+      </div>
+      <div class="layer-val">52.4</div>
+      <div class="layer-lab">综合景气指数 · 高于荣枯线</div>
+      <div class="layer-foot"><span>截至 2026-10-30</span><span class="up">+1.8</span></div>
+    </div>
+
+    <div class="card layer">
+      <div class="layer-top">
+        <div class="layer-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8.4h11.4M11.2 4.4 15.6 8.4l-4.4 4"/><path d="M20 15.6H8.6M12.8 11.6l-4.4 4 4.4 4"/></svg></div>
+        <span class="layer-name">汇率</span>
+        <span class="tag tag--neutral">稳定</span>
+      </div>
+      <div class="layer-val">7.084<em>CNY</em></div>
+      <div class="layer-lab">美元兑人民币 · 中间价</div>
+      <div class="layer-foot"><span>截至 2026-10-30</span><span class="down">−0.12%</span></div>
+    </div>
+
+    <div class="card layer">
+      <div class="layer-top">
+        <div class="layer-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 3.8h9.4l4.2 4.2v12.2H5Z"/><path d="M14 4v4.2h4.2M8.2 12.4h6.6M8.2 15.6h6.6"/></svg></div>
+        <span class="layer-name">债券</span>
+        <span class="tag tag--chop">陡峭化</span>
+      </div>
+      <div class="layer-val">68<em>bp</em></div>
+      <div class="layer-lab">10Y−1Y 期限利差</div>
+      <div class="layer-foot"><span>截至 2026-10-30</span><span class="up">+4bp</span></div>
+    </div>
+
+    <div class="card layer">
+      <div class="layer-top">
+        <div class="layer-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3.6c3.5 4.1 5.4 6.9 5.4 9.4A5.4 5.4 0 0 1 6.6 13c0-2.5 1.9-5.3 5.4-9.4Z"/></svg></div>
+        <span class="layer-name">商品</span>
+        <span class="tag tag--bull">偏强</span>
+      </div>
+      <div class="layer-val">1.42<em>铜金比</em></div>
+      <div class="layer-lab">铜金比 20 日均值</div>
+      <div class="layer-foot"><span>截至 2026-10-30</span><span class="up">+2.6%</span></div>
+    </div>
+
+    <div class="card layer" style="border-color:#E6DDBE;background:linear-gradient(180deg,#FFFDF6,#FFFFFF)">
+      <div class="layer-top">
+        <div class="layer-ic" style="background:var(--gold-50);color:var(--gold-deep);border-color:#F0E2B8"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 18.4V13M9.3 18.4V9.2M14.7 18.4v-3.6M20 18.4V5.6"/></svg></div>
+        <span class="layer-name">股票</span>
+        <span class="tag tag--gold">牛市 · 主导层</span>
+      </div>
+      <div class="layer-val">4,382<em>HS300</em></div>
+      <div class="layer-lab">沪深300 收盘</div>
+      <div class="layer-foot"><span>截至 2026-10-30</span><span class="up">+0.84%</span></div>
+    </div>
+  </div>
+
+  <!-- Timeline + alerts -->
+  <div class="grid mt" style="grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)">
+    <div class="card">
+      <div class="card-hd">
+        <div>
+          <h3>状态切换轨迹</h3>
+          <div class="sub">最近 10 个交易日的后验状态序列</div>
+        </div>
+        <span class="card-tag">HMM · 3 状态</span>
+      </div>
+      <div class="card-bd">
+        <div class="tl">
+          <div class="tl-item is-cur">
+            <div class="tl-date">2026-10-30</div>
+            <div class="tl-txt"><b>震荡 → 牛市</b> · 后验 0.78</div>
+            <div class="tl-sub">同日规则基线确认多头排列，一致性检查通过</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-date">2026-10-23</div>
+            <div class="tl-txt">震荡维持 · 后验 0.61</div>
+            <div class="tl-sub">波动分位下行至 34%，权益权重由 58% 升至 66%</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-date">2026-10-16</div>
+            <div class="tl-txt">牛市 → 震荡 · 后验 0.57</div>
+            <div class="tl-sub">成交额连续 3 日回落，触发动量衰减观察</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-date">2026-09-28</div>
+            <div class="tl-txt">震荡 → 牛市 · 后验 0.69</div>
+            <div class="tl-sub">信用利差收窄 12bp，商品层同步转强</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd">
+        <div>
+          <h3>预警</h3>
+          <div class="sub">推送通道已连接 · 企业微信群</div>
+        </div>
+        <span class="linkstate" style="background:var(--navy-50);border-color:#D8E3F6;color:var(--navy)"><i class="dot" style="box-shadow:0 0 0 3px rgba(14,154,107,.14)"></i>已连接</span>
+      </div>
+      <div class="card-bd">
+        <div class="alert-row">
+          <div class="alert-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 4 3.4 19.2h17.2Z"/><path d="M12 9.6v4.2M12 16.6v.1"/></svg></div>
+          <div>
+            <div class="alert-t">股票层后验突破 0.75 阈值</div>
+            <div class="alert-d">牛市确认，权益权重建议上调至 72%</div>
+          </div>
+          <span class="alert-time">18:30</span>
+        </div>
+        <div class="alert-row">
+          <div class="alert-ic" style="background:#F3F7FD;color:var(--navy);border-color:#DDE7F6"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="8.2"/><path d="M12 8v4.6M12 15.8v.1"/></svg></div>
+          <div>
+            <div class="alert-t">商品层铜金比偏离 20 日均值</div>
+            <div class="alert-d">偏离 +2.6%，仍在容忍带内，不触发调整</div>
+          </div>
+          <span class="alert-time">16:05</span>
+        </div>
+        <div class="alert-row">
+          <div class="alert-ic" style="background:#F3F7FD;color:var(--navy);border-color:#DDE7F6"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="8.2"/><path d="M12 8v4.6M12 15.8v.1"/></svg></div>
+          <div>
+            <div class="alert-t">中债 1 年序列补数完成</div>
+            <div class="alert-d">缺失 1 个交易日已回补，热力图不再留白</div>
+          </div>
+          <span class="alert-time">11:42</span>
+        </div>
+        <div style="margin-top:12px">
+          <button class="btn btn--quiet btn--sm" style="width:100%">查看全部预警记录</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 02 一屏看板 ============ -->
+<section class="screen" id="s-lite">
+  <div class="page-head">
+    <div>
+      <div class="eyebrow"><i></i>ONE-SCREEN · 全资产</div>
+      <h1>一屏看板</h1>
+      <p class="page-desc">把当日所有资产类别的关键读数压缩到一屏，用于盘后快速过数。数字随接口返回，空值留白不补造。</p>
+    </div>
+    <div class="page-actions">
+      <button class="btn btn--ghost btn--sm">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 5.4V11h-5.6"/></svg>
+        重新读取
+      </button>
+    </div>
+  </div>
+
+  <div class="lite-banner">
+    <div>
+      <h2>全资产当日读数</h2>
+      <p>TRADE DATE 2026-10-30 · READ 18:30:12</p>
+    </div>
+    <div class="lb-right">
+      <div class="lb-kpi"><b>5</b><span>资产层</span></div>
+      <div class="lb-kpi"><b>26</b><span>指标</span></div>
+      <div class="lb-kpi"><b style="color:var(--gold)">0</b><span>缺失</span></div>
+    </div>
+  </div>
+
+  <div class="grid g4 mt">
+    <div class="mini">
+      <div class="mini-top"><span class="mini-name">沪深300</span><span class="tag tag--bull">牛市</span></div>
+      <div class="mini-val"><b>4,382.06</b><span class="delta up">+0.84%</span></div>
+      <div class="mini-spark">
+        <svg viewBox="0 0 200 34" preserveAspectRatio="none">
+          <defs><linearGradient id="sp1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D32029" stop-opacity=".16"/><stop offset="1" stop-color="#D32029" stop-opacity="0"/></linearGradient></defs>
+          <path d="M0 26 14 24 28 25.4 42 20 56 21.5 70 18 84 19 98 13.5 112 15 126 11 140 12.6 154 8 168 9 182 5 200 6.4" fill="none" stroke="#D32029" stroke-width="1.5"/>
+          <path d="M0 26 14 24 28 25.4 42 20 56 21.5 70 18 84 19 98 13.5 112 15 126 11 140 12.6 154 8 168 9 182 5 200 6.4 200 34 0 34Z" fill="url(#sp1)"/>
+        </svg>
+      </div>
+      <div class="mini-foot"><span>成交额 6,842 亿</span><span>20D 波动 34%</span></div>
+    </div>
+
+    <div class="mini">
+      <div class="mini-top"><span class="mini-name">上证指数</span><span class="tag tag--bull">牛市</span></div>
+      <div class="mini-val"><b>3,486.22</b><span class="delta up">+0.62%</span></div>
+      <div class="mini-spark">
+        <svg viewBox="0 0 200 34" preserveAspectRatio="none">
+          <path d="M0 28 14 26 28 27 42 22 56 23.4 70 20 84 21 98 16 112 17.4 126 14 140 15 154 11 168 12 182 8 200 9" fill="none" stroke="#D32029" stroke-width="1.5"/>
+        </svg>
+      </div>
+      <div class="mini-foot"><span>成交额 11,558 亿</span><span>涨跌比 2.1</span></div>
+    </div>
+
+    <div class="mini">
+      <div class="mini-top"><span class="mini-name">中债 10Y 收益率</span><span class="tag tag--chop">陡峭化</span></div>
+      <div class="mini-val"><b>2.184<em style="font-size:11px;color:var(--text-3)">%</em></b><span class="delta up">+2.4bp</span></div>
+      <div class="mini-spark">
+        <svg viewBox="0 0 200 34" preserveAspectRatio="none">
+          <path d="M0 22 14 24 28 20 42 22 56 18 70 19.4 84 15.6 98 17 112 13 126 14.6 140 11 154 12.4 168 9 182 10 200 7.4" fill="none" stroke="#8A8FA0" stroke-width="1.5"/>
+        </svg>
+      </div>
+      <div class="mini-foot"><span>期限利差 68bp</span><span>分位 41%</span></div>
+    </div>
+
+    <div class="mini">
+      <div class="mini-top"><span class="mini-name">美元兑人民币</span><span class="tag tag--neutral">稳定</span></div>
+      <div class="mini-val"><b>7.0842</b><span class="delta down">−0.12%</span></div>
+      <div class="mini-spark">
+        <svg viewBox="0 0 200 34" preserveAspectRatio="none">
+          <path d="M0 10 14 12 28 9.4 42 13 56 11.6 70 14 84 12.4 98 16 112 14 126 17 140 15.4 154 18 168 16.6 182 19 200 18" fill="none" stroke="#0E9A6B" stroke-width="1.5"/>
+        </svg>
+      </div>
+      <div class="mini-foot"><span>中间价 7.0801</span><span>偏离 +0.06%</span></div>
+    </div>
+
+    <div class="mini">
+      <div class="mini-top"><span class="mini-name">伦敦金</span><span class="tag tag--bull">偏强</span></div>
+      <div class="mini-val"><b>3,942.6<em style="font-size:11px;color:var(--text-3)">USD</em></b><span class="delta up">+0.41%</span></div>
+      <div class="mini-spark">
+        <svg viewBox="0 0 200 34" preserveAspectRatio="none">
+          <path d="M0 20 14 18.6 28 19.4 42 15 56 16.4 70 12.6 84 14 98 10 112 11.6 126 8.4 140 10 154 6.6 168 8 182 5 200 6" fill="none" stroke="#D32029" stroke-width="1.5"/>
+        </svg>
+      </div>
+      <div class="mini-foot"><span>实际利率 −0.42%</span><span>SPDR 持仓 872t</span></div>
+    </div>
+
+    <div class="mini">
+      <div class="mini-top"><span class="mini-name">LME 铜</span><span class="tag tag--bull">偏强</span></div>
+      <div class="mini-val"><b>9,842<em style="font-size:11px;color:var(--text-3)">USD</em></b><span class="delta up">+1.26%</span></div>
+      <div class="mini-spark">
+        <svg viewBox="0 0 200 34" preserveAspectRatio="none">
+          <path d="M0 24 14 22 28 23 42 19 56 20 70 16.4 84 17.6 98 13 112 14 126 11.4 140 12.6 154 9 168 10 182 7 200 8.4" fill="none" stroke="#D32029" stroke-width="1.5"/>
+        </svg>
+      </div>
+      <div class="mini-foot"><span>库存 28.4 万吨</span><span>铜金比 1.42</span></div>
+    </div>
+
+    <div class="mini">
+      <div class="mini-top"><span class="mini-name">布伦特原油</span><span class="tag tag--chop">震荡</span></div>
+      <div class="mini-val"><b>71.86<em style="font-size:11px;color:var(--text-3)">USD</em></b><span class="delta down">−0.74%</span></div>
+      <div class="mini-spark">
+        <svg viewBox="0 0 200 34" preserveAspectRatio="none">
+          <path d="M0 14 14 16 28 13 42 17 56 15 70 18 84 16 98 20 112 18 126 21 140 19 154 22 168 20 182 23 200 22" fill="none" stroke="#0E9A6B" stroke-width="1.5"/>
+        </svg>
+      </div>
+      <div class="mini-foot"><span>裂解价差 18.2</span><span>库存 +120 万桶</span></div>
+    </div>
+
+    <div class="mini">
+      <div class="mini-top"><span class="mini-name">VIX 波动率</span><span class="tag tag--neutral">低波</span></div>
+      <div class="mini-val"><b>14.82</b><span class="delta down">−3.4%</span></div>
+      <div class="mini-spark">
+        <svg viewBox="0 0 200 34" preserveAspectRatio="none">
+          <path d="M0 14 14 12 28 16 42 13 56 17 70 14 84 18 98 16 112 20 126 17 140 21 154 19 168 22 182 21 200 23" fill="none" stroke="#8A8FA0" stroke-width="1.5"/>
+        </svg>
+      </div>
+      <div class="mini-foot"><span>分位 22%</span><span>20D 均值 16.4</span></div>
+    </div>
+  </div>
+
+  <div class="grid mt" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+    <div class="card">
+      <div class="card-hd"><div><h3>跨资产相关性</h3><div class="sub">近 60 交易日滚动</div></div><span class="card-tag">日频</span></div>
+      <div class="card-bd">
+        <div class="stat-line"><span>股债相关性</span><b class="down">−0.24</b></div>
+        <div class="stat-line"><span>股商相关性</span><b class="up">+0.41</b></div>
+        <div class="stat-line"><span>金铜相关性</span><b class="up">+0.33</b></div>
+        <div class="stat-line"><span>风险平价偏离</span><b>2.1%</b></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-hd"><div><h3>资金与情绪</h3><div class="sub">北向、融资、成交</div></div><span class="card-tag">T+0</span></div>
+      <div class="card-bd">
+        <div class="stat-line"><span>北向净流入</span><b class="up">+42.6 亿</b></div>
+        <div class="stat-line"><span>融资余额变化</span><b class="up">+18.2 亿</b></div>
+        <div class="stat-line"><span>两市成交额</span><b>1.84 万亿</b></div>
+        <div class="stat-line"><span>涨停家数 / 跌停</span><b>62 / 4</b></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-hd"><div><h3>估值分位</h3><div class="sub">近 5 年滚动分位</div></div><span class="card-tag">PE-TTM</span></div>
+      <div class="card-bd">
+        <div class="stat-line"><span>沪深300</span><b>42%</b></div>
+        <div class="stat-line"><span>中证500</span><b>28%</b></div>
+        <div class="stat-line"><span>中债 10Y</span><b>18%</b></div>
+        <div class="stat-line"><span>伦敦金</span><b>88%</b></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 03 状态热力图 ============ -->
+<section class="screen" id="s-heatmap">
+  <div class="page-head">
+    <div>
+      <div class="eyebrow"><i></i>REGIME MAP · 时间 × 截面</div>
+      <h1>状态热力图</h1>
+      <p class="page-desc">上带是逐日市场状态序列，下块是固定标的的 20 日波动横截面。没有记录的日期不补颜色。</p>
+    </div>
+    <div class="page-actions">
+      <div class="toolbar">
+        <div class="field" style="gap:3px"><label for="d1">起始</label><input id="d1" type="date" value="2026-06-01" style="height:30px"></div>
+        <div class="field" style="gap:3px"><label for="d2">结束</label><input id="d2" type="date" value="2026-10-30" style="height:30px"></div>
+        <button class="btn btn--sm" style="align-self:flex-end">刷新</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-hd">
+      <div>
+        <h3>状态时间带与波动横截面</h3>
+        <div class="sub">2026-06-01 至 2026-10-30 · 共 104 个交易日</div>
+      </div>
+      <div class="legend">
+        <span><i style="background:#0C7C57"></i>牛市</span>
+        <span><i style="background:#8C2416"></i>熊市</span>
+        <span><i style="background:#B2761B"></i>震荡</span>
+        <span style="margin-left:6px">波动</span>
+        <i class="sc"></i>
+      </div>
+    </div>
+
+    <div class="heat-card">
+      <div class="band-head">
+        <span class="band-title">市场状态</span>
+        <span class="band-sub">每日后验最大类</span>
+      </div>
+      <div class="months" id="months"></div>
+      <div class="ribbon" id="ribbon"></div>
+
+      <div class="band-head" style="margin-top:18px">
+        <span class="band-title">横截面 20 日波动</span>
+        <span class="band-sub">标的固定 · 空值透明</span>
+      </div>
+      <div class="heat-rows" id="heatRows"></div>
+      <div class="heat-x" id="heatX"></div>
+    </div>
+  </div>
+
+  <div class="grid mt" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+    <div class="card"><div class="card-bd" style="padding:14px 16px">
+      <span style="font-size:10.5px;color:var(--text-3)">当前状态</span>
+      <div style="font-size:19px;font-weight:600;color:var(--bull);margin-top:2px">牛市</div>
+      <div style="font-size:10.5px;color:var(--text-3)">已持续 6 个交易日</div>
+    </div></div>
+    <div class="card"><div class="card-bd" style="padding:14px 16px">
+      <span style="font-size:10.5px;color:var(--text-3)">区间内切换次数</span>
+      <div style="font-size:19px;font-weight:600;color:var(--ink);margin-top:2px">9</div>
+      <div style="font-size:10.5px;color:var(--text-3)">平均持续 11.6 日</div>
+    </div></div>
+    <div class="card"><div class="card-bd" style="padding:14px 16px">
+      <span style="font-size:10.5px;color:var(--text-3)">牛市占比</span>
+      <div style="font-size:19px;font-weight:600;color:var(--ink);margin-top:2px">38.5%</div>
+      <div style="font-size:10.5px;color:var(--text-3)">40 / 104 个交易日</div>
+    </div></div>
+    <div class="card"><div class="card-bd" style="padding:14px 16px">
+      <span style="font-size:10.5px;color:var(--text-3)">最高波动标的</span>
+      <div style="font-size:19px;font-weight:600;color:var(--bear);margin-top:2px">贵州茅台</div>
+      <div style="font-size:10.5px;color:var(--text-3)">20D 年化 31.4%</div>
+    </div></div>
+  </div>
+</section>
+    <!-- ============ 04 新闻资讯 ============ -->
+<section class="screen" id="s-news">
+  <div class="page-head">
+    <div>
+      <div class="eyebrow"><i></i>NEWSROOM · 三栏聚合</div>
+      <h1>新闻资讯</h1>
+      <p class="page-desc">财经新闻、公司公告、研究报告三栏聚合，按情感倾向打标。点左侧条目，右侧阅读全文。</p>
+    </div>
+    <div class="page-actions">
+      <span class="tb-text">今日 128 条 · 已读 116</span>
+      <button class="btn btn--ghost btn--sm">订阅规则</button>
+    </div>
+  </div>
+
+  <div class="news-wrap">
+    <!-- list -->
+    <div class="card card--flush">
+      <div class="news-filters">
+        <div class="pills">
+          <span class="pills-label">栏目</span>
+          <button class="pill is-on">财经新闻</button>
+          <button class="pill">公司公告</button>
+          <button class="pill">研究报告</button>
+        </div>
+        <div class="pills">
+          <span class="pills-label">来源</span>
+          <button class="pill is-on">全部</button>
+          <button class="pill">热议</button>
+          <button class="pill">公众号</button>
+          <button class="pill">科技推文</button>
+        </div>
+      </div>
+      <div class="news-list" id="newsList">
+        <div class="news-item is-on">
+          <div class="ni-meta"><span class="ni-src">财经新闻</span><span>财联社</span><span>·</span><span>18:12</span></div>
+          <div class="ni-title">央行公开市场净投放 3200 亿元，资金面延续宽松</div>
+          <div class="ni-foot"><span class="senti up">正面</span><span style="font-size:10px;color:var(--text-3)">宏观 · 流动性</span></div>
+        </div>
+        <div class="news-item">
+          <div class="ni-meta"><span class="ni-src">财经新闻</span><span>证券时报</span><span>·</span><span>17:48</span></div>
+          <div class="ni-title">两市成交额重回 1.8 万亿，北向资金单日净买入 42.6 亿元</div>
+          <div class="ni-foot"><span class="senti up">正面</span><span style="font-size:10px;color:var(--text-3)">市场 · 资金</span></div>
+        </div>
+        <div class="news-item">
+          <div class="ni-meta"><span class="ni-src">热议</span><span>雪球</span><span>·</span><span>17:20</span></div>
+          <div class="ni-title">铜价突破前高，但库存仍在累积，多空分歧加大</div>
+          <div class="ni-foot"><span class="senti" style="color:var(--chop)">混杂</span><span style="font-size:10px;color:var(--text-3)">商品 · 有色</span></div>
+        </div>
+        <div class="news-item">
+          <div class="ni-meta"><span class="ni-src">公众号</span><span>宏观观察</span><span>·</span><span>16:35</span></div>
+          <div class="ni-title">从期限利差看本轮陡峭化的可持续性</div>
+          <div class="ni-foot"><span class="senti" style="color:var(--neutral)">中性</span><span style="font-size:10px;color:var(--text-3)">固收 · 利率</span></div>
+        </div>
+        <div class="news-item">
+          <div class="ni-meta"><span class="ni-src">财经新闻</span><span>第一财经</span><span>·</span><span>15:52</span></div>
+          <div class="ni-title">制造业 PMI 连续两月位于扩张区间，新订单分项回升</div>
+          <div class="ni-foot"><span class="senti up">正面</span><span style="font-size:10px;color:var(--text-3)">宏观 · 景气</span></div>
+        </div>
+        <div class="news-item">
+          <div class="ni-meta"><span class="ni-src">科技推文</span><span>@market_wire</span><span>·</span><span>14:06</span></div>
+          <div class="ni-title">美元指数走弱，离岸人民币升破 7.08</div>
+          <div class="ni-foot"><span class="senti up">正面</span><span style="font-size:10px;color:var(--text-3)">汇率 · 美元</span></div>
+        </div>
+        <div class="news-item">
+          <div class="ni-meta"><span class="ni-src">财经新闻</span><span>路透</span><span>·</span><span>12:30</span></div>
+          <div class="ni-title">原油库存意外增加，布伦特盘中回落逾 1%</div>
+          <div class="ni-foot"><span class="senti down">负面</span><span style="font-size:10px;color:var(--text-3)">商品 · 能源</span></div>
+        </div>
+      </div>
+      <div class="iam-foot" style="justify-content:space-between">
+        <span class="tb-text">第 1 / 19 页</span>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn--quiet btn--sm" disabled>上一页</button>
+          <button class="btn btn--ghost btn--sm">下一页</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- reader -->
+    <article class="card reader">
+      <div class="reader-meta" style="margin-top:0;padding-bottom:12px;border-bottom:1px solid var(--line-2)">
+        <span class="ni-src" style="background:var(--navy-50);color:var(--navy);border-color:#D8E3F6">财经新闻</span>
+        <span>财联社</span><span>·</span><span>2026-10-30 18:12</span>
+        <span class="tag tag--neutral" style="height:18px;font-size:10px">宏观 · 流动性</span>
+        <span class="senti up" style="font-size:10.5px">正面</span>
+      </div>
+      <h2 style="margin-top:16px">央行公开市场净投放 3200 亿元，资金面延续宽松</h2>
+
+      <div class="reader-body">
+        <p>央行今日开展 5200 亿元 7 天期逆回购操作，对冲 2000 亿元到期量，<strong>单日净投放 3200 亿元</strong>。这是本月第三次单日净投放超过 3000 亿元，隔夜回购利率回落至 1.32%，7 天回购利率下行 4bp 至 1.58%。</p>
+        <p>市场人士认为，跨月与缴税因素叠加是本次加量投放的直接原因。从期限结构看，1 年期同业存单发行利率已连续 6 个交易日低于 1.9%，银行负债端压力明显缓解。</p>
+        <p>对本轮信号模型而言，流动性分项已连续 4 个交易日贡献正分。<strong>债券层维持陡峭化判读</strong>，10Y−1Y 期限利差走阔至 68bp，位于近三年 41% 分位。</p>
+        <p>权益端，成交额重回 1.84 万亿，涨跌家数比 2.1，北向资金净买入 42.6 亿元。模型给出的股票层后验概率由 0.71 升至 0.78，跨过 0.75 的确认阈值。</p>
+      </div>
+
+      <div class="reader-chips">
+        <button class="chip">央行公开市场操作</button>
+        <button class="chip">逆回购</button>
+        <button class="chip">资金面</button>
+        <button class="chip">期限利差</button>
+        <button class="chip">沪深300</button>
+      </div>
+
+      <div class="reader-foot">
+        <span class="tb-text">已同步至 状态看板 · 债券层</span>
+        <div style="margin-left:auto;display:flex;gap:8px">
+          <button class="btn btn--quiet btn--sm">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 4.6v10M8.2 8.2 12 4.4l3.8 3.8"/><path d="M5 15.4v3a1.6 1.6 0 0 0 1.6 1.6h10.8a1.6 1.6 0 0 0 1.6-1.6v-3"/></svg>
+            分享
+          </button>
+          <button class="btn btn--sm">加入研究笔记</button>
+        </div>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- ============ 05 数据浏览器 ============ -->
+<section class="screen" id="s-browser">
+  <div class="page-head">
+    <div>
+      <div class="eyebrow"><i></i>EXPLORER · 原始序列</div>
+      <h1>数据浏览器</h1>
+      <p class="page-desc">直接查看入库的原始序列，不做加工。横轴按标的类型自动切换为交易日或发布日，空值留白。</p>
+    </div>
+    <div class="page-actions">
+      <button class="btn btn--ghost btn--sm">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 4.4v10M8.2 10.6 12 14.4l3.8-3.8"/><path d="M5 16.4v2.2a1.6 1.6 0 0 0 1.6 1.6h10.8a1.6 1.6 0 0 0 1.6-1.6v-2.2"/></svg>
+        导出 CSV
+      </button>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab is-on">行情</button>
+    <button class="tab">宏观</button>
+    <button class="tab">债券</button>
+    <button class="tab">商品</button>
+    <button class="tab">汇率</button>
+    <button class="tab">特征</button>
+  </div>
+
+  <div class="browser-wrap">
+    <div>
+      <div class="card card--flush chart-card">
+        <div class="chart-hd">
+          <div>
+            <div class="chart-name">
+              <b>沪深300</b>
+              <span class="chart-code">000300.SH</span>
+              <span class="tag tag--bull" style="height:18px;font-size:10px">牛市</span>
+            </div>
+            <div class="selchips" style="margin-top:9px">
+              <span class="selchip">沪深300 <button aria-label="移除">×</button></span>
+              <span class="selchip">上证指数 <button aria-label="移除">×</button></span>
+            </div>
+          </div>
+          <div class="chart-quote">
+            <b>4,382.06</b>
+            <div class="delta up">+36.42 · +0.84%</div>
+          </div>
+        </div>
+
+        <div id="chartBox"></div>
+
+        <div class="chart-note">
+          <span>窗口：近 120 个交易日</span>
+          <span>指标：收盘价（左轴，元）</span>
+          <span>缺口：0 个交易日</span>
+          <span style="margin-left:auto;color:#8494AC">悬停查看当日明细</span>
+        </div>
+      </div>
+
+      <div class="toolbar mt">
+        <div class="seg">
+          <button class="is-on">收盘</button>
+          <button>最高</button>
+          <button>最低</button>
+        </div>
+        <div class="seg">
+          <button class="is-on">成交额</button>
+          <button>成交量</button>
+          <button>换手率</button>
+        </div>
+        <div class="sep"></div>
+        <div class="seg">
+          <button>60D</button>
+          <button class="is-on">120D</button>
+          <button>250D</button>
+          <button>全部</button>
+        </div>
+        <div style="margin-left:auto;display:flex;gap:7px;align-items:center">
+          <input type="text" placeholder="代码或名称" style="width:150px">
+          <button class="btn btn--sm">搜索</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- side -->
+    <div>
+      <div class="card">
+        <div class="side-hd">当日明细</div>
+        <div class="side-stat">
+          <div class="stat-line"><span>开盘</span><b>4,348.20</b></div>
+          <div class="stat-line"><span>最高</span><b>4,391.44</b></div>
+          <div class="stat-line"><span>最低</span><b>4,336.08</b></div>
+          <div class="stat-line"><span>收盘</span><b>4,382.06</b></div>
+          <div class="stat-line"><span>成交额</span><b>6,842 亿</b></div>
+          <div class="stat-line"><span>振幅</span><b>1.28%</b></div>
+        </div>
+      </div>
+
+      <div class="card mt">
+        <div class="side-hd">入库信息</div>
+        <div class="side-stat">
+          <div class="stat-line"><span>数据源</span><b>TinySoft</b></div>
+          <div class="stat-line"><span>更新频率</span><b>日频</b></div>
+          <div class="stat-line"><span>最新交易日</span><b>2026-10-30</b></div>
+          <div class="stat-line"><span>缺失率</span><b>0.00%</b></div>
+        </div>
+        <div style="padding:0 16px 14px">
+          <div class="progress"><i style="width:100%"></i></div>
+          <div class="src-line"><i class="dot"></i>主链路正常 · 备链路待命</div>
+        </div>
+      </div>
+
+      <div class="card mt">
+        <div class="side-hd">快捷锚点</div>
+        <div style="padding:0 16px 14px;display:flex;flex-wrap:wrap;gap:6px">
+          <button class="btn btn--ghost btn--xs">沪深300</button>
+          <button class="btn btn--ghost btn--xs">中证500</button>
+          <button class="btn btn--ghost btn--xs">创业板指</button>
+          <button class="btn btn--ghost btn--xs">中债 10Y</button>
+          <button class="btn btn--ghost btn--xs">伦敦金</button>
+          <button class="btn btn--ghost btn--xs">USD/CNY</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 06 研究空间 ============ -->
+<section class="screen" id="s-research">
+  <div class="page-head">
+    <div>
+      <div class="eyebrow"><i></i>RESEARCH DESK · <span id="rsCode">MACRO</span></div>
+      <h1 id="rsTitle">宏观研究</h1>
+      <p class="page-desc">选择模型与工具在服务端计算，结果与本页上方的主办方切片并列呈现。未接入的模型明确标注研究预留，不补造数字。</p>
+    </div>
+    <div class="page-actions">
+      <span class="tag tag--neutral" style="height:24px">只读切片 · 来自主办方</span>
+      <button class="btn btn--sm" id="rsRun">开始计算</button>
+    </div>
+  </div>
+
+  <div class="research-wrap">
+    <!-- left: model / tool selection -->
+    <div class="card">
+      <div class="card-bd" style="padding:16px">
+        <div class="rs-block">
+          <div class="rs-lab"><span>模型</span><span style="color:#8494AC">单选</span></div>
+          <button class="choice is-on">
+            <b>静态因子</b>
+            <span class="st">已接入 · 因子载荷回归</span>
+          </button>
+          <button class="choice">
+            <b>因子上的马尔可夫切换</b>
+            <span class="st">已接入 · 2 状态</span>
+          </button>
+          <button class="choice is-off">
+            <b>混频动态因子</b>
+            <span class="st st--pend">研究预留</span>
+          </button>
+        </div>
+
+        <div class="rs-block">
+          <div class="rs-lab"><span>工具</span><span style="color:#8494AC">可多选</span></div>
+          <button class="choice is-on">
+            <b>发布与陈旧度</b>
+            <span class="st">已接入 · 发布日历对齐</span>
+          </button>
+          <button class="choice">
+            <b>已登记特征</b>
+            <span class="st">已接入 · 148 个特征</span>
+          </button>
+          <button class="choice is-off">
+            <b>情景冲击</b>
+            <span class="st st--pend">研究预留</span>
+          </button>
+        </div>
+
+        <div class="rs-block">
+          <div class="rs-lab"><span>样本区间</span></div>
+          <div style="display:flex;gap:7px">
+            <input type="date" value="2015-01-01" style="width:100%;height:30px;font-size:11.5px">
+            <input type="date" value="2026-10-30" style="width:100%;height:30px;font-size:11.5px">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- right: result -->
+    <div>
+      <!-- host slice -->
+      <div class="card">
+        <div class="card-hd">
+          <div><h3>主办方计算结果切片</h3><div class="sub">只读 · 与主办方面板同源，不可在此修改</div></div>
+          <span class="card-tag card-tag--gold">READ ONLY</span>
+        </div>
+        <div class="card-bd" style="padding:0 16px 4px">
+          <div class="slice" style="padding-left:0;padding-right:0">
+            <span class="slice-k">跨资产状态</span>
+            <span class="slice-v">Risk-On <em>置信 0.74</em></span>
+            <div class="bar"><i style="width:74%"></i></div>
+            <span class="ro-note">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="10.6" width="14" height="9.4" rx="2"/><path d="M8.4 10.6V8a3.6 3.6 0 0 1 7.2 0v2.6"/></svg>
+            </span>
+          </div>
+          <div class="slice" style="padding-left:0;padding-right:0">
+            <span class="slice-k">期限利差</span>
+            <span class="slice-v">68 bp <em>41% 分位</em></span>
+            <div class="bar"><i style="width:41%"></i></div>
+            <span class="ro-note"></span>
+          </div>
+          <div class="slice" style="padding-left:0;padding-right:0;border-bottom:0">
+            <span class="slice-k">公布意外</span>
+            <span class="slice-v">+0.32σ <em>近 3 次均为正</em></span>
+            <div class="bar"><i style="width:58%"></i></div>
+            <span class="ro-note"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- result cards -->
+      <div class="grid g2 mt">
+        <div class="card">
+          <div class="card-hd">
+            <div><h3>模型输出</h3><div class="sub">静态因子 · 2 因子载荷</div></div>
+            <span class="tag tag--bull">已收敛</span>
+          </div>
+          <div class="card-bd">
+            <div style="display:flex;align-items:baseline;gap:8px">
+              <span style="font-size:30px;font-weight:600;color:var(--ink);letter-spacing:-.02em">0.62</span>
+              <span class="delta up">+0.08</span>
+              <span style="font-size:10.5px;color:var(--text-3)">较上期</span>
+            </div>
+            <div style="font-size:11px;color:var(--text-3);margin-top:2px">综合景气评分 · 0–1 标准化</div>
+            <div style="margin-top:14px">
+              <div class="stat-line"><span>因子 1 · 生产</span><b>0.58</b></div>
+              <div class="stat-line"><span>因子 2 · 需求</span><b>0.67</b></div>
+              <div class="stat-line"><span>拟合 R²</span><b>0.81</b></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-hd">
+            <div><h3>发布陈旧度</h3><div class="sub">发布日历对齐检查</div></div>
+            <span class="card-tag">4 个序列</span>
+          </div>
+          <div class="card-bd">
+            <div class="stat-line"><span>制造业 PMI</span><b style="color:var(--bull)">T+1 · 新鲜</b></div>
+            <div class="stat-line"><span>工业增加值</span><b style="color:var(--chop)">T+14 · 待更新</b></div>
+            <div class="stat-line"><span>社融存量</span><b style="color:var(--bull)">T+11 · 新鲜</b></div>
+            <div class="stat-line"><span>CPI 同比</span><b style="color:var(--chop)">T+9 · 待更新</b></div>
+          </div>
+        </div>
+
+        <div class="card res-card-reserved" style="grid-column:span 2">
+          <div class="card-hd">
+            <div><h3>混频动态因子</h3><div class="sub">月度与日度混频建模，暂未接入计算服务</div></div>
+            <span class="tag tag--neutral">研究预留</span>
+          </div>
+          <div class="card-bd">
+            <div style="display:flex;align-items:center;gap:20px;flex-wrap:wrap">
+              <div>
+                <div class="reserved-val">结果留空</div>
+                <div style="font-size:10.5px;color:var(--text-3);margin-top:2px">模型登记为研究预留，不产出读数</div>
+              </div>
+              <div style="flex:1;min-width:200px;display:flex;gap:22px;font-size:10.5px;color:var(--text-3)">
+                <div><div style="color:var(--text-2);font-weight:500">输入</div>月度 12 项 / 日度 6 项</div>
+                <div><div style="color:var(--text-2);font-weight:500">状态</div>已登记，未排期</div>
+                <div><div style="color:var(--text-2);font-weight:500">说明</div>接入后自动出现在此</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 03 投资看板 ============ -->
+<section class="screen" id="s-invest">
+  <div class="page-head">
+    <div>
+      <div class="eyebrow"><i></i>PORTFOLIO · 组合视角</div>
+      <h1>投资看板
+        <span class="tag tag--navy" style="height:22px;font-weight:500">库内数据</span>
+      </h1>
+      <p class="page-desc">把市场状态翻译成组合动作：当前配置、偏离度与信号归因同屏对照，模型判读与规则基线分列呈现。</p>
+    </div>
+    <div class="page-actions">
+      <div class="seg" style="margin-right:4px">
+        <button class="is-on">组合</button>
+        <button>基准</button>
+      </div>
+      <button class="btn btn--ghost btn--sm">导出持仓</button>
+    </div>
+  </div>
+
+  <div class="grid" style="grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,1fr)">
+    <!-- allocation -->
+    <div class="card">
+      <div class="card-hd">
+        <div><h3>资产配置</h3><div class="sub">模型建议 vs 当前实际</div></div>
+        <span class="card-tag">2026-10-30</span>
+      </div>
+      <div class="card-bd">
+        <div style="display:flex;align-items:center;gap:20px">
+          <svg viewBox="0 0 132 132" style="width:132px;height:132px;flex:none" role="img" aria-label="权益 52% 债券 26% 商品 12% 现金 10%">
+            <circle cx="66" cy="66" r="52" fill="none" stroke="#EDF1F8" stroke-width="15"/>
+            <circle cx="66" cy="66" r="52" fill="none" stroke="#132D86" stroke-width="15"
+                    stroke-dasharray="170 327" transform="rotate(-90 66 66)" stroke-linecap="butt"/>
+            <circle cx="66" cy="66" r="52" fill="none" stroke="#2E5AC8" stroke-width="15"
+                    stroke-dasharray="85 327" stroke-dashoffset="-170" transform="rotate(-90 66 66)"/>
+            <circle cx="66" cy="66" r="52" fill="none" stroke="#F9BE00" stroke-width="15"
+                    stroke-dasharray="39 327" stroke-dashoffset="-255" transform="rotate(-90 66 66)"/>
+            <circle cx="66" cy="66" r="52" fill="none" stroke="#DCE4F1" stroke-width="15"
+                    stroke-dasharray="33 327" stroke-dashoffset="-294" transform="rotate(-90 66 66)"/>
+            <text x="66" y="62" text-anchor="middle" style="font-size:9px;fill:#7E8CA5;letter-spacing:.1em">EQUITY</text>
+            <text x="66" y="82" text-anchor="middle" style="font-size:23px;font-weight:600;fill:#0D1B33">52%</text>
+          </svg>
+          <div style="flex:1;min-width:0">
+            <div class="stat-line"><span><i style="display:inline-block;width:7px;height:7px;border-radius:2px;background:#132D86;margin-right:6px"></i>权益</span><b>52% <em style="font-style:normal;font-size:10px;color:var(--text-3)">/ 建议 72%</em></b></div>
+            <div class="stat-line"><span><i style="display:inline-block;width:7px;height:7px;border-radius:2px;background:#2E5AC8;margin-right:6px"></i>债券</span><b>26% <em style="font-style:normal;font-size:10px;color:var(--text-3)">/ 建议 18%</em></b></div>
+            <div class="stat-line"><span><i style="display:inline-block;width:7px;height:7px;border-radius:2px;background:#F9BE00;margin-right:6px"></i>商品</span><b>12% <em style="font-style:normal;font-size:10px;color:var(--text-3)">/ 建议 6%</em></b></div>
+            <div class="stat-line"><span><i style="display:inline-block;width:7px;height:7px;border-radius:2px;background:#DCE4F1;margin-right:6px"></i>现金</span><b>10% <em style="font-style:normal;font-size:10px;color:var(--text-3)">/ 建议 4%</em></b></div>
+          </div>
+        </div>
+        <div class="rl-note" style="margin-top:8px">权益低配 20pp，为主要偏离来源。建议在下一次调仓窗口补齐。</div>
+      </div>
+    </div>
+
+    <!-- HMM column -->
+    <div class="card">
+      <div class="card-hd">
+        <div><h3>模型判读</h3><div class="sub">HMM · 三状态 · 日频</div></div>
+        <span class="tag tag--bull">牛市</span>
+      </div>
+      <div class="card-bd">
+        <div style="display:flex;align-items:baseline;gap:6px">
+          <span style="font-size:26px;font-weight:600;color:var(--ink);letter-spacing:-.02em">0.78</span>
+          <span style="font-size:10.5px;color:var(--text-3)">后验概率</span>
+        </div>
+        <div class="progress" style="margin-top:8px"><i style="width:78%"></i></div>
+        <div style="margin-top:14px">
+          <div class="stat-line"><span>下一状态倾向</span><b style="color:var(--bull)">牛市维持</b></div>
+          <div class="stat-line"><span>状态持续期</span><b>6 / 12 日</b></div>
+          <div class="stat-line"><span>转移概率</span><b>0.86</b></div>
+          <div class="stat-line"><span>似然值</span><b>−1,284.6</b></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- rule column -->
+    <div class="card">
+      <div class="card-hd">
+        <div><h3>规则基线</h3><div class="sub">独立计算 · 不复用模型</div></div>
+        <span class="tag tag--gold">一致</span>
+      </div>
+      <div class="card-bd">
+        <div style="display:flex;align-items:baseline;gap:6px">
+          <span style="font-size:26px;font-weight:600;color:var(--ink);letter-spacing:-.02em">偏多</span>
+          <span style="font-size:10.5px;color:var(--text-3)">4 / 5 条命中</span>
+        </div>
+        <div class="progress progress--gold" style="margin-top:8px"><i style="width:80%"></i></div>
+        <div style="margin-top:14px">
+          <div class="stat-line"><span>均线组结构</span><b style="color:var(--bull)">命中</b></div>
+          <div class="stat-line"><span>波动分位 &lt; 50%</span><b style="color:var(--bull)">命中</b></div>
+          <div class="stat-line"><span>信用利差收窄</span><b style="color:var(--bull)">命中</b></div>
+          <div class="stat-line"><span>成交额放大</span><b style="color:var(--chop)">未命中</b></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card mt card--flush">
+    <div class="card-hd">
+      <div><h3>持仓明细</h3><div class="sub">按权重排序 · 信号归因到各资产层</div></div>
+      <div class="toolbar">
+        <input type="text" placeholder="筛选标的" style="width:140px;height:28px;font-size:11.5px">
+        <button class="btn btn--ghost btn--sm">重新读取</button>
+      </div>
+    </div>
+    <table class="tbl">
+      <thead>
+        <tr>
+          <th style="padding-left:16px">标的</th><th>代码</th><th>资产层</th>
+          <th class="right">权重</th><th class="right">建议</th><th class="right">偏离</th>
+          <th class="right">今日涨跌</th><th class="right" style="padding-right:16px">贡献</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td style="padding-left:16px"><b>沪深300 ETF</b></td><td class="mono">510300.SH</td><td><span class="tag tag--navy" style="font-size:10px">权益</span></td><td class="right">24.0%</td><td class="right">34.0%</td><td class="right up">−10.0pp</td><td class="right up">+0.84%</td><td class="right" style="padding-right:16px">+0.21%</td></tr>
+        <tr><td style="padding-left:16px"><b>中证500 ETF</b></td><td class="mono">510500.SH</td><td><span class="tag tag--navy" style="font-size:10px">权益</span></td><td class="right">18.0%</td><td class="right">26.0%</td><td class="right up">−8.0pp</td><td class="right up">+1.12%</td><td class="right" style="padding-right:16px">+0.20%</td></tr>
+        <tr><td style="padding-left:16px"><b>创业板 ETF</b></td><td class="mono">159915.SZ</td><td><span class="tag tag--navy" style="font-size:10px">权益</span></td><td class="right">10.0%</td><td class="right">12.0%</td><td class="right up">−2.0pp</td><td class="right down">−0.36%</td><td class="right" style="padding-right:16px">−0.04%</td></tr>
+        <tr><td style="padding-left:16px"><b>10 年国债 ETF</b></td><td class="mono">511260.SH</td><td><span class="tag tag--neutral" style="font-size:10px">债券</span></td><td class="right">16.0%</td><td class="right">11.0%</td><td class="right down">+5.0pp</td><td class="right up">+0.08%</td><td class="right" style="padding-right:16px">+0.01%</td></tr>
+        <tr><td style="padding-left:16px"><b>短融 ETF</b></td><td class="mono">511360.SH</td><td><span class="tag tag--neutral" style="font-size:10px">债券</span></td><td class="right">10.0%</td><td class="right">7.0%</td><td class="right down">+3.0pp</td><td class="right flat">0.00%</td><td class="right" style="padding-right:16px">0.00%</td></tr>
+        <tr><td style="padding-left:16px"><b>黄金 ETF</b></td><td class="mono">518880.SH</td><td><span class="tag tag--chop" style="font-size:10px">商品</span></td><td class="right">8.0%</td><td class="right">4.0%</td><td class="right down">+4.0pp</td><td class="right up">+0.41%</td><td class="right" style="padding-right:16px">+0.03%</td></tr>
+        <tr><td style="padding-left:16px"><b>有色 ETF</b></td><td class="mono">512400.SH</td><td><span class="tag tag--chop" style="font-size:10px">商品</span></td><td class="right">4.0%</td><td class="right">2.0%</td><td class="right down">+2.0pp</td><td class="right up">+1.26%</td><td class="right" style="padding-right:16px">+0.05%</td></tr>
+        <tr><td style="padding-left:16px"><b>货币基金</b></td><td class="mono">511990.SH</td><td><span class="tag" style="font-size:10px;background:#F2F5F9;color:#5C6B7A;border-color:#DFE6F0">现金</span></td><td class="right">10.0%</td><td class="right">4.0%</td><td class="right down">+6.0pp</td><td class="right flat">+0.01%</td><td class="right" style="padding-right:16px">0.00%</td></tr>
+      </tbody>
+    </table>
+    <div class="iam-foot" style="justify-content:space-between">
+      <span class="tb-text">合计权重 100.0% · 8 个持仓</span>
+      <span class="tb-text">组合今日 <b style="color:var(--up)">+0.46%</b> · 基准 <b style="color:var(--up)">+0.71%</b> · 超额 <b style="color:var(--down)">−0.25pp</b></span>
+    </div>
+  </div>
+
+  <div class="calc-panel mt" id="missPanel">
+    <div class="calc-hd" id="missToggle">
+      <h3>文档中有、当前库里没有</h3>
+      <span class="chev">
+        <span>4 项指标 · 默认折叠</span>
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+      </span>
+    </div>
+    <div class="calc-bd" style="grid-template-columns:repeat(2,1fr)!important">
+      <div class="calc-col">
+        <h5>缺失指标</h5>
+        <ul>
+          <li>行业资金流（申万一级）· 数据源未覆盖</li>
+          <li>期权隐含波动率曲面 · 接入排期中</li>
+          <li>信用债个券估值 · 口径待统一</li>
+          <li>ETF 申赎明细 · 粒度不足</li>
+        </ul>
+      </div>
+      <div class="calc-col">
+        <h5>处理原则</h5>
+        <ul>
+          <li>缺失项不参与权重计算，也不做插值</li>
+          <li>相关卡片显示留白，不补造读数</li>
+          <li>入库后自动出现在本看板，无需改配置</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 07 主办方面板 ============ -->
+<section class="screen" id="s-host">
+  <div class="page-head">
+    <div>
+      <div class="eyebrow"><i></i>HOST PANEL · 五块判读</div>
+      <h1>主办方面板</h1>
+      <p class="page-desc">按主办方给定的五块口径输出判读。无结论的卡片只保留说明，不用占位数字填充。</p>
+    </div>
+    <div class="page-actions">
+      <span class="tb-text">口径版本 2026-10</span>
+      <button class="btn btn--ghost btn--sm">导出 PDF</button>
+    </div>
+  </div>
+
+  <div class="grid g3">
+    <div class="card host-card">
+      <h4><i></i>跨资产状态</h4>
+      <p>权益、债券、商品三类的方向投票合成，输出 Risk-On / Risk-Off。</p>
+      <div class="host-num">Risk-On<em>置信 0.74</em></div>
+      <div class="host-viz">
+        <svg viewBox="0 0 200 44" preserveAspectRatio="none">
+          <path d="M0 34 13 31 26 33 39 26 52 28 65 22 78 245 91 19 104 21 117 15 130 17 143 12 156 14 169 9 182 11 200 7"
+                fill="none" stroke="#132D86" stroke-width="1.8" stroke-linejoin="round"/>
+          <g fill="#132D86"><circle cx="200" cy="7" r="2.6"/></g>
+        </svg>
+      </div>
+    </div>
+
+    <div class="card host-card">
+      <h4><i></i>期限利差</h4>
+      <p>10Y 与 1Y 国债收益率之差，叠加 3 年滚动分位。</p>
+      <div class="host-num">68<em>bp · 41% 分位</em></div>
+      <div class="host-viz">
+        <svg viewBox="0 0 200 44" preserveAspectRatio="none">
+          <rect x="0" y="20" width="200" height="1" fill="#EDF1F8"/>
+          <path d="M0 30 13 28 26 29 39 25 52 26 65 22 78 23 91 20 104 21 117 18 130 19 143 16 156 17 169 14 182 15 200 13"
+                fill="none" stroke="#B2761B" stroke-width="1.8"/>
+        </svg>
+      </div>
+    </div>
+
+    <div class="card host-card">
+      <h4><i></i>相关结构</h4>
+      <p>股债、股商、金铜三对的 60 日滚动相关系数。</p>
+      <div class="host-num">−0.24<em>股债 · 负相关</em></div>
+      <div class="host-viz">
+        <svg viewBox="0 0 200 44" preserveAspectRatio="none">
+          <path d="M0 12 13 15 26 13 39 18 52 16 65 21 78 19 91 24 104 22 117 27 130 25 143 29 156 27 169 31 182 29 200 33"
+                fill="none" stroke="#2E5AC8" stroke-width="1.8"/>
+        </svg>
+      </div>
+    </div>
+
+    <div class="card host-card">
+      <h4><i></i>公布意外</h4>
+      <p>实际值相对一致预期的标准化偏离，取近三次均值。</p>
+      <div class="host-num">+0.32<em>σ</em></div>
+      <div class="host-viz">
+        <svg viewBox="0 0 200 44">
+          <line x1="0" y1="26" x2="200" y2="26" stroke="#DFE6F2" stroke-dasharray="3 3"/>
+          <rect x="8" y="18" width="9" height="8" fill="#D32029" opacity=".28"/>
+          <rect x="27" y="14" width="9" height="12" fill="#D32029" opacity=".38"/>
+          <rect x="66" y="20" width="9" height="6" fill="#D32029" opacity=".35"/>
+          <rect x="46" y="10" width="9" height="16" fill="#D32029" opacity=".5"/>
+          <rect x="85" y="8" width="9" height="18" fill="#D32029" opacity=".62"/>
+          <rect x="104" y="6" width="9" height="20" fill="#D32029" opacity=".74"/>
+          <rect x="123" y="4" width="9" height="22" fill="#D32029" opacity=".86"/>
+          <rect x="142" y="2" width="9" height="24" fill="#D32029"/>
+          <rect x="161" y="9" width="9" height="17" fill="#D32029" opacity=".55"/>
+          <rect x="180" y="13" width="9" height="13" fill="#D32029" opacity=".4"/>
+        </svg>
+      </div>
+    </div>
+
+    <div class="card host-card">
+      <h4><i></i>成交额流动性</h4>
+      <p>两市成交额的 20 日均值与历史分位。</p>
+      <div class="host-num">1.84<em>万亿 · 76% 分位</em></div>
+      <div class="host-viz">
+        <svg viewBox="0 0 200 44">
+          <g fill="#132D86" opacity=".82">
+            <rect x="2" y="26" width="8" height="14" rx="1"/><rect x="14" y="23" width="8" height="17" rx="1"/>
+            <rect x="26" y="28" width="8" height="12" rx="1"/><rect x="38" y="20" width="8" height="20" rx="1"/>
+            <rect x="50" y="22" width="8" height="18" rx="1"/><rect x="62" y="17" width="8" height="23" rx="1"/>
+            <rect x="74" y="19" width="8" height="21" rx="1"/><rect x="86" y="14" width="8" height="26" rx="1"/>
+            <rect x="98" y="16" width="8" height="24" rx="1"/><rect x="110" y="11" width="8" height="29" rx="1"/>
+            <rect x="122" y="13" width="8" height="27" rx="1"/><rect x="134" y="8" width="8" height="32" rx="1"/>
+            <rect x="146" y="10" width="8" height="30" rx="1"/><rect x="158" y="6" width="8" height="34" rx="1"/>
+            <rect x="170" y="9" width="8" height="31" rx="1"/><rect x="182" y="5" width="8" height="35" rx="1"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <div class="card host-card" style="border-style:dashed;background:#FCFDFE">
+      <h4><i style="background:#C6D2E5"></i>合成结论</h4>
+      <p>五块判读的方向一致性达到 4/5，允许出具合成结论。</p>
+      <div class="host-num" style="color:var(--navy)">偏多<em>一致性 4/5</em></div>
+      <div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:5px">
+        <span class="tag tag--bull" style="font-size:10px">权益+</span>
+        <span class="tag tag--chop" style="font-size:10px">债券陡峭</span>
+        <span class="tag tag--bull" style="font-size:10px">商品+</span>
+        <span class="tag tag--neutral" style="font-size:10px">汇率稳</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="calc-panel" id="calcPanel">
+    <div class="calc-hd" id="calcToggle">
+      <h3>展开计算说明</h3>
+      <span class="chev">
+        <span>输入序列 · 空值规则 · 未入模</span>
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+      </span>
+    </div>
+    <div class="calc-bd">
+      <div class="calc-col">
+        <h5>输入序列</h5>
+        <ul>
+          <li>沪深300 收盘价 · 日频 · 2010 起</li>
+          <li>中债 10Y / 1Y 到期收益率 · 日频</li>
+          <li>LME 铜、伦敦金 现货结算价</li>
+          <li>美元兑人民币 中间价</li>
+          <li>两市成交额 · 日频合计</li>
+        </ul>
+      </div>
+      <div class="calc-col">
+        <h5>空值规则</h5>
+        <ul>
+          <li>交易日缺失不插值，直接留白</li>
+          <li>连续缺失超过 5 日，该序列整段退出计算</li>
+          <li>相关系数至少需要 40 个有效观测</li>
+          <li>分位计算剔除窗口内空值后重算</li>
+        </ul>
+      </div>
+      <div class="calc-col">
+        <h5>未入模</h5>
+        <ul>
+          <li>VIX 与海外波动率（数据源未覆盖）</li>
+          <li>行业层面资金流（粒度不足）</li>
+          <li>地方债与信用债个券（口径待统一）</li>
+          <li>以上项目不影响五块判读的方向投票</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div style="display:none" id="hostIngestHint">
+    <div class="card mt">
+      <div class="card-bd" style="padding:14px 16px;display:flex;align-items:center;gap:12px">
+        <span style="font-size:11.5px;color:var(--text-2)">发现 3 处数据缺陷影响主办方口径，可在数据接入的主办方分屏查看明细。</span>
+        <button class="btn btn--ghost btn--sm" style="margin-left:auto">在数据接入里查看缺陷</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 08 数据接入 ============ -->
+<section class="screen" id="s-ingest">
+  <div class="page-head">
+    <div>
+      <div class="eyebrow"><i></i>INGEST · 十一个分屏</div>
+      <h1>数据接入</h1>
+      <p class="page-desc">所有入库作业、流水线与质量报告的唯一入口。左侧切换分屏，页面顶部固定显示数据时钟。</p>
+    </div>
+    <div class="page-actions">
+      <button class="btn btn--ghost btn--sm">全屏</button>
+    </div>
+  </div>
+
+  <div class="clockbar">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#4C5C79" stroke-width="1.7"><circle cx="12" cy="12" r="8.4"/><path d="M12 7.6V12l3 1.8"/></svg>
+    <span>数据时钟 <b>2026-10-30 18:32:07</b></span>
+    <span class="mono">│</span>
+    <span>最近成功作业 <b>18:30 一屏看板增量</b></span>
+    <span class="mono">│</span>
+    <span>下次调度 <b>21:00 多资产入库</b></span>
+    <button class="btn btn--ghost btn--sm" style="margin-left:auto">刷新</button>
+  </div>
+
+  <div class="ingest-wrap">
+    <div class="card split-nav">
+      <button class="is-on">运行概览<span class="sn sn--on">概览</span></button>
+      <button>基础数据<span class="sn">数据</span></button>
+      <button>更新日志<span class="sn">日志</span></button>
+      <button>流水线调度<span class="sn">流水线</span></button>
+      <button>多资产 · 清单<span class="sn">清单</span></button>
+      <button>多资产 · 入库<span class="sn">入库</span></button>
+      <button>非结构化<span class="sn">文本</span></button>
+      <button>主办方数据<span class="sn">主办方</span></button>
+      <button>质量报告<span class="sn">质量</span></button>
+      <button>合规审计<span class="sn">合规</span></button>
+    </div>
+
+    <div>
+      <div class="grid g4">
+        <div class="stat-tile">
+          <span>今日作业</span>
+          <b>46<em>次</em></b>
+          <div class="delta up">全部成功 · 0 失败</div>
+        </div>
+        <div class="stat-tile">
+          <span>入库行数</span>
+          <b>1,284<em>万</em></b>
+          <div class="delta up">+3.2% 环比</div>
+        </div>
+        <div class="stat-tile">
+          <span>数据覆盖率</span>
+          <b>99.2<em>%</em></b>
+          <div class="delta flat">较昨日持平</div>
+        </div>
+        <div class="stat-tile">
+          <span>待处理缺陷</span>
+          <b>3<em>项</em></b>
+          <div class="delta" style="color:var(--chop)">主办方口径 3 项</div>
+        </div>
+      </div>
+
+      <div class="grid g2 mt">
+        <div class="card">
+          <div class="card-hd"><div><h3>完善当前数据</h3><div class="sub">补齐缺失交易日与陈旧序列</div></div></div>
+          <div class="card-bd">
+            <div class="progress"><i style="width:68%"></i></div>
+            <div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--text-3);margin-top:5px">
+              <span>68% · 第 3 / 5 步</span><span>预计 2 分 10 秒</span>
+            </div>
+            <div class="steps">
+              <div class="step is-done"><i>✓</i>读取缺陷清单</div>
+              <div class="step is-done"><i>✓</i>拉取主链路缺失区间</div>
+              <div class="step is-run"><i></i>写入并校验行数</div>
+              <div class="step"><i></i>备链路比对</div>
+              <div class="step"><i></i>刷新质量报告</div>
+            </div>
+            <div style="margin-top:14px"><button class="btn btn--sm" disabled>进行中</button></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-hd"><div><h3>基于当前数据计算模型</h3><div class="sub">重算五层状态与规则基线</div></div></div>
+          <div class="card-bd">
+            <div class="progress progress--gold"><i style="width:32%"></i></div>
+            <div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--text-3);margin-top:5px">
+              <span>32% · 第 2 / 6 步</span><span>预计 4 分 30 秒</span>
+            </div>
+            <div class="steps">
+              <div class="step is-done"><i>✓</i>装载特征矩阵</div>
+              <div class="step is-run"><i></i>拟合 HMM 三状态</div>
+              <div class="step"><i></i>计算规则基线</div>
+              <div class="step"><i></i>一致性校验</div>
+              <div class="step"><i></i>写入看板快照</div>
+            </div>
+            <div style="margin-top:14px"><button class="btn btn--sm" disabled>进行中</button></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card mt card--flush">
+        <div class="card-hd">
+          <div><h3>作业计划</h3><div class="sub">按最近一次执行时间排序</div></div>
+          <button class="btn btn--ghost btn--sm">刷新作业</button>
+        </div>
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th style="padding-left:16px">计划</th><th>分组</th><th>下次执行</th><th>上次结果</th><th>耗时</th><th class="right" style="padding-right:16px">操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="padding-left:16px"><b>一屏看板增量</b></td>
+              <td><span class="mono">看板</span></td>
+              <td class="mono">21:00</td>
+              <td><span class="tag tag--bull" style="font-size:10px">成功</span></td>
+              <td class="mono">1m 24s</td>
+              <td class="right" style="padding-right:16px">
+                <button class="linkish">改</button>
+                <button class="icon-btn" style="margin-left:6px" aria-label="立即执行 一屏看板增量">
+                  <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.4v13.2L19 12Z"/></svg>
+                </button>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding-left:16px"><b>股票池与指数成分</b></td>
+              <td><span class="mono">股票池</span></td>
+              <td class="mono">21:00</td>
+              <td><span class="tag tag--bull" style="font-size:10px">成功</span></td>
+              <td class="mono">3m 02s</td>
+              <td class="right" style="padding-right:16px">
+                <button class="linkish">改</button>
+                <button class="icon-btn" style="margin-left:6px" aria-label="立即执行 股票池与指数成分">
+                  <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.4v13.2L19 12Z"/></svg>
+                </button>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding-left:16px"><b>多资产全历史回补</b></td>
+              <td><span class="mono">入库</span></td>
+              <td class="mono">手动</td>
+              <td><span class="tag tag--chop" style="font-size:10px">部分成功</span></td>
+              <td class="mono">12m 40s</td>
+              <td class="right" style="padding-right:16px">
+                <button class="linkish">改</button>
+                <button class="icon-btn" style="margin-left:6px" aria-label="立即执行 多资产全历史回补">
+                  <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.4v13.2L19 12Z"/></svg>
+                </button>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding-left:16px"><b>主办方数据导入清洗</b></td>
+              <td><span class="mono">主办方</span></td>
+              <td class="mono">手动</td>
+              <td><span class="tag tag--bull" style="font-size:10px">成功</span></td>
+              <td class="mono">48s</td>
+              <td class="right" style="padding-right:16px">
+                <button class="linkish">改</button>
+                <button class="icon-btn" style="margin-left:6px" aria-label="立即执行 主办方数据导入清洗">
+                  <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.4v13.2L19 12Z"/></svg>
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 11 运行日志 ============ -->
+<section class="screen" id="s-logs">
+  <div class="page-head">
+    <div>
+      <div class="eyebrow"><i></i>RUN LOG · 事件溯源</div>
+      <h1>运行日志</h1>
+      <p class="page-desc">按日期与域检索入库、计算、调度三类运行事件。关联 ID 可点开，追踪到该次事件的完整上下文。</p>
+    </div>
+    <div class="page-actions">
+      <div class="toolbar">
+        <div class="field" style="gap:3px"><label for="lgD">日期</label><input id="lgD" type="date" value="2026-10-30" style="height:30px"></div>
+        <div class="field" style="gap:3px"><label for="lgDom">域</label>
+          <select id="lgDom" style="height:30px"><option>全部</option><option>入库</option><option>计算</option><option>调度</option></select>
+        </div>
+        <button class="btn btn--ghost btn--sm" style="align-self:flex-end">刷新</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid g4">
+    <div class="stat-tile"><span>事件总数</span><b>1,284<em>条</em></b><div class="delta flat">今日累计</div></div>
+    <div class="stat-tile"><span>成功</span><b style="color:var(--bull)">1,279</b><div class="delta up">99.6%</div></div>
+    <div class="stat-tile"><span>警告</span><b style="color:var(--chop)">4</b><div class="delta" style="color:var(--chop)">需关注</div></div>
+    <div class="stat-tile"><span>失败</span><b style="color:var(--bear)">1</b><div class="delta" style="color:var(--bear)">已自动重试成功</div></div>
+  </div>
+
+  <div class="card mt card--flush">
+    <div class="card-hd">
+      <div><h3>事件列表</h3><div class="sub">2026-10-30 · 按时间倒序</div></div>
+      <span class="card-tag">1,284 条</span>
+    </div>
+    <table class="tbl">
+      <thead>
+        <tr>
+          <th style="padding-left:16px;width:74px">时间</th><th style="width:62px">域</th>
+          <th style="width:170px">关联 ID</th><th style="width:78px">状态</th>
+          <th>事件</th><th style="width:210px">错误</th><th style="padding-right:16px">摘要</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="mono" style="padding-left:16px">18:30:12</td>
+          <td><span class="mono">入库</span></td>
+          <td><button class="linkish" style="font-family:var(--font-mono);font-size:10.5px">ing-8f31a2</button></td>
+          <td><span class="tag tag--bull" style="font-size:10px">成功</span></td>
+          <td>一屏看板增量写入</td>
+          <td style="color:#6B798F">—</td>
+          <td style="padding-right:16px;color:var(--text-3)">写入 26 项指标，耗时 1m 24s</td>
+        </tr>
+        <tr>
+          <td class="mono" style="padding-left:16px">18:28:44</td>
+          <td><span class="mono">计算</span></td>
+          <td><button class="linkish" style="font-family:var(--font-mono);font-size:10.5px">calc-3c77e1</button></td>
+          <td><span class="tag tag--bull" style="font-size:10px">成功</span></td>
+          <td>HMM 状态重算</td>
+          <td style="color:#6B798F">—</td>
+          <td style="padding-right:16px;color:var(--text-3)">三状态收敛，似然 −1,284.6</td>
+        </tr>
+        <tr>
+          <td class="mono" style="padding-left:16px">18:12:05</td>
+          <td><span class="mono">调度</span></td>
+          <td><button class="linkish" style="font-family:var(--font-mono);font-size:10.5px">sch-2a90bb</button></td>
+          <td><span class="tag tag--bull" style="font-size:10px">成功</span></td>
+          <td>盘后流水线触发</td>
+          <td style="color:#6B798F">—</td>
+          <td style="padding-right:16px;color:var(--text-3)">5 条链路全部按序完成</td>
+        </tr>
+        <tr>
+          <td class="mono" style="padding-left:16px">17:46:31</td>
+          <td><span class="mono">入库</span></td>
+          <td><button class="linkish" style="font-family:var(--font-mono);font-size:10.5px">ing-7d10c9</button></td>
+          <td><span class="tag tag--chop" style="font-size:10px">警告</span></td>
+          <td>中债 1 年序列补数</td>
+          <td style="color:#6B798F">—</td>
+          <td style="padding-right:16px;color:var(--text-3)">回补 1 个缺失交易日，已校验</td>
+        </tr>
+        <tr>
+          <td class="mono" style="padding-left:16px">16:05:18</td>
+          <td><span class="mono">计算</span></td>
+          <td><button class="linkish" style="font-family:var(--font-mono);font-size:10.5px">calc-91b3f0</button></td>
+          <td><span class="tag tag--bear" style="font-size:10px">失败</span></td>
+          <td>主办方意外指数计算</td>
+          <td style="color:var(--bear);font-size:11px">超时：源序列响应 &gt; 30s</td>
+          <td style="padding-right:16px;color:var(--text-3)">已自动重试，第 2 次成功</td>
+        </tr>
+        <tr>
+          <td class="mono" style="padding-left:16px">15:22:47</td>
+          <td><span class="mono">入库</span></td>
+          <td><button class="linkish" style="font-family:var(--font-mono);font-size:10.5px">ing-4ae882</button></td>
+          <td><span class="tag tag--bull" style="font-size:10px">成功</span></td>
+          <td>非结构化文本入湖</td>
+          <td style="color:#6B798F">—</td>
+          <td style="padding-right:16px;color:var(--text-3)">128 条新闻，去重后 116 条</td>
+        </tr>
+        <tr>
+          <td class="mono" style="padding-left:16px">11:42:09</td>
+          <td><span class="mono">调度</span></td>
+          <td><button class="linkish" style="font-family:var(--font-mono);font-size:10.5px">sch-1f60d3</button></td>
+          <td><span class="tag tag--bull" style="font-size:10px">成功</span></td>
+          <td>股票池成分同步</td>
+          <td style="color:#6B798F">—</td>
+          <td style="padding-right:16px;color:var(--text-3)">5,142 只标的，无成分变更</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="iam-foot" style="justify-content:space-between">
+      <span class="tb-text">显示 7 / 1,284 条</span>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn--quiet btn--sm" disabled>上一页</button>
+        <button class="btn btn--ghost btn--sm">下一页</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 09 权限管理 ============ -->
+<section class="screen" id="s-iam">
+  <div class="page-head">
+    <div>
+      <div class="eyebrow"><i></i>IAM · 账号 → 角色 → 子菜单</div>
+      <h1>权限管理</h1>
+      <p class="page-desc">先给账号指定角色，再给角色勾选子菜单。系统管理员与三张系统管理页受保护，保持勾选且不可取消。</p>
+    </div>
+    <div class="page-actions">
+      <span class="tag tag--neutral" style="height:24px">3 个角色 · 6 个账号</span>
+    </div>
+  </div>
+
+  <div class="iam-wrap">
+    <!-- account roles -->
+    <div class="card card--flush">
+      <div class="card-hd">
+        <div><h3>账号授权</h3><div class="sub">给账号指定角色，一个账号可挂多个角色</div></div>
+      </div>
+      <table class="tbl">
+        <thead><tr><th style="padding-left:16px">账号</th><th>显示名</th><th>角色</th><th class="right" style="padding-right:16px">保存</th></tr></thead>
+        <tbody>
+          <tr>
+            <td style="padding-left:16px"><b>chen.li</b></td>
+            <td>陈立</td>
+            <td>
+              <span class="role-tag">系统管理员</span>
+            </td>
+            <td class="right" style="padding-right:16px"><button class="btn btn--ghost btn--xs">保存</button></td>
+          </tr>
+          <tr>
+            <td style="padding-left:16px"><b>wang.yf</b></td>
+            <td>王亦凡</td>
+            <td><span class="role-tag">研究总监</span><span class="role-tag">分析师</span></td>
+            <td class="right" style="padding-right:16px"><button class="btn btn--ghost btn--xs">保存</button></td>
+          </tr>
+          <tr>
+            <td style="padding-left:16px"><b>zhao.m</b></td>
+            <td>赵敏</td>
+            <td><span class="role-tag">分析师</span></td>
+            <td class="right" style="padding-right:16px"><button class="btn btn--ghost btn--xs">保存</button></td>
+          </tr>
+          <tr>
+            <td style="padding-left:16px"><b>liu.hx</b></td>
+            <td>刘昊翔</td>
+            <td><span class="role-tag">实习生</span></td>
+            <td class="right" style="padding-right:16px"><button class="btn btn--ghost btn--xs">保存</button></td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="iam-foot">
+        <span class="okmsg">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m5 12.5 4.6 4.6L19 7"/></svg>
+          已保存账号授权
+        </span>
+        <span class="tb-text" style="margin-left:auto">4 分钟前更新</span>
+      </div>
+    </div>
+
+    <!-- submenu matrix -->
+    <div class="card card--flush">
+      <div class="card-hd">
+        <div><h3>子菜单授权</h3><div class="sub">按角色勾选可见的子菜单</div></div>
+        <div class="legend" style="font-size:10px">
+          <span><i style="width:6px;height:6px;background:#C6D2E5"></i>侧栏</span>
+          <span><i style="width:6px;height:6px;background:#E3B9B1"></i>页脚</span>
+        </div>
+      </div>
+      <div style="max-height:430px;overflow-y:auto">
+        <table class="matrix">
+          <thead>
+            <tr>
+              <th style="width:38%">子菜单</th>
+              <th>系统管理员</th>
+              <th>研究总监</th>
+              <th>分析师</th>
+              <th>实习生</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="grp"><td colspan="5">投研</td></tr>
+            <tr>
+              <td>状态看板<span class="mn-note">侧栏</span></td>
+              <td><input class="cb" type="checkbox" checked disabled></td>
+              <td><input class="cb" type="checkbox" checked></td>
+              <td><input class="cb" type="checkbox" checked></td>
+              <td><input class="cb" type="checkbox" checked></td>
+            </tr>
+            <tr>
+              <td>一屏看板<span class="mn-note">侧栏</span></td>
+              <td><input class="cb" type="checkbox" checked disabled></td>
+              <td><input class="cb" type="checkbox" checked></td>
+              <td><input class="cb" type="checkbox" checked></td>
+              <td><input class="cb" type="checkbox"></td>
+            </tr>
+            <tr>
+              <td>投资看板<span class="mn-note">侧栏</span></td>
+              <td><input class="cb" type="checkbox" checked disabled></td>
+              <td><input class="cb" type="checkbox" checked></td>
+              <td><input class="cb" type="checkbox" checked></td>
+              <td><input class="cb" type="checkbox"></td>
+            </tr>
+            <tr>
+              <td>状态热力图<span class="mn-note">侧栏</span></td>
+              <td><input class="cb" type="checkbox" checked disabled></td>
+              <td><input class="cb" type="checkbox" checked></td>
+              <td><input class="cb" type="checkbox" checked></td>
+              <td><input class="cb" type="checkbox"></td>
+            </tr>
+            <tr>
+              <td>新闻资讯<span class="mn-note">侧栏</span></td>
+              <td><input class="cb" type="checkbox" checked disabled></td>
+              <td><input class="cb" type="checkbox" checked></td>
+              <td><input class="cb" type="checkbox" checked></td>
+              <td><input class="cb" type="checkbox" checked></td>
+            </tr>
+            <tr>
+              <td>数据浏览器<span class="mn-note">侧栏</span></td>
+              <td><input class="cb" type="checkbox" checked disabled></td>
+              <td><input class="cb" type="checkbox" checked></td>
+              <td><input class="cb" type="checkbox" checked></td>
+              <td><input class="cb" type="checkbox"></td>
+            </tr>
+            <tr>
+              <td>主办方面板<span class="mn-note">侧栏</span></td>
+              <td><input class="cb" type="checkbox" checked disabled></td>
+              <td><input class="cb" type="checkbox" checked></td>
+              <td><input class="cb" type="checkbox"></td>
+              <td><input class="cb" type="checkbox"></td>
+            </tr>
+            <tr class="grp"><td colspan="5">研究</td></tr>
+            <tr>
+              <td>宏观研究<span class="mn-note">侧栏</span></td>
+              <td><input class="cb" type="checkbox" checked disabled></td>
+              <td><input class="cb" type="checkbox" checked></td>
+              <td><input class="cb" type="checkbox" checked></td>
+              <td><input class="cb" type="checkbox" checked></td>
+            </tr>
+            <tr>
+              <td>汇率研究<span class="mn-note">侧栏</span></td>
+              <td><input class="cb" type="checkbox" checked disabled></td>
+              <td><input class="cb" type="checkbox" checked></td>
+              <td><input class="cb" type="checkbox" checked></td>
+              <td><input class="cb" type="checkbox" checked></td>
+            </tr>
+            <tr>
+              <td>债券研究<span class="mn-note">侧栏</span></td>
+              <td><input class="cb" type="checkbox" checked disabled></td>
+              <td><input class="cb" type="checkbox" checked></td>
+              <td><input class="cb" type="checkbox" checked></td>
+              <td><input class="cb" type="checkbox"></td>
+            </tr>
+            <tr>
+              <td>商品研究<span class="mn-note">侧栏</span></td>
+              <td><input class="cb" type="checkbox" checked disabled></td>
+              <td><input class="cb" type="checkbox" checked></td>
+              <td><input class="cb" type="checkbox" checked></td>
+              <td><input class="cb" type="checkbox"></td>
+            </tr>
+            <tr>
+              <td>股票研究<span class="mn-note">侧栏</span></td>
+              <td><input class="cb" type="checkbox" checked disabled></td>
+              <td><input class="cb" type="checkbox" checked></td>
+              <td><input class="cb" type="checkbox" checked></td>
+              <td><input class="cb" type="checkbox"></td>
+            </tr>
+            <tr class="grp"><td colspan="5">系统管理</td></tr>
+            <tr>
+              <td>数据接入<span class="mn-note">侧栏</span></td>
+              <td><input class="cb" type="checkbox" checked disabled></td>
+              <td><input class="cb" type="checkbox"></td>
+              <td><input class="cb" type="checkbox"></td>
+              <td><input class="cb" type="checkbox"></td>
+            </tr>
+            <tr>
+              <td>权限管理<span class="mn-note">侧栏</span></td>
+              <td><input class="cb" type="checkbox" checked disabled></td>
+              <td><input class="cb" type="checkbox" disabled checked></td>
+              <td><input class="cb" type="checkbox" disabled checked></td>
+              <td><input class="cb" type="checkbox" disabled checked></td>
+            </tr>
+            <tr>
+              <td>接口文档<span class="mn-note" style="color:#B58E86;border-color:#EFDCD8">页脚</span></td>
+              <td><input class="cb" type="checkbox" checked disabled></td>
+              <td><input class="cb" type="checkbox" checked></td>
+              <td><input class="cb" type="checkbox" checked></td>
+              <td><input class="cb" type="checkbox"></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="iam-foot">
+        <button class="btn btn--sm">保存子菜单授权</button>
+        <span class="tb-text">系统管理员与三张系统管理页为保护项</span>
+        <span class="okmsg" style="margin-left:auto">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m5 12.5 4.6 4.6L19 7"/></svg>
+          已保存子菜单授权
+        </span>
+      </div>
+    </div>
+  </div>
+</section>
+
+    <!-- ============ 12 设计规范 ============ -->
+<section class="screen" id="s-spec">
+  <div class="page-head">
+    <div>
+      <div class="eyebrow"><i></i>DESIGN SPEC · v0.1</div>
+      <h1>设计规范</h1>
+      <p class="page-desc">本 DEMO 的设计令牌与组件基线。后续应用 UI 直接取用这里的色值、字号、间距与组件形态，不要另起一套。</p>
+    </div>
+    <div class="page-actions">
+      <span class="tag tag--gold" style="height:24px">WCAG AA · 已验证</span>
+    </div>
+  </div>
+
+  <div class="grid g2">
+    <!-- colors -->
+    <div class="card">
+      <div class="card-hd"><div><h3>色彩系统</h3><div class="sub">航海蓝为骨架，信号金只用于强调</div></div></div>
+      <div class="card-bd">
+        <div class="spec-grid">
+          <div class="sw"><i style="background:#132D86"></i><b>--navy</b><span>#132D86</span><em>主操作 / 当前项</em></div>
+          <div class="sw"><i style="background:#0A1836"></i><b>--ink</b><span>#0A1836</span><em>主读数 / 标题</em></div>
+          <div class="sw"><i style="background:#F9BE00"></i><b>--gold</b><span>#F9BE00</span><em>信号强调 / 主导层</em></div>
+          <div class="sw"><i style="background:#F1F4F9;border:1px solid #DEE5F1"></i><b>--canvas</b><span>#F1F4F9</span><em>页面底</em></div>
+          <div class="sw"><i style="background:#4C5C79"></i><b>--text-2</b><span>#4C5C79</span><em>次级文字</em></div>
+          <div class="sw"><i style="background:#7E8CA5"></i><b>--text-3</b><span>#7E8CA5</span><em>弱说明 / 轴标</em></div>
+        </div>
+        <div class="spec-sub">语义色</div>
+        <div class="spec-grid">
+          <div class="sw"><i style="background:#D32029"></i><b>--up</b><span>#D32029</span><em>涨 / 正面</em></div>
+          <div class="sw"><i style="background:#0E9A6B"></i><b>--down</b><span>#0E9A6B</span><em>跌 / 负面</em></div>
+          <div class="sw"><i style="background:#0C7C57"></i><b>--bull</b><span>#0C7C57</span><em>牛市（须带中文）</em></div>
+          <div class="sw"><i style="background:#8C2416"></i><b>--bear</b><span>#8C2416</span><em>熊市（须带中文）</em></div>
+          <div class="sw"><i style="background:#B2761B"></i><b>--chop</b><span>#B2761B</span><em>震荡 / 警告</em></div>
+          <div class="sw"><i style="background:#5C6B7A"></i><b>--neutral</b><span>#5C6B7A</span><em>中性 / 留白态</em></div>
+        </div>
+        <div class="rl-note" style="margin-top:12px">
+          <b>硬规则：</b>涨跌色与牛熊色分属两套语义，不得互换。状态色必须同时出现中文标签，不单靠颜色传递信息。正文对底色对比度 ≥ 4.5:1，弱说明 ≥ 3:1。
+        </div>
+      </div>
+    </div>
+
+    <!-- type + spacing -->
+    <div class="card">
+      <div class="card-hd"><div><h3>排版与栅格</h3><div class="sub">4px 基准栅格，等宽数字</div></div></div>
+      <div class="card-bd">
+        <div class="type-row"><span>21 / 600</span><b style="font-size:21px">页面标题 · 状态看板</b></div>
+        <div class="type-row"><span>14 / 600</span><b style="font-size:14px">卡片标题 · 资产配置</b></div>
+        <div class="type-row"><span>20 / 600</span><b style="font-size:20px">主读数 · 4,382.06</b></div>
+        <div class="type-row"><span>13.5 / 400</span><span style="color:var(--text)">正文 · 沪深300 收盘价较前一交易日上行 0.84%</span></div>
+        <div class="type-row"><span>11 / 400</span><span style="color:var(--text-3)">次级说明 · 数据截至 2026-10-30</span></div>
+        <div class="type-row"><span>10 / mono</span><span class="mono" style="font-size:10px;color:var(--text-3)">v2026.10.30-1830 · 000300.SH</span></div>
+
+        <div class="spec-sub" style="margin-top:16px">间距与圆角</div>
+        <div class="space-scale">
+          <div><i style="width:4px"></i><span>4</span></div>
+          <div><i style="width:8px"></i><span>8</span></div>
+          <div><i style="width:12px"></i><span>12</span></div>
+          <div><i style="width:16px"></i><span>16</span></div>
+          <div><i style="width:24px"></i><span>24</span></div>
+          <div><i style="width:32px"></i><span>32</span></div>
+        </div>
+        <div class="stat-line"><span>卡片圆角 / 内边距</span><b>14px / 16px</b></div>
+        <div class="stat-line"><span>顶栏 / 侧栏 / 状态栏</span><b>64px / 236px / 28px</b></div>
+        <div class="stat-line"><span>主区留白</span><b>24px 28px 40px</b></div>
+        <div class="stat-line"><span>栅格断点</span><b>1500 / 1240 / 1080 / 820</b></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid mt" style="grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)">
+    <div class="card">
+      <div class="card-hd"><div><h3>组件</h3><div class="sub">全站只用这几类，新控件先归入其中一类</div></div></div>
+      <div class="card-bd">
+        <div class="spec-sub">按钮</div>
+        <div class="spec-row">
+          <button class="btn btn--sm">主操作</button>
+          <button class="btn btn--ghost btn--sm">次操作</button>
+          <button class="btn btn--quiet btn--sm">弱操作</button>
+          <button class="btn btn--gold btn--sm">关键确认</button>
+          <button class="btn btn--sm" disabled>不可用</button>
+        </div>
+        <div class="spec-note">高 32 / 27 / 24 三档；主操作一屏最多一个；禁用态只用透明度，不改色。</div>
+
+        <div class="spec-sub">状态与标签</div>
+        <div class="spec-row">
+          <span class="tag tag--bull tag--dot">牛市</span>
+          <span class="tag tag--bear tag--dot">熊市</span>
+          <span class="tag tag--chop tag--dot">震荡</span>
+          <span class="tag tag--neutral tag--dot">中性</span>
+          <span class="tag tag--navy">库内数据</span>
+          <span class="tag tag--gold">READ ONLY</span>
+        </div>
+
+        <div class="spec-sub">涨跌</div>
+        <div class="spec-row">
+          <span class="delta up"><svg viewBox="0 0 10 10"><path d="M5 1 9 8H1Z" fill="currentColor"/></svg>+0.84%</span>
+          <span class="delta down"><svg viewBox="0 0 10 10"><path d="M5 9 9 2H1Z" fill="currentColor"/></svg>−0.36%</span>
+          <span class="delta flat">0.00%</span>
+        </div>
+
+        <div class="spec-sub">筛选与分段</div>
+        <div class="spec-row">
+          <div class="pills" style="gap:6px">
+            <button class="pill is-on" style="height:24px;font-size:11px">全部</button>
+            <button class="pill" style="height:24px;font-size:11px">热议</button>
+          </div>
+          <div class="seg"><button class="is-on" style="height:22px;font-size:11px">收盘</button><button style="height:22px;font-size:11px">最高</button></div>
+        </div>
+
+        <div class="spec-sub">输入</div>
+        <div class="spec-row">
+          <input type="text" placeholder="代码或名称" style="width:120px;height:28px;font-size:11.5px">
+          <input type="date" value="2026-10-30" style="height:28px;font-size:11.5px">
+          <select style="height:28px;font-size:11.5px"><option>全部</option></select>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd"><div><h3>使用约束</h3><div class="sub">写页面之前先过这一遍</div></div></div>
+      <div class="card-bd">
+        <ol class="rules">
+          <li><b>一页式外壳不变。</b>顶栏、侧栏、主区、状态栏四段固定，点侧栏只换主区，不改地址栏。</li>
+          <li><b>不新增主色。</b>强调只用信号金，且一屏不超过三处，否则强调失效。</li>
+          <li><b>数字等宽。</b>所有读数用 <span class="mono">tabular-nums</span>，小数点对齐；代码与 ID 用等宽字体。</li>
+          <li><b>空值不补。</b>接口没有的数据留白并写「尚未入库」，不填 0、不猜数。</li>
+          <li><b>未接入写「研究预留」。</b>不用「升级」「待接入」「试点」这类词。</li>
+          <li><b>状态色必带文字。</b>颜色只做辅助，色弱用户仍要能读懂。</li>
+          <li><b>密度优先。</b>这是终端不是海报：不用大渐变、不用圆角插画、不用装饰性阴影。</li>
+          <li><b>动效克制。</b>只用 150–220ms 的位移与透明度，尊重 reduced-motion。</li>
+        </ol>
+        <div class="spec-sub" style="margin-top:14px">页面清单</div>
+        <div class="page-list">
+          <span>状态看板</span><span>一屏看板</span><span>投资看板</span><span>状态热力图</span>
+          <span>新闻资讯</span><span>数据浏览器</span><span>主办方面板</span><span>研究空间 ×5</span>
+          <span>数据接入</span><span>运行日志</span><span>权限管理</span><span>设计规范</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+    </main>
+  </div>
+
+  <!-- ================= Status bar ================= -->
+  <footer class="statusbar">
+    <span class="sb-item"><i class="dot"></i>链路 <b>正常</b> · 延迟 42ms</span>
+    <span class="sb-item">交易日 <b>2026-10-30</b></span>
+    <span class="sb-item">数据版本 <b class="mono" style="font-family:var(--font-mono)">v2026.10.30-1830</b></span>
+    <span class="sb-spacer"></span>
+    <span class="demo-tag">DEMO · 样例数据</span>
+    <span class="sb-item">关于 · 技术栈</span>
+    <span class="sb-item">接口文档</span>
+  </footer>
+</div>
+<div id="tip"></div>
+
+<script>
+/* ================= Tooltip ================= */
+const tip = document.getElementById('tip');
+function bindTip(el){ return el; }
+document.addEventListener('mouseover', e=>{
+  const t = e.target.closest('[data-tip]');
+  if(!t) return;
+  tip.innerHTML = t.dataset.tip;
+  const r = t.getBoundingClientRect();
+  tip.style.left = (r.left + r.width/2) + 'px';
+  tip.style.top = r.top + 'px';
+  tip.classList.add('on');
+});
+document.addEventListener('mouseout', e=>{
+  if(e.target.closest('[data-tip]')) tip.classList.remove('on');
+});
+window.addEventListener('scroll', ()=>tip.classList.remove('on'), true);
+
+/* ================= Nav ================= */
+const screens = [...document.querySelectorAll('.screen')];
+const navItems = [...document.querySelectorAll('.nav-item')];
+const main = document.getElementById('main');
+
+function go(name, title){
+  screens.forEach(s=>s.classList.toggle('is-on', s.id === 's-'+name));
+  navItems.forEach(b=>{
+    const same = b.dataset.screen === name &&
+      (!b.dataset.title || !title || b.dataset.title === title);
+    b.classList.toggle('is-active', same);
+  });
+  if(name === 'research' && title){
+    document.getElementById('rsTitle').textContent = title;
+    document.getElementById('rsCode').textContent =
+      ({'宏观研究':'MACRO','汇率研究':'FX','债券研究':'FIXED INCOME','商品研究':'COMMODITY','股票研究':'EQUITY'})[title] || 'RESEARCH';
+  }
+  main.scrollTop = 0;
+  if(name === 'browser') drawChart();
+}
+navItems.forEach(btn=>{
+  btn.addEventListener('click', ()=>go(btn.dataset.screen, btn.dataset.title));
+});
+
+/* collapse */
+document.getElementById('collapseBtn').addEventListener('click', ()=>{
+  document.body.classList.toggle('nav-min');
+  const min = document.body.classList.contains('nav-min');
+  const b = document.getElementById('collapseBtn');
+  b.querySelector('svg').style.transform = min ? 'rotate(180deg)' : '';
+});
+
+/* ================= Research choices ================= */
+document.querySelectorAll('#s-research .choice').forEach(c=>{
+  c.addEventListener('click', ()=>{
+    // models: single-select within its block
+    const block = c.closest('.rs-block');
+    if(c.classList.contains('is-off')) return;
+    const single = block.querySelector('.rs-lab span').textContent === '单选';
+    if(single) block.querySelectorAll('.choice').forEach(x=>x.classList.remove('is-on'));
+    else c.classList.toggle('is-on');
+    if(single) c.classList.add('is-on');
+  });
+});
+
+/* ================= Pills / seg / tabs ================= */
+function bindGroup(sel, onClass){
+  document.querySelectorAll(sel).forEach(group=>{
+    [...group.children].forEach(btn=>{
+      if(!btn.matches('button')) return;
+      btn.addEventListener('click', ()=>{
+        [...group.children].forEach(b=>b.classList.remove(onClass));
+        btn.classList.add(onClass);
+      });
+    });
+  });
+}
+bindGroup('.pills', 'is-on');
+bindGroup('.seg', 'is-on');
+bindGroup('.tabs', 'is-on');
+bindGroup('.split-nav', 'is-on');
+
+/* news selection */
+document.querySelectorAll('.news-item').forEach(it=>{
+  it.addEventListener('click', ()=>{
+    document.querySelectorAll('.news-item').forEach(x=>x.classList.remove('is-on'));
+    it.classList.add('is-on');
+  });
+});
+
+/* ================= Calc panels ================= */
+document.querySelectorAll('.calc-panel').forEach(panel=>{
+  const toggle = panel.querySelector('.calc-hd');
+  const title = toggle.querySelector('h3');
+  const base = title.textContent.trim();
+  toggle.addEventListener('click', ()=>{
+    panel.classList.toggle('is-open');
+    const open = panel.classList.contains('is-open');
+    title.textContent = open ? base.replace('展开','收起').replace(/^文档中有/, '收起 · 文档中有') : base;
+    if(panel.id === 'calcPanel'){
+      document.getElementById('hostIngestHint').style.display = open ? 'block' : 'none';
+    }
+  });
+});
+
+/* ================= Heatmap data ================= */
+(function buildHeat(){
+  // deterministic pseudo random
+  let seed = 20261030;
+  const rnd = ()=> (seed = (seed*1664525 + 1013904223) % 4294967296) / 4294967296;
+
+  const DAYS = 104;
+  // regime runs
+  const regimes = [];
+  const palette = { bull:'#0C7C57', bear:'#8C2416', chop:'#B2761B' };
+  const seq = [
+    ['chop',22],['bull',16],['chop',11],['bear',14],
+    ['chop',9],['bull',12],['chop',8],['bull',6]
+  ];
+  let acc = 0;
+  seq.forEach(([k,n])=>{
+    for(let i=0;i<n && acc<DAYS;i++){ regimes.push(k); acc++; }
+  });
+  while(regimes.length < DAYS) regimes.push('bull');
+
+  const months = ['6月','7月','8月','9月','10月'];
+  document.getElementById('months').innerHTML =
+    months.map(m=>`<div>${m}</div>`).join('');
+
+  const ribbon = document.getElementById('ribbon');
+  ribbon.innerHTML = regimes.map((k,i)=>
+    `<i style="background:${palette[k]}" data-tip="${'第 '+(i+1)+' 日'} · <b>${({bull:'牛市',bear:'熊市',chop:'震荡'})[k]}</b>"></i>`
+  ).join('');
+
+  const targets = ['沪深300','贵州茅台','中债 1 年','伦敦金','美元兑人民币'];
+  const rows = document.getElementById('heatRows');
+  const blanks = {
+    '贵州茅台':[12,13,47,88],
+    '中债 1 年':[5,63],
+    '伦敦金':[30],
+    '美元兑人民币':[71,72]
+  };
+  rows.innerHTML = targets.map(t=>{
+    const cells = [];
+    for(let i=0;i<DAYS;i++){
+      if(blanks[t] && blanks[t].includes(i)){
+        cells.push('<i style="background:transparent;border:1px dashed #E6EDF7"></i>');
+        continue;
+      }
+      const base = t === '贵州茅台' ? .62 : t === '伦敦金' ? .45 : t === '沪深300' ? .38 : .24;
+      let v = base + (rnd()-.42)*.42;
+      v = Math.max(.08, Math.min(.97, v));
+      const floor = .18 + v*.77;
+      cells.push(`<i style="background:rgba(26,95,208,${floor.toFixed(2)})" data-tip="${t} · 第 ${i+1} 日<br>20 日年化波动 <b>${(v*42).toFixed(1)}%</b>"></i>`);
+    }
+    return `<div class="heat-row"><div class="row-lab">${t}</div><div class="heat-cells">${cells.join('')}</div></div>`;
+  }).join('');
+
+  document.getElementById('heatX').innerHTML =
+    ['06-01','07-01','08-01','09-01','10-01','10-30'].map(d=>`<span>${d}</span>`).join('');
+})();
+
+/* ================= Chart ================= */
+function drawChart(){
+  const box = document.getElementById('chartBox');
+  if(!box) return;
+  const W = box.clientWidth;
+  if(!W || W < 120) return;            // hidden screen: skip, redrawn on nav
+  const _cs = getComputedStyle(box);
+  const inner = W - parseFloat(_cs.paddingLeft||0) - parseFloat(_cs.paddingRight||0);
+  const H = 284;
+  const padL = 46, padR = 14, padT = 14, padB = 30;
+  const N = 120;
+
+  let seed = 8842;
+  const rnd = ()=> (seed = (seed*1103515245 + 12345) % 2147483648) / 2147483648;
+
+  // build close series ending at 4382.06, starting ~3900
+  const closes = [];
+  let v = 3902;
+  for(let i=0;i<N;i++){
+    v += (rnd()-.44)*42 + (i>N-26 ? 2.6 : 0);
+    closes.push(v);
+  }
+  const drift = 4382.06 - closes[N-1];
+  for(let i=0;i<N;i++) closes[i] += drift * (i/(N-1));
+
+  const minV = Math.min(...closes), maxV = Math.max(...closes);
+  const lo = minV - (maxV-minV)*0.14, hi = maxV + (maxV-minV)*0.14;
+  const x = i => padL + i*(inner-padL-padR)/(N-1);
+  const y = val => padT + (hi-val)/(hi-lo)*(H-padT-padB);
+
+  // price path
+  let d = `M ${x(0)} ${y(closes[0])}`;
+  for(let i=1;i<N;i++) d += ` L ${x(i)} ${y(closes[i])}`;
+  const area = d + ` L ${x(N-1)} ${H-padB} L ${x(0)} ${H-padB} Z`;
+
+  // MA20
+  let ma = '';
+  for(let i=19;i<N;i++){
+    const s = closes.slice(i-19,i+1).reduce((a,b)=>a+b,0)/20;
+    ma += (ma ? ' L' : 'M') + ` ${x(i)} ${y(s)}`;
+  }
+
+  // grid + y labels
+  let grid = '', yl = '';
+  for(let k=0;k<=4;k++){
+    const val = lo + (hi-lo)*k/4;
+    const yy = y(val);
+    grid += `<line class="grid-l" x1="${padL}" y1="${yy}" x2="${inner-padR}" y2="${yy}"/>`;
+    yl += `<text class="axis-t" x="${padL-8}" y="${yy+3.2}" text-anchor="end">${Math.round(val)}</text>`;
+  }
+  // x labels
+  let xl = '';
+  for(let k=0;k<=5;k++){
+    const i = Math.round(k*(N-1)/5);
+    xl += `<text class="axis-t" x="${x(i)}" y="${H-12}" text-anchor="middle">${['06-11','07-08','08-05','09-02','09-30','10-30'][k]}</text>`;
+  }
+
+  // volume bars
+  let bars = '';
+  for(let i=0;i<N;i++){
+    const h = 16 + rnd()*30;
+    bars += `<rect x="${x(i)-2.4}" y="${H-padB-h}" width="4.8" height="${h}" fill="#132D86" opacity="${(.06+rnd()*.10).toFixed(2)}" rx="1"/>`;
+  }
+
+  // last marker
+  const lx = x(N-1), ly = y(closes[N-1]);
+
+  box.innerHTML = `<svg viewBox="0 0 ${inner} ${H}" width="100%" height="${H}">
+    <defs>
+      <linearGradient id="areaG" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#132D86" stop-opacity=".16"/>
+        <stop offset="1" stop-color="#132D86" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+    ${bars}
+    ${grid}${yl}${xl}
+    <path d="${area}" fill="url(#areaG)"/>
+    <path d="${d}" fill="none" stroke="#132D86" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="${ma}" fill="none" stroke="#F9BE00" stroke-width="1.3" stroke-dasharray="4 3" opacity=".95"/>
+    <line x1="${lx}" y1="${padT}" x2="${lx}" y2="${H-padB}" stroke="#C6D3E8" stroke-width="1" stroke-dasharray="3 3"/>
+    <circle cx="${lx}" cy="${ly}" r="3.4" fill="#132D86" stroke="#fff" stroke-width="1.6"/>
+  </svg>`;
+}
+window.addEventListener('resize', ()=>drawChart());
+window.addEventListener('load', ()=>drawChart());
+drawChart();
+
+/* deep link: #lite / #heatmap ... (used for screenshots & sharing) */
+(function deepLink(){
+  const h = (location.hash || '').replace('#','');
+  if(!h) return;
+  const map = {macro:'宏观研究',fx:'汇率研究',bond:'债券研究',commodity:'商品研究',equity:'股票研究'};
+  if(map[h]) go('research', map[h]);
+  else if(document.getElementById('s-'+h)) go(h);
+})();
+</script>
+</body>
+</html>

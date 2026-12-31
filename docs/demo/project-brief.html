@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#e8edf5">
+<meta name="description" content="金融市场状态识别与智能投研平台 · 参赛项目简介与核心功能">
+<title>参赛项目简介与核心功能 | 金融科技竞赛</title>
+<style>
+/* 答辩增强浅色：规范见 docs/05-浅色专业主题规范.md；表述见 docs/18-答辩静态页表述规范.md */
+:root{
+  --bg:#e8edf5; --bg2:#dfe6f2; --panel:#ffffff; --panel2:#f3f6fc;
+  --line:#c5d0e3; --line2:#9aadc8;
+  --fg:#0f1b2e; --fg2:#2a3a55; --fg3:#5a6d8c;
+  --accent:#0f4fbf; --accent2:#1558c7;
+  --green:#0a7a5a; --amber:#a66a08; --red:#c03434; --violet:#5b4db8;
+  --main:#0f4fbf; --backup:#0a7a5a; --ctrl:#a66a08;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Courier New",monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:56px}
+body{
+  margin:0; color:var(--fg);
+  background:
+    radial-gradient(900px 380px at 92% -80px, rgba(15,79,191,.08), transparent 60%),
+    var(--bg);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-size:16px; line-height:1.65; -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+main.wrap{padding-bottom:48px}
+a{color:var(--accent2);text-decoration:none}
+a:hover{text-decoration:underline}
+
+header.hero{
+  position:relative;overflow:hidden;color:#eaf2ff;
+  padding:28px 0 24px;
+  background:
+    radial-gradient(700px 280px at 82% -10%, rgba(96,156,255,.18), transparent 65%),
+    linear-gradient(155deg,#071528 0%,#0c2348 50%,#123a7a 100%);
+  box-shadow:0 1px 0 var(--line2), 0 8px 22px rgba(7,21,40,.16);
+}
+header.hero::before{
+  content:"";position:absolute;top:0;left:0;right:0;height:4px;
+  background:linear-gradient(90deg,var(--main) 0%,var(--backup) 50%,var(--ctrl) 100%);
+}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:10px;margin:0 0 8px;
+  color:#8fc0ff;font-size:13px;letter-spacing:.2em;font-weight:600;
+}
+.eyebrow::before{content:"";width:22px;height:2px;border-radius:2px;background:#6ea8ff}
+h1{
+  font-size:clamp(28px,4vw,40px);line-height:1.2;margin:0 0 8px;font-weight:800;letter-spacing:-.02em;
+  color:#fff;
+}
+.sub{color:#b8cceb;font-size:16px;margin:0 0 12px;max-width:none}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.badge{
+  display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;
+  font-size:13px;font-weight:600;border:1px solid rgba(140,190,255,.4);
+  background:rgba(7,21,40,.5);color:#d6e6ff;
+}
+.dot{width:8px;height:8px;border-radius:50%;flex:none}
+.d-main{background:#6ea8ff}.d-backup{background:#3dbe96}.d-ctrl{background:#e0a84a}
+
+nav.toc{
+  position:sticky;top:0;z-index:20;
+  background:rgba(255,255,255,.94);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);
+  box-shadow:0 1px 0 rgba(15,27,46,.04);
+}
+nav.toc ul{display:flex;flex-wrap:wrap;gap:2px;list-style:none;margin:0;padding:5px 0}
+nav.toc a{
+  display:block;padding:5px 12px;border-radius:6px;color:var(--fg2);font-size:14px;font-weight:600;
+}
+nav.toc a:hover{background:var(--panel2);color:var(--fg)}
+nav.toc a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+section{margin:28px 0 0;scroll-margin-top:48px}
+main > section:first-child{margin-top:20px}
+h2{
+  font-size:22px;margin:0 0 4px;font-weight:800;letter-spacing:-.01em;color:var(--fg);
+  padding-bottom:8px;border-bottom:none;
+  background:linear-gradient(90deg,var(--accent) 0,rgba(15,79,191,.35) 240px,var(--line) 460px) bottom / 100% 2px no-repeat;
+}
+h3{margin:0 0 8px;font-size:16px;font-weight:700;color:var(--fg)}
+.lead{color:var(--fg2);margin:0 0 12px;font-size:15px;max-width:none;line-height:1.7}
+
+.pitch{
+  background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--accent);
+  border-radius:0 12px 12px 0;padding:16px 20px;font-size:15px;color:var(--fg2);
+  box-shadow:0 1px 3px rgba(15,27,46,.07);
+}
+.pitch b{color:var(--fg)}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.grid3{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:900px){.grid2{grid-template-columns:1fr}.grid3{grid-template-columns:1fr}}
+
+.card{
+  background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;
+  box-shadow:0 1px 3px rgba(15,27,46,.07);
+}
+.card:hover{border-color:var(--line2);background:var(--panel2)}
+.card p,.card li{font-size:14px;color:var(--fg2);margin:0}
+.card ul{margin:8px 0 0;padding-left:1.15em}
+.card li{margin:4px 0}
+.card li b{color:var(--fg);font-weight:600}
+.ev{
+  margin-top:10px;padding:8px 12px;border-radius:8px;font-size:13px;line-height:1.55;
+  background:rgba(15,79,191,.05);border-left:3px solid var(--main);color:var(--fg2);
+}
+.ev b{color:#0c3f99;font-weight:700}
+code,.mono{font-family:var(--mono);font-size:.88em;color:var(--accent2)}
+.ev code{color:#0c3f99}
+
+/* 术语悬浮注：仅在首现处附注，释义与 docs/competition 两份术语词典一致 */
+.term{border-bottom:1px dashed var(--line2);cursor:help;position:relative}
+.term:hover::after,.term:focus-visible::after{
+  content:attr(data-tip);position:absolute;left:0;bottom:calc(100% + 6px);z-index:30;
+  width:max-content;max-width:300px;padding:8px 12px;border-radius:8px;
+  background:#0c2348;color:#eaf2ff;font-size:13px;line-height:1.55;font-weight:400;
+  border:1px solid rgba(140,190,255,.4);box-shadow:0 6px 18px rgba(7,21,40,.3);
+  white-space:normal;text-align:left;
+}
+.tag{
+  display:inline-block;font-size:11px;font-weight:700;letter-spacing:.04em;
+  padding:2px 8px;border-radius:4px;vertical-align:middle;margin-left:6px;
+}
+.tag-main{background:rgba(15,79,191,.1);color:#0c3f99;border:1px solid rgba(15,79,191,.28)}
+.tag-backup{background:rgba(10,122,90,.1);color:#086348;border:1px solid rgba(10,122,90,.28)}
+.tag-ctrl{background:rgba(166,106,8,.1);color:#8a5600;border:1px solid rgba(166,106,8,.28)}
+.tag-data{background:rgba(91,77,184,.1);color:#4338a0;border:1px solid rgba(91,77,184,.28)}
+
+/* 分层结构图（纯 CSS，无外部依赖） */
+.frame{
+  background:var(--bg2);border:1px solid var(--line2);border-radius:14px;
+  padding:14px 14px;overflow-x:auto;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.65);
+}
+.layer{margin:0}
+.layer + .layer{margin-top:10px}
+.layer-name{
+  font-size:12px;letter-spacing:.14em;color:var(--fg3);font-weight:700;margin:0 0 6px;
+  display:flex;align-items:center;gap:10px;
+}
+.layer-name::after{content:"";flex:1;height:1px;background:var(--line)}
+.nodes{display:flex;flex-wrap:wrap;gap:10px}
+.node{
+  flex:1 1 150px;background:var(--panel);border:1px solid var(--line2);
+  border-radius:10px;padding:9px 12px;
+}
+.node .nm{font-weight:700;font-size:14px;color:var(--fg);display:block}
+.node .nt{font-family:var(--mono);font-size:12px;color:#0c3f99;display:block;margin-top:2px}
+.node .nd{font-size:12.5px;color:var(--fg3);display:block;margin-top:4px;line-height:1.5}
+.flow{
+  text-align:center;color:var(--accent);font-size:18px;line-height:1;margin:8px 0 0;font-weight:700;
+}
+.flow span{font-size:12px;color:var(--fg3);font-weight:400;margin-left:8px}
+
+table.cmp{
+  width:100%;border-collapse:collapse;font-size:14px;
+  background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;
+  box-shadow:0 1px 3px rgba(15,27,46,.06);
+}
+table.cmp th,table.cmp td{
+  text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top;
+}
+table.cmp th{background:var(--panel2);color:var(--fg2);font-weight:700;font-size:13px}
+table.cmp tr:last-child td{border-bottom:0}
+table.cmp tr:hover td{background:rgba(15,79,191,.04)}
+td.mono,span.mono{font-family:var(--mono);font-size:.88em;color:#0c3f99}
+
+footer.note{
+  margin-top:32px;padding-top:14px;border-top:1px solid var(--line);
+  font-size:13px;color:var(--fg3);
+}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* 打印即白纸黑字 */
+@media print{
+  :root{--bg:#fff;--bg2:#fff;--panel:#fff;--panel2:#f4f6fa;--line:#c3ccdb;--line2:#9aa8bf;
+        --fg:#111;--fg2:#333;--fg3:#555;--accent:#1668b8;--accent2:#1668b8;
+        --green:#0f7a55;--amber:#a06800;--red:#b52b2b;--violet:#4338a0}
+  body{background:#fff;font-size:11pt}
+  header.hero{background:#fff!important;box-shadow:none;border-bottom:1px solid #c3ccdb}
+  header.hero h1{color:#111}
+  header.hero .sub,header.hero .eyebrow{color:#555}
+  header.hero .badge{background:#fff;border-color:#c3ccdb;color:#333}
+  header.hero::before{background:#1668b8!important}
+  nav.toc{display:none}
+  .card,.pitch,table.cmp,.frame{break-inside:avoid;border:1px solid #c3ccdb;box-shadow:none}
+  h2{break-after:avoid;color:#111}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">上海科技大学 · 第一届金融科技竞赛</p>
+    <h1>金融市场状态识别与智能投研平台</h1>
+    <p class="sub">参赛项目简介与核心功能 · 以市场状态（Market Regime）识别、监控与预警为主线</p>
+    <ul class="badges">
+      <li class="badge"><span class="dot d-main"></span>市场状态主线</li>
+      <li class="badge"><span class="dot d-backup"></span>12 容器一键拉起</li>
+      <li class="badge"><span class="dot d-ctrl"></span>三大任务全覆盖</li>
+      <li class="badge"><span class="dot d-main"></span>三项自拟创新</li>
+    </ul>
+  </div>
+</header>
+
+<nav class="toc" aria-label="页面导航">
+  <div class="wrap">
+    <ul>
+      <li><a href="#intro">项目简介</a></li>
+      <li><a href="#arch">架构总览</a></li>
+      <li><a href="#tasks">任务对照</a></li>
+      <li><a href="#features">核心功能</a></li>
+      <li><a href="#evidence">演示佐证</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<section id="intro">
+  <h2>项目简介</h2>
+  <p class="lead">资产价格并不总围绕单一分布波动——随着宏观周期、流动性条件与风险偏好的切换，市场会在不同的「市场状态」之间动态转换。本平台以识别、监控并预警这一转换为主线。</p>
+  <div class="pitch">
+    平台采用 <b><span class="term" tabindex="0" data-tip="消息缓冲：数据进系统的传送带，削峰解耦">Kafka</span> + <span class="term" tabindex="0" data-tip="流处理引擎：数据一来就算，不等攒批">Flink</span> + <span class="term" tabindex="0" data-tip="时序数据库：存每天每标的一行的行情大表，按月分块、查询快">ClickHouse</span> + MySQL + <span class="term" tabindex="0" data-tip="对象存储：存研报 PDF 等原文文件的仓库">MinIO</span> + Redis</b> 的<span class="term" tabindex="0" data-tip="同一套逻辑既支持实时流计算、也支持批量补算">流批一体</span>架构，其上运行四个
+    <b>FastAPI 微服务</b>（数据、特征、预警、合规）与一个 <b>React 投研工作台</b>，可用
+    <span class="mono">docker compose</span> 一键拉起，完整覆盖赛题三大任务：
+    <b>多源异构数据接入与统一存储、实时特征计算与状态识别、全流程监控与预警可视化</b>。
+  </div>
+  <div class="grid2" style="margin-top:14px">
+    <div class="card">
+      <h3>数据侧</h3>
+      <ul>
+        <li>整合股票与指数行情、宏观指标、新闻舆情、公告与财报</li>
+        <li>按 <b><span class="term" tabindex="0" data-tip="数据四道工序：贴源 → 明细 → 汇总 → 应用">ODS / DWD / DWS / ADS</span></b> 分层落库</li>
+        <li><span class="term" tabindex="0" data-tip="统一数据模型：全系统统一的数据「词汇表」，换数据源不改下游">统一数据模型（UDM）</span>、19 项<span class="term" tabindex="0" data-tip="定期体检：度量数据完整性、一致性、时效性">质量探针</span>、字段级<span class="term" tabindex="0" data-tip="字段级族谱：每个数字从哪张表哪个字段算出来">血缘</span></li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>计算侧</h3>
+      <ul>
+        <li>Flink 日窗作业与批算宽表并行，覆盖 500 余个标的</li>
+        <li><b><span class="term" tabindex="0" data-tip="隐马尔可夫模型：无监督概率模型，假设市场状态有惯性">HMM</span> 无监督模型与<span class="term" tabindex="0" data-tip="阈值规则判定状态：与 HMM 模型分轨对照">规则基线</span>双轨</b>输出市场状态</li>
+        <li><span class="term" tabindex="0" data-tip="找序列「何时突变」的算法，与 HMM 的平滑倾向互补">PELT 变点检测</span>捕捉状态切换</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>应用侧</h3>
+      <ul>
+        <li>REST / <span class="term" tabindex="0" data-tip="按需取字段的查询接口">GraphQL</span> / <span class="term" tabindex="0" data-tip="服务器主动推送的连接，页面无需刷新">WebSocket</span> 三类接口</li>
+        <li><span class="term" tabindex="0" data-tip="登录后签发的加密通行证，之后凭票访问接口">JWT</span> 鉴权与可配置预警实时推送</li>
+        <li>自拟创新：PIT 时点正确性、数据治理、合规引擎</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="arch">
+  <h2>架构总览</h2>
+  <p class="lead">自下而上分四层：存储与消息、流批计算、微服务、前端工作台；数据经统一分层后向特征与状态识别供数，预警结果实时推送至页面。</p>
+  <div class="frame">
+    <div class="layer">
+      <p class="layer-name">存储与消息</p>
+      <div class="nodes">
+        <div class="node"><span class="nm">Kafka</span><span class="nt">消息流</span><span class="nd">多源行情接入缓冲</span></div>
+        <div class="node"><span class="nm">ClickHouse</span><span class="nt">ods / dwd / dws / ads</span><span class="nd">时序按月分区，去重读 dwd</span></div>
+        <div class="node"><span class="nm">MySQL</span><span class="nt">regime</span><span class="nd">维度、契约、血缘、调度</span></div>
+        <div class="node"><span class="nm">MinIO</span><span class="nt">regime-raw</span><span class="nd">研报等原文对象</span></div>
+        <div class="node"><span class="nm">Redis</span><span class="nt">热特征缓存</span></div>
+      </div>
+    </div>
+    <div class="flow">↓ <span>统一分层供数</span></div>
+    <div class="layer">
+      <p class="layer-name">流批计算</p>
+      <div class="nodes">
+        <div class="node"><span class="nm">Flink 日窗作业</span><span class="nt">regime-daily-feature</span><span class="nd">日频特征持续产出</span></div>
+        <div class="node"><span class="nm">批算特征宽表</span><span class="nt">dws.daily_features</span><span class="nd">505 个标的 · 36 万余行</span></div>
+        <div class="node"><span class="nm">HMM + 规则基线</span><span class="nt">ads.regime_hmm / verdict</span><span class="nd">状态识别双轨对照</span></div>
+      </div>
+    </div>
+    <div class="flow">↓ <span>服务接口</span></div>
+    <div class="layer">
+      <p class="layer-name">微服务（FastAPI）</p>
+      <div class="nodes">
+        <div class="node"><span class="nm">data-svc</span><span class="nt">:8001</span><span class="nd">行情、质量、接入</span></div>
+        <div class="node"><span class="nm">feature-svc</span><span class="nt">:8002</span><span class="nd">特征、状态 · GraphQL</span></div>
+        <div class="node"><span class="nm">alert-svc</span><span class="nt">:8003</span><span class="nd">预警规则 · WebSocket</span></div>
+        <div class="node"><span class="nm">compliance-svc</span><span class="nt">:8004</span><span class="nd">分级、披露、审计</span></div>
+      </div>
+    </div>
+    <div class="flow">↓ <span>代理转发</span></div>
+    <div class="layer">
+      <p class="layer-name">前端</p>
+      <div class="nodes">
+        <div class="node"><span class="nm">React 投研工作台</span><span class="nt">web :5173</span><span class="nd">状态看板、热力图、特征分析，转发 /api /feat /alert /comp</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="tasks">
+  <h2>任务对照</h2>
+  <p class="lead">赛题三大任务与本平台交付的对应关系。</p>
+  <table class="cmp">
+    <thead>
+      <tr><th>赛题任务</th><th>平台交付</th><th>佐证入口</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><b>任务一</b><br>多源数据接入与统一存储</td>
+        <td>行情、宏观、舆情、公告与财报多源接入；分层存储与 UDM；19 项质量探针与字段血缘</td>
+        <td class="mono">框架图 docs/architecture/system-framework.html</td>
+      </tr>
+      <tr>
+        <td><b>任务二</b><br>实时计算与智能特征工程</td>
+        <td>Flink 日窗作业；日频特征覆盖股票、指数、债券、商品、汇率五类资产；HMM 与规则基线双轨；PELT 变点；YAML 预警引擎</td>
+        <td class="mono">框架图 docs/architecture/task2-framework.html</td>
+      </tr>
+      <tr>
+        <td><b>任务三</b><br>可视化平台与系统建设</td>
+        <td>REST / GraphQL / WebSocket 三协议；JWT 鉴权与 OpenAPI 文档；自研 React 工作台（状态看板、热力图、五层总览）</td>
+        <td class="mono">框架图 docs/architecture/task3-framework.html</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="features">
+  <h2>核心功能</h2>
+  <p class="lead">六项核心能力，每项附演示佐证入口。</p>
+  <div class="grid3">
+    <div class="card">
+      <h3>多源数据底座<span class="tag tag-main">数据</span></h3>
+      <p>异构来源整合入分层存储：ClickHouse 按月分区（ODS/DWD/DWS/ADS），MySQL 管维度、契约与血缘，MinIO 存研报原文；UDM 对齐多源口径，19 项质量探针持续度量完整性与时效性。</p>
+      <p class="ev"><b>佐证：</b>任务一页「数据分类、存储分层」节；质量探针 <span class="mono">ods.data_quality_metric</span></p>
+    </div>
+    <div class="card">
+      <h3>实时特征与状态识别<span class="tag tag-main">计算</span></h3>
+      <p>Flink 日窗流式作业与批算宽表并行，日频特征覆盖 505 个标的、36 万余行，横跨五类资产；HMM 无监督识别牛 / 熊 / 震荡，与规则基线分轨对照；PELT 变点检测定位状态切换日。</p>
+      <p class="ev"><b>佐证：</b>任务二页特征作业链路；表 <span class="mono">dws.daily_features</span>、<span class="mono">ads.regime_hmm</span></p>
+    </div>
+    <div class="card">
+      <h3>预警与实时推送<span class="tag tag-ctrl">监控</span></h3>
+      <p>alert-svc 以 YAML 配置预警规则，规则与阈值随业务可调；WebSocket 实时推送，工作台同屏呈现连接状态与最新预警。</p>
+      <p class="ev"><b>佐证：</b><span class="mono">ws://localhost:8003/ws/alerts</span>；工作台预警条</p>
+    </div>
+    <div class="card">
+      <h3>投研工作台<span class="tag tag-data">前端</span></h3>
+      <p>状态页同屏给出 HMM 中文标签、后验、方向、权益 / 防御权重与分开标题的规则基线；宏观、汇率、债券、商品、股票五层状态一屏总览；波动热力图跟随库内最新交易日；行情红涨绿跌带正负号；角色 / 账号 / 权限三级授权，菜单按登录身份下发。</p>
+      <p class="ev"><b>佐证：</b><span class="mono">http://localhost:5173</span> 状态页；两个授权不同的账号演示菜单差异</p>
+    </div>
+    <div class="card">
+      <h3>严谨性与合规<span class="tag tag-backup">自拟创新</span></h3>
+      <p><span class="term" tabindex="0" data-tip="Point-in-Time：只用「当时已可得」的数据，防止未来数据混入历史视图">PIT 时点正确性</span>查询按 <span class="mono term" data-tip="可得时刻：数据对外可被合法读取的最早时刻（发布时刻，非统计期）">available_at</span> 取数，防止未来数据进入特征；字段级血缘支撑证据追溯；合规引擎执行数据分级、披露检查与 <span class="term" tabindex="0" data-tip="出错宁可中断也不放过；审计采用该策略">fail-closed</span> 审计留痕。</p>
+      <p class="ev"><b>佐证：</b>PIT 接口（feature-svc）；合规审计 <span class="mono">audit_log</span></p>
+    </div>
+    <div class="card">
+      <h3>工程化交付<span class="tag tag-ctrl">运维</span></h3>
+      <p>12 个容器 docker compose 一键启动；三协议 API、OpenAPI 文档与 JWT 鉴权齐备；单元测试覆盖核心包；数据与业务状态全部落在命名卷，重启不丢数。</p>
+      <p class="ev"><b>佐证：</b><span class="mono">docker compose up -d</span>；<span class="mono">python -m pytest tests/ -q</span></p>
+    </div>
+  </div>
+</section>
+
+<section id="evidence">
+  <h2>演示佐证</h2>
+  <p class="lead">现场演示路径：一键拉起 → 工作台状态页 → 接口与文档 → 主办方数据交付。</p>
+  <table class="cmp">
+    <thead>
+      <tr><th>演示环节</th><th>入口</th><th>说明</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>一键启动</td>
+        <td class="mono">docker compose up -d</td>
+        <td>12 容器编排；Windows 环境可用 <span class="mono">start-windows.ps1</span></td>
+      </tr>
+      <tr>
+        <td>状态看板</td>
+        <td class="mono">http://localhost:5173</td>
+        <td>状态页、五层总览、波动热力图、预警条</td>
+      </tr>
+      <tr>
+        <td>接口文档</td>
+        <td class="mono">http://localhost:8001/docs</td>
+        <td>OpenAPI；8001–8004 四服务同路径</td>
+      </tr>
+      <tr>
+        <td>GraphQL 查询</td>
+        <td class="mono">http://localhost:8002/graphql</td>
+        <td>特征与状态查询</td>
+      </tr>
+      <tr>
+        <td>预警推送</td>
+        <td class="mono">ws://localhost:8003/ws/alerts</td>
+        <td>WebSocket 实时预警</td>
+      </tr>
+      <tr>
+        <td>数据体量</td>
+        <td class="mono">dws.daily_features · 505 标的</td>
+        <td>36 万余行日频特征，含五类资产</td>
+      </tr>
+      <tr>
+        <td>主办方数据交付</td>
+        <td class="mono">delivery/01 · delivery/02</td>
+        <td>quartDB 备查库落地与研报原文归档，实测计数回写</td>
+      </tr>
+      <tr>
+        <td>单元测试</td>
+        <td class="mono">python -m pytest tests/ -q</td>
+        <td>含 ClickHouse 容量守卫测试</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<footer class="note">
+  金融市场状态识别与智能投研平台 · 参赛项目简介与核心功能 · 主题 docs/05 · 表述 docs/18 · 底稿 docs/competition/参赛项目简介.md、docs/competition/核心功能介绍.md · 术语 docs/competition/技术术语词典.md、docs/competition/金融业务术语词典.md（页内虚线词悬浮可看简注）
+</footer>
+</main>
+
+</body>
+</html>

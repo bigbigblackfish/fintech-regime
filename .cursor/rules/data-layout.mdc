@@ -1,0 +1,13 @@
+---
+description: 时序、元数据、原文的分层和可重跑写入
+globs: deploy/**/*.sql,packages/core/**/*.py,deploy/seed/**/*.py,quartDB/**/*.py
+alwaysApply: false
+---
+
+# 数据分层 → AGENTS.md §3
+
+规则正文见根目录 `AGENTS.md` §3（分层、枚举、可重跑写入），动 SQL / 灌库脚本前先读。
+
+最硬约束：CH 时序（ods/dwd/dws/ads）、MySQL `regime` 维度、MinIO 原文、Redis 只缓存热特征；事实表带 `available_at`；去重读 `dwd.bar_daily`；灌库先按分区/主键清空再写；SQLite 源库只读打开。
+
+规则改动只编辑 `AGENTS.md`（见规则 `agents-source`）。

@@ -1,0 +1,21 @@
+{
+  "version": "1",
+  "scenario_code": "mcp_health_weekly",
+  "round_interval_hint": "每周（run_at=11:00 每日保险触发，执行器 7 天节流）",
+  "throttle_days": 7,
+  "timeout": { "initialize_s": 10, "tool_call_s": 15 },
+  "targets": [
+    { "server_key": "http-service-JY",       "probe_kind": "initialize" },
+    { "server_key": "http-service-gangtise", "probe_kind": "initialize" },
+    { "server_key": "http-service-tinysoft", "probe_kind": "initialize" },
+    {
+      "server_key": "http-service-JY",
+      "probe_kind": "tool_call",
+      "enabled": false,
+      "tool_name": "mcp__http-service-JY__MacroIndustryData",
+      "arguments": { "indicators": ["110253785"], "start_offset_days": -7, "end": "today" },
+      "expect": { "min_rows": 1 },
+      "note": "功能性探测默认关闭以最小化 token 消耗；需要时置 true"
+    }
+  ]
+}

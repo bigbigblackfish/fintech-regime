@@ -1,0 +1,12 @@
+---
+description: ClickHouse 低内存容量：禁大表 FINAL、改查询形态，勿先加内存
+alwaysApply: true
+---
+
+# ClickHouse 容量（Code 241）→ AGENTS.md §4
+
+规则正文见根目录 `AGENTS.md` §4，动 ClickHouse SQL 前先读；限额权威 `docs/28` §5。
+
+最硬约束：容器 1280MB / 进程 1000MB；禁 `ods.market_bar` 大表 `FINAL`；去重读 `dwd.bar_daily`；清单/概览读 `dws.bar_symbol_span`；遇 241 先改查询形态，默认不加内存。改 `deploy/seed/realdata/**`、`deploy/seed/backup/**`、`services/data-svc/**` 的 CH SQL 后跑 `tests/test_ch_capacity_guard.py`。
+
+规则改动只编辑 `AGENTS.md`（见规则 `agents-source`）。

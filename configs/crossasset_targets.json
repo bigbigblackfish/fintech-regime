@@ -1,0 +1,77 @@
+{
+  "version": "1",
+  "scenario_code": "crossasset_macro_daily",
+  "mcp_tool_id": "mcp__http-service-JY__MacroIndustryData",
+  "default_history_start": "2023-10-09",
+  "selection_policy": {
+    "principle": "聚源 EDB 可拉取的债券、商品、汇率序列很多；本应用只保留日频、口径稳定、与状态识别相关的代表序列，每类少量锚点，不追全品种。",
+    "FX": "1 条：美元兑人民币中间价期末值（水平值）。即期变动率口径已列入 excluded。",
+    "COMMODITY": "3 条：伦敦金（避险/实际利率）、布伦特原油（能源与风险偏好）、LME 铜（工业周期）。",
+    "BOND": "2 条：中债国债到期收益率 1 年与 5 年（短端与中段曲线，不含信用债、地方债全矩阵）。",
+    "incremental": "由 sch_crossasset 每日 18:00 触发 MCP_CROSSASSET，按水位 BOND;COMMODITY;FX 合并增量写入 raw/crossasset/crossasset_daily.csv 后 load_crossasset_bars 追加 ods.market_bar。"
+  },
+  "indicators": [
+    {
+      "asset_class": "FX",
+      "code": "110253785",
+      "name": "汇率中间价:美元兑人民币:期末值:日",
+      "unit": "CNY/USD",
+      "lo": 6.0,
+      "hi": 9.0,
+      "selection_reason": "中美汇率锚；用中间价水平值，排除变动率口径的即期序列 110096210。"
+    },
+    {
+      "asset_class": "COMMODITY",
+      "code": "1330025173",
+      "name": "环球:现货价:伦敦黄金:IDC:当期值:日",
+      "unit": "USD/oz",
+      "lo": 1000,
+      "hi": 8000,
+      "selection_reason": "避险与实际利率代理，跨资产状态识别常用锚点。"
+    },
+    {
+      "asset_class": "COMMODITY",
+      "code": "1085340045",
+      "name": "欧洲:现货价:布伦特原油:当期值:日",
+      "unit": "USD/bbl",
+      "lo": 10,
+      "hi": 250,
+      "dedup": true,
+      "selection_reason": "能源与全球风险偏好；源端偶有重复行，入库前 dedup。"
+    },
+    {
+      "asset_class": "COMMODITY",
+      "code": "1030120001",
+      "name": "英格兰:伦敦:收盘价:铜:现货(LME)",
+      "unit": "USD/ton",
+      "lo": 3000,
+      "hi": 30000,
+      "selection_reason": "工业金属代表，反映实体需求与制造业周期。"
+    },
+    {
+      "asset_class": "BOND",
+      "code": "600020005",
+      "name": "中国:中债国债到期收益率:1年期限:日",
+      "unit": "pct",
+      "lo": 0.0,
+      "hi": 15.0,
+      "selection_reason": "短端国债曲线锚，政策利率与流动性敏感。"
+    },
+    {
+      "asset_class": "BOND",
+      "code": "600020009",
+      "name": "中国:中债国债到期收益率:5年期限:日",
+      "unit": "pct",
+      "lo": 0.0,
+      "hi": 15.0,
+      "selection_reason": "中段国债曲线锚，与 1 年搭配看曲线形态，不扩信用债矩阵。"
+    }
+  ],
+  "excluded": [
+    {
+      "code": "110096210",
+      "name": "汇率中间价-即期汇率:美元兑人民币:当期值:日",
+      "reason": "口径异常：实测为变动率而非水平值，改用 110253785"
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+%%{init: {"htmlLabels":false,"theme":"base","background":"#0a1120","primaryColor":"#141f33","primaryTextColor":"#e8eef8","primaryBorderColor":"#33486a","lineColor":"#8598b3","secondaryColor":"#141f33","tertiaryColor":"#141f33","clusterBkg":"#0e1728","clusterBorder":"#33486a","edgeLabelBackground":"#0e1728","fontSize":"15px","fontFamily":"-apple-system, PingFang SC, Microsoft YaHei, sans-serif"}}%%
+flowchart TB
+
+    HOST["宿主机 · macOS 15.7 / Apple M4 / 16GB<br/>Docker Desktop VM　12 容器 · 11 healthy · 限额合计 6.25GB"]
+
+    subgraph NET["regime-net　bridge 网络 · 容器间按服务名互访 · 端口发布到宿主机"]
+        direction TB
+
+        subgraph APP["应用层"]
+            W["web-regime<br/>宿主 :5173　mem 320m<br/>无 healthcheck"]:::app
+        end
+
+        subgraph SVC["服务层 · FastAPI × 4 · 全部有 healthcheck"]
+            direction LR
+            S1["data-svc<br/>:8001 · 192m"]:::svc
+            S2["feature-svc<br/>:8002 · 320m"]:::svc
+            S3["alert-svc<br/>:8003 · 192m"]:::svc
+            S4["compliance-svc<br/>:8004 · 160m"]:::svc
+        end
+
+        subgraph STR["流式层"]
+            direction LR
+            K["kafka-regime<br/>:9092 · 768m<br/>4 主题"]:::stream
+            FJ["flink-jm<br/>:8081 · 768m"]:::stream
+            FT["flink-tm<br/>无端口 · 1280m<br/>无 healthcheck"]:::warn
+        end
+
+        subgraph STO["存储层"]
+            direction LR
+            CH["ch-regime<br/>:8123 / :9000 · 1280m"]:::store
+            MY["mysql-regime<br/>:3306 · 640m"]:::store
+            RD["redis-regime<br/>:6379 · 96m"]:::store
+            MB["minio-regime<br/>宿主 :9001 → :9000 · 384m"]:::store
+        end
+    end
+
+    subgraph VOL["命名卷 · 6 个 · 数据不随容器销毁"]
+        direction LR
+        V1[("ch-data")]:::vol
+        V2[("mysql-data")]:::vol
+        V3[("kafka-data")]:::vol
+        V4[("minio-data-v2")]:::vol
+        V5[("flink-checkpoints")]:::vol
+        V6[("flink-savepoints")]:::vol
+    end
+
+    HOST --> NET
+
+    W -->|"同源反向代理<br/>不硬编码后端地址"| S1
+    W --> S2
+    W --> S3
+    W --> S4
+
+    K -->|"market.bar.raw<br/>3 分区"| FJ
+    FJ -->|"作业调度 · checkpoint 60s"| FT
+    FT -->|"HTTP sink 8 秒落库"| CH
+
+    S1 --> CH
+    S1 --> MY
+    S1 -.读热缓存.-> RD
+    S2 --> CH
+    S2 --> MY
+    S3 --> CH
+    S4 --> MY
+    S4 -.研报原文 RESTRICTED.-> MB
+
+    CH --- V1
+    MY --- V2
+    K --- V3
+    MB --- V4
+    FJ --- V5
+    FT --- V5
+    FJ --- V6
+    FT --- V6
+
+    classDef port fill:#141f33,stroke:#4a7ebb,color:#e8eef8
+    classDef app fill:#141f33,stroke:#2c5a8f,color:#e8eef8,stroke-width:2px
+    classDef svc fill:#141f33,stroke:#1b7a70,color:#e8eef8
+    classDef stream fill:#141f33,stroke:#24694f,color:#e8eef8
+    classDef store fill:#141f33,stroke:#4a3f8a,color:#e8eef8
+    classDef warn fill:#141f33,stroke:#8a6318,color:#e8eef8,stroke-width:2px
+    classDef vol fill:#141f33,stroke:#8598b3,color:#e8eef8

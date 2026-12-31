@@ -1,0 +1,12 @@
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+pydantic==2.10.4
+httpx==0.28.1
+clickhouse-connect==0.7.19
+redis==5.2.1
+PyYAML==6.0.2
+PyMySQL==1.1.1
+# MySQL 8 默认 caching_sha2_password。密码缓存命中时能连上，
+# FLUSH PRIVILEGES 或重启后必须做完整认证，没有 cryptography 会 503。
+cryptography==44.0.0
+SQLAlchemy==2.0.36

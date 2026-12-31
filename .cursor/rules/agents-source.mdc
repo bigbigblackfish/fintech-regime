@@ -1,0 +1,12 @@
+---
+description: 规则唯一来源是根目录 AGENTS.md，规则改动只改它
+alwaysApply: true
+---
+
+# 规则统一来源
+
+本项目开发规则的**唯一权威来源是根目录 `AGENTS.md`**（工具无关，Claude Code / Codex 等共用）。
+
+- 动手前先读 `AGENTS.md` 的全局红线（§0）及与本次改动相关的章节（§1 运行栈、§2 服务、§3 数据分层、§4 ClickHouse 容量、§5 GYZQ 交付、§6 日志、§7 工作台、§8 设计上下文）。
+- `.cursor/rules/*.mdc` 只是指向 `AGENTS.md` 的薄引用，**不要**把规则正文写回这里。
+- 需要新增或修改规则时，**只编辑 `AGENTS.md`**；如改动影响触发范围（globs / alwaysApply），才同步调整对应 `.mdc` 的 frontmatter。

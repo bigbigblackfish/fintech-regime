@@ -1,0 +1,23 @@
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+pydantic==2.10.4
+httpx==0.28.1
+clickhouse-connect==0.7.19
+redis==5.2.1
+strawberry-graphql==0.254.1
+graphql-core==3.2.6
+PyYAML==6.0.2
+PyMySQL==1.1.1
+SQLAlchemy==2.0.36
+# ★ 时点正确性（创新点一）需要 pandas.merge_asof。
+#   这两个之前只在宿主机装了，容器里没有，导致 core/point_in_time.py
+#   在服务内根本 import 不了——头号创新点等于死代码。
+#   aarch64 均有官方 manylinux wheel。
+numpy==2.2.1
+pandas==2.2.3
+# MySQL 8 默认插件 caching_sha2_password 的完整认证需要 RSA 交换密码。
+# feature-svc 后续要从 MySQL feature_registry 读特征元数据，
+# 且 seed 脚本也复用本镜像跑 MySQL 写入，所以必须有它。
+# 少了它会在密码缓存失效时（重启/REVOKE/GRANT）才炸，非常隐蔽。
+cryptography==44.0.0
+pytest==8.3.4

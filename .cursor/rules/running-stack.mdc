@@ -1,0 +1,12 @@
+---
+description: 已运行的竞赛栈怎么改才不会丢数据和作业
+alwaysApply: true
+---
+
+# 运行中的栈 → AGENTS.md §0–1
+
+规则正文见根目录 `AGENTS.md` §0（全局红线）与 §1（运行栈操作），动手前先读。
+
+最硬约束：禁止 `docker compose down -v`；不改 Flink 作业不重启 `flink-jm`/`flink-tm`；改单个服务只 `docker compose up -d --build <svc>`；口令只放 `.env`。
+
+规则改动只编辑 `AGENTS.md`（见规则 `agents-source`）。

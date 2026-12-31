@@ -1,0 +1,28 @@
+<?xml version="1.0"?>
+<!-- ============================================================
+     ClickHouse 用户级内存护栏（users.d 挂载）
+     挂载点：/etc/clickhouse-server/users.d/regime-users.xml
+     作用：config.d 目录中的 <users>/<profiles> 段不会被 ClickHouse
+          加载（仅顶层服务器设置生效）。用户与 Profile 配置必须放
+          users.d 目录。
+     ★ 结构注意：users.d 文件不能带 <users> 包装——合并机制会把
+       <users> 下的子元素当作用户解析（实测报
+       "parsing user 'profiles' ... must be specified for user profiles"）。
+       因此这里只写 <profiles>，与主 users.xml 的 profiles 递归合并。
+     2026-11-07：新增 max_threads 与查询/写入内存护栏，配合
+          lowmem.xml 的 1.5GB 服务器上限，防止任务一全量索引
+          MEMORY_LIMIT_EXCEEDED。
+     ============================================================ -->
+<clickhouse>
+    <profiles>
+        <default>
+            <max_threads>4</max_threads>
+
+            <!-- ★ 查询/写入内存护栏：大聚合/排序超过阈值溢写磁盘，而不是整机 OOM -->
+            <max_memory_usage>1048576000</max_memory_usage>                       <!-- 单查询 1GB -->
+            <max_memory_usage_for_all_queries>1174405120</max_memory_usage_for_all_queries>  <!-- 全部查询共享 1.125GB -->
+            <max_bytes_before_external_group_by>536870912</max_bytes_before_external_group_by> <!-- 聚合溢写 512MB -->
+            <max_bytes_before_external_sort>536870912</max_bytes_before_external_sort>         <!-- 排序溢写 512MB -->
+        </default>
+    </profiles>
+</clickhouse>

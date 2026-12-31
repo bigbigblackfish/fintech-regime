@@ -1,0 +1,14 @@
+# 原始 tag	新 tag
+fintech-regime-data-svc:latest	fintech-regime-data-svc:guihuagao-v1
+fintech-regime-feature-svc:latest	fintech-regime-feature-svc:guihuagao-v1
+fintech-regime-alert-svc:latest	fintech-regime-alert-svc:guihuagao-v1
+fintech-regime-compliance-svc:latest	fintech-regime-compliance-svc:guihuagao-v1
+fintech-regime-ingestion-worker:latest	fintech-regime-ingestion-worker:guihuagao-v1
+fintech-regime-web:latest	fintech-regime-web:guihuagao-v1
+clickhouse/clickhouse-server:24.3	clickhouse/clickhouse-server:guihuagao-v1
+mysql:8.0	mysql:guihuagao-v1
+flink:1.18-scala_2.12-java17	flink:guihuagao-v1
+apache/kafka:3.7.0	apache/kafka:guihuagao-v1
+docker:27-cli	docker:guihuagao-v1
+minio/minio:latest	minio/minio:guihuagao-v1
+redis:7.2-alpine	redis:guihuagao-v1

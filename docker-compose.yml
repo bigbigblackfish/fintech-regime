@@ -1,0 +1,579 @@
+# 赛题要求的一键启动文件。在仓库根目录执行 docker compose up -d 即可。
+# docker-compose.full.yml 只引用本文件，避免两份服务定义。
+#
+# ============================================================
+# 编排针对 16GB 内存调优。Docker Desktop 建议分配约 8GB。
+#
+# 内存哲学：所有服务 MUST 设 mem_limit。
+# Docker Desktop 的 Linux VM 里没有 cgroup 之外的兜底，
+# ClickHouse / Kafka / Flink 默认会各自膨胀到吃满 VM，
+# 结果就是"第一个慢的服务把其余全部拖垮"。
+#
+# 前提：Docker Desktop 内存上限设为 7GB（Settings → Resources）
+# macOS 侧需保留 ≥8GB 给系统与日常应用
+# ============================================================
+
+name: fintech-regime
+
+x-common: &common
+  restart: unless-stopped
+  networks: [regime-net]
+
+networks:
+  regime-net:
+    driver: bridge
+
+services:
+
+  # ---------- 任务一：数据服务底座 ----------
+  # 存储职责严格按技术方案 §2.5 划分：
+  #   ClickHouse → 时序数据（行情 / 特征值 / 质量时序）
+  #   MySQL      → 元数据与业务数据（血缘 / 特征注册表 / 审计日志）
+  # ClickHouse 因此只需承载 3 张表，内存可压到 1GB。
+
+  clickhouse:
+    <<: *common
+    image: clickhouse/clickhouse-server:24.3
+    container_name: ch-regime
+    # ★ 宿主机端口必须走 .env 参数，不能写死。
+    #   Windows 的 Hyper-V/WSL2 会动态预留一段 TCP 端口（实测落在 8589-9191），
+    #   落在段内的端口没人占用也绑不上，docker 直接报
+    #   "ports are not available ... forbidden by its access permissions"，
+    #   容器根本起不来。预留区会随重启移动，所以每次启动前都要实测并改写 .env
+    #   （见 deploy/offline/lib-windows.ps1 的 Resolve-PortsInEnv）。
+    #   默认值选在 19000 段：实测不在保留区内，且远离 8xxx-9xxx 高危带。
+    ports: ["${CH_HTTP_PORT:-8123}:8123", "${CH_NATIVE_PORT:-19000}:9000"]
+    volumes:
+      - ch-data:/var/lib/clickhouse
+      # ★ 必须挂「单个文件」而非整个目录。
+      #   镜像自带的 config.d/docker_related_config.xml 含有 <listen_host>
+      #   等 Docker 必需配置；整目录挂载会把它覆盖掉，
+      #   导致 ClickHouse 只监听 127.0.0.1，同网络其他容器全部连不上。
+      - ./deploy/clickhouse/lowmem.d/lowmem.xml:/etc/clickhouse-server/config.d/lowmem.xml:ro
+      # ★ 用户级配置（max_threads / 内存护栏）必须挂 users.d 目录，
+      #   config.d 中的 <users> 段不会被 ClickHouse 加载（已实测）。
+      - ./deploy/clickhouse/lowmem.d/users.xml:/etc/clickhouse-server/users.d/regime-users.xml:ro
+      # 只在数据卷为空的第一次启动执行。已有数据的卷不会重跑。
+      # 下方清单 = bootstrap apply_clickhouse_extensions 的全量（含原 09_dwd）：
+      # 纯 compose up 即完成建表，明细/宏观/HMM/影子/汇总页不再 500。
+      - ./deploy/clickhouse/init/01_tables.sql:/docker-entrypoint-initdb.d/01_tables.sql:ro
+      - ./deploy/clickhouse/init/02_realdata_tables.sql:/docker-entrypoint-initdb.d/02_realdata_tables.sql:ro
+      - ./deploy/clickhouse/07_model_layer.sql:/docker-entrypoint-initdb.d/07_model_layer.sql:ro
+      - ./deploy/clickhouse/08_task2_features.sql:/docker-entrypoint-initdb.d/08_task2_features.sql:ro
+      - ./deploy/clickhouse/09_dwd.sql:/docker-entrypoint-initdb.d/09_dwd.sql:ro
+      - ./deploy/clickhouse/10_backup_tables.sql:/docker-entrypoint-initdb.d/10_backup_tables.sql:ro
+      - ./deploy/clickhouse/16_bar_symbol_span.sql:/docker-entrypoint-initdb.d/16_bar_symbol_span.sql:ro
+    environment:
+      CLICKHOUSE_DB: regime
+      CLICKHOUSE_USER: ${CH_USER:-regime}
+      CLICKHOUSE_PASSWORD: ${CH_PASSWORD:?必须通过 .env 提供，代码库中禁止硬编码}
+    ulimits:
+      nofile: { soft: 262144, hard: 262144 }
+    # ★ 2026-11-07：任务一全量索引触发 MEMORY_LIMIT_EXCEEDED。
+    #   由 1280m 上调至 2048m：稳态 937MB，全量灌库+合并峰值实测会顶到 ~1.6GB。
+    #   max_server_memory_usage 同步改 1.5GB（lowmem.xml），两者留 ~500MB 缓冲。
+    mem_limit: 2048m
+    mem_reservation: 1536m
+    cpus: 2.0
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://127.0.0.1:8123/ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  mysql:
+    <<: *common
+    image: mysql:8.0
+    container_name: mysql-regime
+    ports: ["3306:3306"]
+    volumes:
+      - mysql-data:/var/lib/mysql
+      # 只在数据卷为空的第一次启动执行。已有数据的卷不会重跑。
+      # 01 主 schema（含 USE regime）；02-extend.sh 为首启扩展种子（bootstrap 同清单），
+      # 以 .sh 执行以显式指定 regime 库并顺带创建审计低权账号——纯 compose up
+      # 即完成建表 + 种子，见 deploy/init/mysql_init.sh。
+      - ./deploy/mysql/init/01_schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+      - ./deploy/mysql/init:/init-sql:ro
+      - ./deploy/init/mysql_init.sh:/docker-entrypoint-initdb.d/02-extend.sh:ro
+    command: >
+      --innodb-buffer-pool-size=192M
+      --performance-schema=OFF
+      --max-connections=100
+      --table-open-cache=400
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?必须通过 .env 提供}
+      MYSQL_DATABASE: regime
+      MYSQL_USER: ${MYSQL_USER:-regime}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?必须通过 .env 提供}
+      # ★ 审计低权账号：只授予 INSERT/SELECT，从权限层保证审计不可篡改
+      MYSQL_AUDIT_USER: ${MYSQL_AUDIT_USER:-audit_writer}
+      MYSQL_AUDIT_PASSWORD: ${MYSQL_AUDIT_PASSWORD:?必须通过 .env 提供}
+    # 512m → 640m：承接血缘/注册表/审计三张元数据表
+    # 三表行数量级仅数百~数千，192MB buffer pool 足够
+    mem_limit: 640m
+    mem_reservation: 448m
+    cpus: 1.0
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost",
+             "-uroot", "-p$$MYSQL_ROOT_PASSWORD"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  # MinIO 镜像已从 Docker Hub 下架（dl.min.io 410）。全新 x86_64 机器上纯 compose
+  # 无从拉取，本服务在 minio 启动前用仓库自带的离线包 docker load（幂等：
+  # 镜像已在本地则直接跳过；非 x86_64 且缺镜像时显式失败并提示走 start.sh 镜像站链路）。
+  minio-image-init:
+    image: docker:27-cli
+    container_name: minio-image-init
+    restart: "no"
+    networks: [regime-net]
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./deploy/images/minio-minio-amd64.tar:/images/minio.tar:ro
+    command:
+      - sh
+      - -c
+      - |
+        MINIO_REF="swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/minio/minio:latest"
+        if docker images "$$MINIO_REF" --format '{{.Repository}}:{{.Tag}}' | grep -q .; then
+          echo "[minio-image-init] $$MINIO_REF 已在本地，跳过"
+        else
+          if [ "$(uname -m)" != "x86_64" ]; then
+            echo "[minio-image-init] 非 x86_64 且本地无 minio 镜像：请用 start.sh 的镜像站链路加载" >&2
+            exit 1
+          fi
+          docker load -i /images/minio.tar
+          docker tag minio/minio:latest "$$MINIO_REF"
+          echo "[minio-image-init] 已从离线包加载 minio 并补打华为云镜像标签"
+        fi
+
+  minio:
+    <<: *common
+    # minio/minio:latest 已从 Docker Hub 下架，全新机器无法拉取。改引华为云公共
+    # 镜像（本镜像的原始来源，国内可达、无需认证）：全新联网机器上纯
+    # docker compose up -d 即可拉起（2026-12-25 空卷演练实测 compose v5.7.0 对缺失
+    # 镜像的前置解析发生在 minio-image-init 运行之前，init 容器救不了首启，
+    # 必须让镜像名本身可拉取）；已有镜像（离线包 import.ps1 / minio-image-init
+    # load+tag）时 pull_policy: missing 不会重复拉取。
+    image: swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/minio/minio:latest
+    pull_policy: missing
+    depends_on:
+      minio-image-init: { condition: service_completed_successfully }
+    container_name: minio-regime
+    # ★ 同上：宿主机端口必须参数化。9001/9002 落在 Hyper-V 保留段内时必须能改。
+    #   9002 是 S3 API（容器内仍是 9000），9001 是 Console。
+    ports: ["${MINIO_CONSOLE_PORT:-19001}:9001", "${MINIO_API_PORT:-19002}:9000"]
+    # ★ 卷名带版本后缀：早期失败留下的旧卷属主是 root，
+    #   而本镜像以非 root 运行，旧卷会导致 "file access denied"。
+    #   Docker 不会重新初始化已存在的卷，故换名重建以获得正确属主。
+    #   确认稳定后可移除后缀，届时手动清理旧卷即可。
+    volumes: ["minio-data-v2:/data"]
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_USER:?必须通过 .env 提供}
+      MINIO_ROOT_PASSWORD: ${MINIO_PASSWORD:?必须通过 .env 提供}
+    # 实测：MinIO 稳态占 185MB，Go 运行时预留较多。
+    # 192m 会打到 96% 随时 OOM，故提到 384m 留足余量。
+    mem_limit: 384m
+    mem_reservation: 256m
+    cpus: 0.5
+    healthcheck:
+      # 用 HTTP 健康端点，不用 mc（本镜像为精简自建，不含 mc 客户端）
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:9000/minio/health/live"]
+      interval: 15s
+      timeout: 5s
+      retries: 8
+      start_period: 20s
+
+  kafka:
+    <<: *common
+    image: apache/kafka:3.7.0
+    container_name: kafka-regime
+    # ★ 同上：9092 在 Windows 保留段 9092-9191 内，写死必然起不来。
+    #   容器内监听端口不变（KAFKA_LISTENERS 仍是 9092），
+    #   只把宿主机那一侧改到 19092。
+    ports: ["${KAFKA_PORT:-19092}:9092"]
+    volumes: ["kafka-data:/var/lib/kafka/data"]
+    environment:
+      # ★ 必须显式指定：镜像默认 log.dirs=/tmp/kafka-logs，
+      #   不设这一项时上面的 kafka-data 卷形同虚设——
+      #   实测挂载点 4.0K（空）而真实数据 3.5M 全在 /tmp/kafka-logs，
+      #   容器一重建，消息与消费组位点（__consumer_offsets）全部丢失。
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+      # KRaft 单节点模式（无 ZooKeeper）—— 省一个容器、省 ~400MB 内存
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      # ★ 关键：不限制 JVM heap，Kafka 默认会吃掉容器 1/4 以上内存
+      KAFKA_HEAP_OPTS: "-Xms256M -Xmx384M"
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+      CLUSTER_ID: ${KAFKA_CLUSTER_ID:?运行 kafka-storage format 时需要}
+    mem_limit: 768m
+    cpus: 1.5
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 >/dev/null 2>&1"]
+      interval: 15s
+      timeout: 10s
+      retries: 12
+      start_period: 30s
+
+  redis:
+    <<: *common
+    image: redis:7.2-alpine
+    container_name: redis-regime
+    ports: ["6379:6379"]
+    # ★ 显式 maxmemory + 淘汰策略，防止缓存把 VM 吃满
+    command: >
+      redis-server
+      --maxmemory 48mb
+      --maxmemory-policy allkeys-lru
+      --appendonly no
+      --save ""
+    mem_limit: 96m
+    cpus: 0.5
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+
+  # ---------- 任务二：特征与模型层 ----------
+
+  # Flink 命名卷默认属主 root，而镜像进程以 uid 9999(flink) 运行——不修属主则
+  # JM 创建 checkpoint 目录被拒。bootstrap 的 fix_flink_volumes 只覆盖脚本链路，
+  # 此服务让纯 compose 首启也完成同一动作（幂等 chown）。
+  # ★ 必须显式覆盖 entrypoint：flink 镜像的 docker-entrypoint.sh 有 drop_privs_cmd()，
+  #   走默认 entrypoint 时即使 user:"0" 也会被 gosu 降到 9999，全新卷（root:root）
+  #   上 chown 必然 Operation not permitted，整栈 up 在此中止
+  #   （2026-12-25 空卷演练实测）。覆盖 entrypoint 后 chown 才真正以 root 执行。
+  flink-vol-init:
+    image: flink:1.18-scala_2.12-java17
+    container_name: flink-vol-init
+    restart: "no"
+    networks: [regime-net]
+    user: "0"
+    volumes:
+      - flink-checkpoints:/tmp/checkpoints
+      - flink-savepoints:/tmp/savepoints
+    entrypoint: ["sh", "-c", "chown -R 9999:9999 /tmp/checkpoints /tmp/savepoints && echo '[flink-vol-init] Flink 卷属主已确认为 9999:9999'"]
+
+  flink-jobmanager:
+    <<: *common
+    # 官方镜像即可：Java 作业不需要 PyFlink（arm64 无 wheel）
+    image: flink:1.18-scala_2.12-java17
+    container_name: flink-jm
+    command: jobmanager
+    depends_on:
+      flink-vol-init: { condition: service_completed_successfully }
+    ports: ["8081:8081"]
+    environment:
+      FLINK_PROPERTIES: |
+        jobmanager.rpc.address: flink-jobmanager
+        state.backend.type: rocksdb
+        state.checkpoints.dir: file:///tmp/checkpoints
+        state.savepoints.dir: file:///tmp/savepoints
+        execution.checkpointing.interval: 60s
+        # 2 → 4（2026-12-20）：两个作业（行情入库 + 日频特征）各 parallelism=2，
+        # 共需 4 slot；此前 2 slot 导致双作业并发时 NoResourceAvailable 循环重启。
+        taskmanager.numberOfTaskSlots: 4
+      # 作业运行在 Flink 进程内，凭据必须传进容器（不硬编码在代码里）
+      CLICKHOUSE_HOST: clickhouse
+      CLICKHOUSE_USER: ${CH_USER:-regime}
+      CLICKHOUSE_PASSWORD: ${CH_PASSWORD}
+      KAFKA_BOOTSTRAP: kafka:9092
+    mem_limit: 768m
+    cpus: 1.0
+    volumes:
+      # ★ 与 taskmanager 挂同一组卷：JM 的 FLINK_PROPERTIES 声明了
+      #   state.checkpoints.dir=file:///tmp/checkpoints 与
+      #   state.savepoints.dir=file:///tmp/savepoints，
+      #   但 JM 若不挂卷，这两个目录只是容器内临时层，
+      #   JM 一重建 checkpoint 与 savepoint 全丢。
+      - flink-checkpoints:/tmp/checkpoints
+      - flink-savepoints:/tmp/savepoints
+      # ★ 逐个文件挂载而不是整个 lib 目录：整个目录挂载会把镜像自带的
+      #   flink-dist-1.18.1.jar 一起盖掉，容器直接起不来
+      - ./deploy/flink/lib/flink-connector-kafka-3.1.0-1.18.jar:/opt/flink/lib/flink-connector-kafka-3.1.0-1.18.jar:ro
+      - ./deploy/flink/lib/flink-connector-base-1.18.1.jar:/opt/flink/lib/flink-connector-base-1.18.1.jar:ro
+      - ./deploy/flink/lib/kafka-clients-3.4.0.jar:/opt/flink/lib/kafka-clients-3.4.0.jar:ro
+      - ./deploy/flink/lib/zstd-jni-1.5.5-2.jar:/opt/flink/lib/zstd-jni-1.5.5-2.jar:ro
+      - ./deploy/flink/lib/lz4-java-1.8.0.jar:/opt/flink/lib/lz4-java-1.8.0.jar:ro
+      - ./deploy/flink/lib/snappy-java-1.1.10.5.jar:/opt/flink/lib/snappy-java-1.1.10.5.jar:ro
+      # 编译产物目录：run_job.sh 从这里把作业 jar 提交进来
+      - ./deploy/flink/jobs/target:/opt/flink/jobs:ro
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://127.0.0.1:8081/overview >/dev/null || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  flink-taskmanager:
+    <<: *common
+    image: flink:1.18-scala_2.12-java17
+    container_name: flink-tm
+    command: taskmanager
+    depends_on:
+      flink-vol-init: { condition: service_completed_successfully }
+      flink-jobmanager: { condition: service_healthy }
+    environment:
+      FLINK_PROPERTIES: |
+        jobmanager.rpc.address: flink-jobmanager
+        taskmanager.numberOfTaskSlots: 4
+        taskmanager.memory.process.size: 1024m
+        state.backend.type: rocksdb
+        state.checkpoints.dir: file:///tmp/checkpoints
+      CLICKHOUSE_HOST: clickhouse
+      CLICKHOUSE_USER: ${CH_USER:-regime}
+      CLICKHOUSE_PASSWORD: ${CH_PASSWORD}
+      KAFKA_BOOTSTRAP: kafka:9092
+    mem_limit: 1280m
+    cpus: 2.0
+    volumes:
+      - flink-checkpoints:/tmp/checkpoints
+      - flink-savepoints:/tmp/savepoints
+      - ./deploy/flink/lib/flink-connector-kafka-3.1.0-1.18.jar:/opt/flink/lib/flink-connector-kafka-3.1.0-1.18.jar:ro
+      - ./deploy/flink/lib/flink-connector-base-1.18.1.jar:/opt/flink/lib/flink-connector-base-1.18.1.jar:ro
+      - ./deploy/flink/lib/kafka-clients-3.4.0.jar:/opt/flink/lib/kafka-clients-3.4.0.jar:ro
+      - ./deploy/flink/lib/zstd-jni-1.5.5-2.jar:/opt/flink/lib/zstd-jni-1.5.5-2.jar:ro
+      - ./deploy/flink/lib/lz4-java-1.8.0.jar:/opt/flink/lib/lz4-java-1.8.0.jar:ro
+      - ./deploy/flink/lib/snappy-java-1.1.10.5.jar:/opt/flink/lib/snappy-java-1.1.10.5.jar:ro
+
+  # ---------- 任务三：服务层 ----------
+
+  data-svc:
+    <<: *common
+    build: { context: ., dockerfile: services/data-svc/Dockerfile }
+    container_name: data-svc
+    # ★ 构建顺序：data-svc 的 Dockerfile 有 COPY --from=fintech-regime-ingestion-worker
+    #   （复用 minio/argon2 等已装好的 site-packages，避免二次访问包索引），
+    #   而 data-svc 在 YAML 中排在 ingestion-worker 之前。不建这条依赖边时，
+    #   全新机器 up 会先构建 data-svc，此时目标镜像尚不存在，构建以
+    #   "pull access denied" 失败。compose 按 depends_on 拓扑排序构建，此边修复该缺口。
+    depends_on:
+      ingestion-worker: { condition: service_started }
+    ports: ["8001:8001"]
+    volumes:
+      - ./configs/crossasset_targets.json:/app/configs/crossasset_targets.json:rw
+      - ./configs/mcp_servers.json:/app/configs/mcp_servers.json:ro
+      - ./mcp.json:/app/mcp.json:ro
+      - ./deploy/seed/realdata:/workspace/realdata:ro
+      - ./quartDB:/data/gyzq:ro
+    environment: &svc_env
+      CLICKHOUSE_HOST: clickhouse
+      CLICKHOUSE_PORT: 8123
+      CLICKHOUSE_USER: ${CH_USER:-regime}
+      CLICKHOUSE_PASSWORD: ${CH_PASSWORD}
+      REDIS_URL: redis://redis:6379/0
+      MYSQL_URL: mysql://${MYSQL_USER:-regime}:${MYSQL_PASSWORD}@mysql:3306/regime
+      # 审计专用低权账号：只有 INSERT/SELECT，没有 UPDATE/DELETE。
+      # 审计走它而不是 MYSQL_URL 的 regime 账号，是「不可篡改」的关键——
+      # 就算应用被攻破，也删不掉、改不了已经落库的审计记录。
+      MYSQL_AUDIT_USER: ${MYSQL_AUDIT_USER:-audit_writer}
+      MYSQL_AUDIT_PASSWORD: ${MYSQL_AUDIT_PASSWORD:?必须通过 .env 提供}
+      MYSQL_DATABASE: regime
+      JWT_SECRET: ${JWT_SECRET:?必须通过 .env 提供，禁止硬编码}
+      ANALYST_PASSWORD: ${ANALYST_PASSWORD:-}
+      INTERN_PASSWORD: ${INTERN_PASSWORD:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      RATE_LIMIT_MAX: ${RATE_LIMIT_MAX:-100}
+      RATE_LIMIT_WINDOW: ${RATE_LIMIT_WINDOW:-60}
+      COMPLIANCE_URL: http://compliance-svc:8004
+      REGIME_REALDATA: /workspace/realdata
+      GYZQ_SQLITE: /data/gyzq/quartDB.db
+      GYZQ_RESEARCH_DIR: /data/gyzq/research_stage
+      GYZQ_RESEARCH_MAP: /data/gyzq/research_stage/map.tsv
+      MINIO_ENDPOINT: minio:9000
+      MINIO_USER: ${MINIO_USER}
+      MINIO_PASSWORD: ${MINIO_PASSWORD}
+      MCP_GATEWAY_TOKEN: ${MCP_GATEWAY_TOKEN:-}
+    mem_limit: 768m
+    cpus: 0.5
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8001/health',timeout=4).status==200 else 1)"]
+      interval: 15s
+      timeout: 5s
+      retries: 8
+
+  feature-svc:
+    <<: *common
+    build: { context: ., dockerfile: services/feature-svc/Dockerfile }
+    container_name: feature-svc
+    ports: ["8002:8002"]
+    environment: *svc_env
+    depends_on:
+      clickhouse: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    # 320m：as-of join 走 pandas（numpy+pandas 常驻约 60-80MB），
+    # 256m 实测余量不足，留出水位
+    mem_limit: 320m          # 特征计算比数据查询重，且含 pandas 时点对齐
+    cpus: 0.75
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8002/health',timeout=4).status==200 else 1)"]
+      interval: 15s
+      timeout: 5s
+      retries: 8
+
+  alert-svc:
+    <<: *common
+    build: { context: ., dockerfile: services/alert-svc/Dockerfile }
+    container_name: alert-svc
+    ports: ["8003:8003"]
+    environment: *svc_env
+    mem_limit: 192m
+    cpus: 0.5
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8003/health',timeout=4).status==200 else 1)"]
+      interval: 15s
+      timeout: 5s
+      retries: 8
+
+  compliance-svc:
+    <<: *common
+    build: { context: ., dockerfile: services/compliance-svc/Dockerfile }
+    container_name: compliance-svc
+    ports: ["8004:8004"]
+    environment: *svc_env
+    mem_limit: 160m
+    cpus: 0.5
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8004/health',timeout=4).status==200 else 1)"]
+      interval: 15s
+      timeout: 5s
+      retries: 8
+
+  # ---------- 应用层 ----------
+
+  ingestion-worker:
+    <<: *common
+    build: { context: ., dockerfile: deploy/ingestion-worker/Dockerfile }
+    container_name: ingestion-worker
+    environment:
+      MYSQL_URL: mysql://${MYSQL_USER:-regime}:${MYSQL_PASSWORD}@mysql:3306/regime
+      # 备链影子表用 pymysql 直连（shadow_mysql.py 读 MYSQL_HOST/PORT/USER/PASSWORD）
+      MYSQL_HOST: mysql
+      MYSQL_PORT: "3306"
+      MYSQL_USER: ${MYSQL_USER:-regime}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      MYSQL_DATABASE: regime
+      CH_HTTP: http://clickhouse:8123
+      INGESTION_TZ: Asia/Shanghai
+      MCP_GATEWAY_TOKEN: ${MCP_GATEWAY_TOKEN:-}
+      MCP_SERVERS_CONFIG: /workspace/configs/mcp_servers.json
+      REGIME_REPO_ROOT: /workspace
+      # 备链研报合规链：fail-closed，缺 ANALYST_PASSWORD 时该篇自动放弃
+      ANALYST_PASSWORD: ${ANALYST_PASSWORD:-}
+      FEATURE_SVC: http://feature-svc:8002
+      COMPLIANCE_SVC: http://compliance-svc:8004
+      MINIO_ENDPOINT: minio:9000
+      MINIO_USER: ${MINIO_USER}
+      MINIO_PASSWORD: ${MINIO_PASSWORD}
+    volumes:
+      - .:/workspace:rw
+      - /var/run/docker.sock:/var/run/docker.sock
+    working_dir: /workspace
+    depends_on:
+      mysql: { condition: service_healthy }
+      clickhouse: { condition: service_healthy }
+    # 调度 + 增量 ETL（水位窗）；全量重建走本机 etl_transform.py，禁止进本容器
+    mem_limit: 512m
+    cpus: 0.75
+    restart: unless-stopped
+
+  web:
+    <<: *common
+    build:
+      # 与其余 4 个服务保持一致：构建上下文为项目根，
+      # Dockerfile 内部按 services/web/ 相对路径 COPY
+      context: .
+      dockerfile: services/web/Dockerfile
+      args:
+        # 留空 = 前端走 vite 代理的同源相对路径（推荐）。
+        # 曾在此默认 http://localhost:8001，把跨源 + ::1 解析两个坑固化进镜像，
+        # 且一旦 .env 写错端口就会静默 404，故不再给默认值。
+        VITE_API_BASE: ${VITE_API_BASE:-}
+    container_name: web-regime
+    # 容器内仍是 5173。宿主机若被 Windows 排除段占用，在 .env 里设 WEB_PORT。
+    ports: ["${WEB_PORT:-5173}:5173"]
+    environment:
+      DV_AGENT_URL: ${DV_AGENT_URL:-http://host.docker.internal:8099}
+      DV_AGENT_TOKEN: ${DV_AGENT_TOKEN:-}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on: [data-svc, feature-svc, alert-svc, compliance-svc]
+    mem_limit: 320m
+    cpus: 0.5
+
+  # ---------- 首启初始化（一次性容器：幂等存在性检查，不重做） ----------
+  # 目标：纯 docker compose up -d 即完成「建表 + 种子 + topic + 桶 + Flink 作业」，
+  # 消掉部署调研问卷里的全部手动环节。日常 up 重跑只做检查，绝不破坏在跑状态。
+  # 注意：三个容器均 restart: "no"（不用 x-common 的 unless-stopped）。
+
+  kafka-init:
+    image: apache/kafka:3.7.0
+    container_name: kafka-init
+    restart: "no"
+    networks: [regime-net]
+    depends_on:
+      kafka: { condition: service_healthy }
+    volumes:
+      - ./deploy/init/kafka_topics_init.sh:/init.sh:ro
+    entrypoint: ["/bin/bash", "/init.sh"]
+
+  minio-init:
+    # 直接复用 ingestion-worker 的镜像（自带 minio SDK，建桶无需联网装包）。
+    # ★ 不单独 build：独立构建会把整段 pip 依赖重装一遍（层缓存会因 COPY 内容
+    #   变化失效），此处仅引用 compose 为 ingestion-worker 构建的既有镜像。
+    image: fintech-regime-ingestion-worker
+    container_name: minio-init
+    restart: "no"
+    networks: [regime-net]
+    depends_on:
+      ingestion-worker: { condition: service_started }
+      minio: { condition: service_healthy }
+    environment:
+      MINIO_ENDPOINT: minio:9000
+      MINIO_USER: ${MINIO_USER}
+      MINIO_PASSWORD: ${MINIO_PASSWORD}
+    volumes:
+      - ./deploy/init/minio_buckets_init.py:/init.py:ro
+    entrypoint: ["python", "/init.py"]
+
+  flink-init:
+    image: flink:1.18-scala_2.12-java17
+    container_name: flink-init
+    restart: "no"
+    networks: [regime-net]
+    depends_on:
+      flink-jobmanager: { condition: service_healthy }
+      flink-taskmanager: { condition: service_started }
+    volumes:
+      # 作业 jar 随仓库分发（git tracked），无需宿主机 JDK 即可提交
+      - ./deploy/flink/jobs/target:/opt/flink/jobs:ro
+      # flink run 在客户端构建 JobGraph 也需要连接器类：与 flink-jm 同一组单文件挂载
+      - ./deploy/flink/lib/flink-connector-kafka-3.1.0-1.18.jar:/opt/flink/lib/flink-connector-kafka-3.1.0-1.18.jar:ro
+      - ./deploy/flink/lib/flink-connector-base-1.18.1.jar:/opt/flink/lib/flink-connector-base-1.18.1.jar:ro
+      - ./deploy/flink/lib/kafka-clients-3.4.0.jar:/opt/flink/lib/kafka-clients-3.4.0.jar:ro
+      - ./deploy/flink/lib/zstd-jni-1.5.5-2.jar:/opt/flink/lib/zstd-jni-1.5.5-2.jar:ro
+      - ./deploy/flink/lib/lz4-java-1.8.0.jar:/opt/flink/lib/lz4-java-1.8.0.jar:ro
+      - ./deploy/flink/lib/snappy-java-1.1.10.5.jar:/opt/flink/lib/snappy-java-1.1.10.5.jar:ro
+      - ./deploy/init/flink_jobs_init.sh:/init.sh:ro
+    entrypoint: ["/bin/bash", "/init.sh"]
+
+volumes:
+  ch-data:
+  mysql-data:
+  kafka-data:
+  minio-data-v2:
+  flink-checkpoints:
+  flink-savepoints:

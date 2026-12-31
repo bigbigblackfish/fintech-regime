@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f4f6fa">
+<title>金融市场状态识别与智能投研平台 · 答辩幻灯片</title>
+<style>
+:root{
+  --bg:#f4f6fa; --bg2:#ecf1f8; --panel:#ffffff; --panel2:#f2f6fc;
+  --line:#dde5f0; --line2:#c2d0e4;
+  --fg:#17233c; --fg2:#3c4c66; --fg3:#68799a;
+  --accent:#1a5fd0; --accent2:#1660d8;
+  --green:#0e9f6e; --amber:#c07a12; --red:#d63c3c; --violet:#6d5bd0;
+  --ok-fg:#0b7a55; --warn-fg:#9a6200; --risk-fg:#c03434;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Courier New",monospace;
+  --navy0:#0c2145; --navy1:#102c58; --navy2:#143a75;
+  --hero:#eaf2ff; --hero2:#9db4d6; --hero3:#8fc0ff;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{
+  background:#e7edf5; color:var(--fg);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-size:16px; line-height:1.55;
+  display:flex; flex-direction:column; overflow:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+button,a{font-family:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+.mono{font-family:var(--mono); font-variant-numeric:tabular-nums}
+
+.appbar{
+  height:52px; flex:none; display:flex; align-items:center; gap:16px;
+  padding:0 16px 0 18px; background:rgba(255,255,255,.94);
+  border-bottom:1px solid var(--line); backdrop-filter:blur(10px);
+  z-index:5;
+}
+.brand{font-weight:750; font-size:14px; letter-spacing:.04em; color:var(--fg); white-space:nowrap}
+.brand span{color:var(--accent); font-weight:700}
+.progress{flex:1; height:4px; background:#e3eaf3; border-radius:99px; overflow:hidden}
+.progress i{display:block; height:100%; width:0; background:var(--accent); border-radius:99px; transition:width .25s ease}
+.counter{font-family:var(--mono); font-size:13px; color:var(--fg2); white-space:nowrap}
+.tools{display:flex; gap:6px}
+.tools button,.ov button.close{
+  border:1px solid var(--line2); background:var(--panel); color:var(--fg2);
+  border-radius:8px; padding:5px 10px; font-size:13px; font-weight:650;
+}
+.tools button:hover{border-color:var(--accent); color:var(--accent)}
+
+.workspace{flex:1; display:flex; min-height:0}
+.rail{
+  width:212px; flex:none; background:var(--panel); border-right:1px solid var(--line);
+  overflow:auto; padding:10px 8px 16px;
+}
+.rail a{
+  display:grid; grid-template-columns:28px 1fr; gap:6px; align-items:start;
+  text-decoration:none; color:var(--fg2); font-size:13px; line-height:1.35;
+  padding:7px 8px; border-radius:8px; font-weight:600;
+}
+.rail a small{font-family:var(--mono); color:var(--fg3); font-size:11px; padding-top:1px}
+.rail a.on{background:#e8f0fc; color:var(--accent2)}
+.rail a:hover{background:var(--panel2)}
+
+.viewport{flex:1; position:relative; min-width:0; --s:1}
+.slide{
+  position:absolute; left:50%; top:50%;
+  width:1280px; height:720px;
+  transform:translate(-50%,-50%) scale(var(--s));
+  background:var(--bg); color:var(--fg);
+  opacity:0; pointer-events:none;
+  padding:36px 48px 28px;
+  display:flex; flex-direction:column;
+  overflow:hidden;
+}
+.slide.on{opacity:1; pointer-events:auto; z-index:1}
+.slide .wm{
+  position:absolute; right:28px; top:8px;
+  font-family:var(--mono); font-weight:750; font-size:92px; line-height:1;
+  color:rgba(26,95,208,.07); pointer-events:none; letter-spacing:-.04em;
+}
+.kicker{
+  margin:0 0 6px; font-size:13px; font-weight:750; letter-spacing:.14em;
+  color:var(--accent); text-transform:uppercase;
+}
+h1{margin:0; font-size:40px; line-height:1.18; font-weight:800; letter-spacing:-.02em}
+h2{margin:0; font-size:32px; line-height:1.22; font-weight:800; letter-spacing:-.02em}
+.sub{margin:8px 0 0; color:var(--fg2); font-size:16px; max-width:980px}
+.foot{
+  margin-top:auto; display:flex; justify-content:space-between; align-items:center;
+  padding-top:10px; color:var(--fg3); font-size:12px; letter-spacing:.02em;
+}
+.chip{
+  display:inline-flex; align-items:center; gap:6px;
+  border:1px solid rgba(26,95,208,.28); background:rgba(26,95,208,.08);
+  color:var(--accent2); border-radius:99px; padding:2px 10px; font-weight:700; font-size:12px;
+}
+.chip.ok{background:rgba(14,159,110,.1); color:var(--ok-fg); border-color:rgba(14,159,110,.35)}
+.chip.warn{background:rgba(192,122,18,.12); color:var(--warn-fg); border-color:rgba(192,122,18,.35)}
+.chip.risk{background:rgba(214,60,60,.1); color:var(--risk-fg); border-color:rgba(214,60,60,.32)}
+.chip.violet{background:rgba(109,91,208,.1); color:#5346b0; border-color:rgba(109,91,208,.32)}
+
+/* cover / close */
+.slide.dark{
+  background:linear-gradient(155deg,#0c2145 0%,#102c58 55%,#143a75 100%);
+  color:var(--hero);
+}
+.slide.dark::before{
+  content:""; position:absolute; left:0; right:0; top:0; height:4px;
+  background:linear-gradient(90deg,#1a5fd0,#6d5bd0 48%,#0e9f6e);
+}
+.slide.dark .wm{color:rgba(255,255,255,.05)}
+.slide.dark .kicker{color:var(--hero3)}
+.slide.dark h1{font-size:54px; font-weight:800}
+.slide.dark .sub{color:#c5d7f2; font-size:20px; max-width:920px}
+.slide.dark .foot{color:var(--hero2); margin-top:18px}
+.slide.close .steps{margin-top:22px}
+.slide.close .close-line{
+  margin:auto 0 18px; font-size:28px; font-weight:750; letter-spacing:-.02em; color:#eaf2ff;
+}
+.stats{display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-top:auto}
+.stat{
+  background:rgba(96,156,255,.16); border:1px solid rgba(180,210,255,.28);
+  border-left:4px solid #8fc0ff; border-radius:12px; padding:16px 16px 14px;
+}
+.stat b{display:block; font-family:var(--mono); font-size:32px; font-weight:750; letter-spacing:-.03em}
+.stat span{display:block; margin-top:4px; color:#d5e4ff; font-size:14px}
+.cover-meta{margin-top:22px; color:var(--hero2); font-size:14px}
+
+/* cards */
+.grid{display:grid; gap:12px}
+.g2{grid-template-columns:1.15fr .85fr}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g4{grid-template-columns:repeat(4,1fr)}
+.card{
+  background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px 16px;
+}
+.card h3{margin:0 0 6px; font-size:16px; font-weight:750}
+.card p{margin:0; color:var(--fg2); font-size:14px}
+.card .idx{
+  font-family:var(--mono); color:var(--accent); font-weight:750; font-size:13px; letter-spacing:.06em;
+}
+
+/* business */
+.prob{display:flex; flex-direction:column; gap:10px}
+.prob .card{border-left:4px solid var(--accent); padding:12px 14px}
+.prob .card:nth-child(2){border-left-color:var(--violet)}
+.prob .card:nth-child(3){border-left-color:var(--amber)}
+.person{display:flex; flex-direction:column; gap:10px}
+.person .card h3{display:flex; justify-content:space-between; align-items:center}
+.scenes{display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-top:12px}
+.scenes .card{min-height:112px}
+.scenes b{display:block; margin-bottom:4px; font-size:14px}
+
+/* architecture flow */
+.flow{display:grid; grid-template-columns:1fr 28px 1fr 28px 1fr; gap:8px; align-items:stretch; margin-top:8px}
+.stage{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px 14px 12px; display:flex; flex-direction:column}
+.stage .tag{font-size:12px; font-weight:800; letter-spacing:.12em; color:var(--accent)}
+.stage h3{margin:6px 0 8px; font-size:22px}
+.stage ul{margin:0; padding:0; list-style:none; color:var(--fg2); font-size:14px}
+.stage li{padding:5px 0 5px 14px; position:relative; border-top:1px dashed var(--line)}
+.stage li:first-child{border-top:0}
+.stage li::before{content:""; width:6px; height:6px; border-radius:50%; background:var(--accent); position:absolute; left:0; top:12px}
+.arrow{display:flex; align-items:center; justify-content:center; color:var(--accent); font-size:22px; font-weight:700}
+.band{
+  margin-top:12px; background:var(--panel); border:1px solid var(--line); border-radius:12px;
+  padding:12px 16px; display:grid; grid-template-columns:160px 1fr; gap:12px; align-items:center;
+}
+.band strong{color:var(--violet); font-size:14px; letter-spacing:.08em}
+.band p{margin:0; color:var(--fg2); font-size:14px}
+.principles{display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-top:12px}
+.principles .card{padding:10px 12px}
+.principles b{display:block; font-size:14px; margin-bottom:2px}
+
+/* memo */
+.memo{flex:1; display:grid; grid-template-columns:1.35fr .8fr; gap:14px; min-height:0}
+.paper{background:var(--panel); border:1px solid var(--line); border-radius:16px; overflow:hidden; display:flex; flex-direction:column}
+.paper head,.paper .hd{
+  background:var(--navy0); color:#eaf2ff; padding:16px 20px 14px;
+  display:flex; justify-content:space-between; align-items:flex-end;
+}
+.paper .hd .d{font-family:var(--mono); font-size:13px; color:#9db4d6}
+.paper .hd h3{margin:4px 0 0; font-size:18px; font-weight:700}
+.regime-name{padding:18px 22px 6px; font-size:42px; font-weight:800; letter-spacing:-.03em; line-height:1.1}
+.post{padding:0 22px 8px; display:flex; align-items:baseline; gap:10px}
+.post b{font-family:var(--mono); font-size:40px; color:var(--accent); letter-spacing:-.03em}
+.post span{color:var(--fg3); font-size:14px}
+.sidepaper{display:flex; flex-direction:column; gap:12px}
+.kv{display:grid; grid-template-columns:72px 1fr; gap:4px 10px; font-size:15px; padding:4px 2px 0}
+.kv i{color:var(--fg3); font-style:normal}
+.kv b{font-weight:750}
+.weights{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px}
+.weights div{background:var(--panel2); border-radius:10px; padding:10px 12px}
+.weights b{display:block; font-family:var(--mono); font-size:28px}
+.weights span{color:var(--fg3); font-size:12px}
+.note{margin-top:12px; font-size:13px; color:var(--fg2)}
+
+/* layers */
+.layers{display:flex; flex-direction:column; gap:8px; margin-top:6px}
+.layer{display:grid; grid-template-columns:92px 1fr; gap:10px; align-items:center}
+.layer .ln{
+  font-family:var(--mono); font-weight:800; font-size:13px; letter-spacing:.08em; color:var(--accent);
+}
+.layer .box{
+  background:var(--panel); border:1px solid var(--line); border-radius:10px;
+  padding:8px 12px; display:flex; justify-content:space-between; gap:12px; align-items:center;
+}
+.layer .box b{font-size:14px}
+.layer .box span{color:var(--fg3); font-size:13px; text-align:right}
+.nums{display:grid; grid-template-columns:repeat(5,1fr); gap:8px; margin-top:10px}
+.nums .card{padding:10px 12px}
+.nums b{display:block; font-family:var(--mono); font-size:20px}
+.nums span{color:var(--fg3); font-size:12px}
+.caliber{margin-top:10px; font-size:13px; color:var(--fg2)}
+
+/* model pipeline */
+.pipe{display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-top:8px}
+.pipe .card{min-height:168px; position:relative}
+.pipe .card .step{
+  position:absolute; top:12px; right:12px; font-family:var(--mono); color:var(--fg3); font-size:12px;
+}
+.facts{display:grid; grid-template-columns:1.2fr .8fr; gap:10px; margin-top:10px}
+.facts li{margin:4px 0; color:var(--fg2); font-size:14px}
+
+/* meters */
+.meters{display:flex; flex-direction:column; gap:8px; margin-top:8px}
+.meter{background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:8px 12px 9px}
+.meter .top{display:flex; justify-content:space-between; gap:8px; font-size:13px; align-items:baseline}
+.meter .top b{font-family:var(--mono); font-size:16px}
+.meter .top em{font-style:normal; color:var(--fg3)}
+.track{height:8px; background:#e9eef6; border-radius:99px; margin-top:6px; overflow:hidden}
+.fill{height:100%; border-radius:99px; background:linear-gradient(90deg,#2f6fd0,#1a5fd0)}
+.fill.over{background:linear-gradient(90deg,#e0b15a,#c07a12)}
+.eng{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:2px}
+.eng .card{padding:8px 10px}
+.eng b{display:block; font-size:13px}
+.eng span{color:var(--fg3); font-size:12px}
+
+/* score */
+.score{display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin-top:8px}
+.score .card{min-height:132px; border-top:3px solid var(--accent)}
+.score .card:nth-child(2){border-top-color:var(--violet)}
+.score .card:nth-child(3){border-top-color:#0e9f6e}
+.score .card:nth-child(4){border-top-color:var(--amber)}
+.score .card:nth-child(5){border-top-color:#3c4c66}
+.score .card:nth-child(6){border-top-color:var(--red)}
+.score h3{font-size:15px}
+.w{font-family:var(--mono); font-size:12px; color:var(--fg3); font-weight:650}
+
+/* bonus + roadmap */
+.pillars{display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:8px}
+.pillars .card{min-height:250px; border-top:3px solid var(--accent)}
+.pillars .card:nth-child(2){border-top-color:var(--violet)}
+.pillars .card:nth-child(3){border-top-color:#0e9f6e}
+.pillars ul{margin:8px 0 0; padding-left:18px; color:var(--fg2); font-size:14px}
+.pillars li{margin:6px 0}
+.road{display:flex; flex-direction:column; gap:6px; margin-top:4px}
+.road .row{
+  display:grid; grid-template-columns:52px 1fr 210px; gap:10px; align-items:center;
+  background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:7px 12px;
+}
+.road .row b{font-size:14px}
+.road .row span{display:block; color:var(--fg3); font-size:12px}
+.pri{
+  font-family:var(--mono); font-weight:800; font-size:12px; text-align:center;
+  border-radius:7px; padding:4px 0;
+}
+.p0{background:rgba(214,60,60,.1); color:var(--risk-fg)}
+.p1{background:rgba(192,122,18,.12); color:var(--warn-fg)}
+.p2{background:rgba(26,95,208,.1); color:var(--accent2)}
+.aim{font-size:12px; color:var(--fg2); text-align:right}
+
+/* demo */
+.steps{display:grid; grid-template-columns:repeat(5,1fr); gap:8px; margin-top:8px}
+.steps .card{min-height:168px}
+.steps .t{font-family:var(--mono); color:var(--accent); font-weight:750; font-size:13px}
+.slide.dark .steps .t{color:#8fc0ff}
+.slide.dark .remember .card{
+  background:rgba(96,156,255,.16); border:1px solid rgba(180,210,255,.28);
+}
+.remember{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:12px}
+.remember .card{background:var(--navy0); color:#eaf2ff; border:0; min-height:96px}
+.remember .card b{display:block; margin-bottom:4px; color:#8fc0ff; font-size:13px; letter-spacing:.08em}
+.remember .card p{color:#d5e4ff}
+
+/* overlays */
+.ov{
+  position:fixed; inset:0; background:rgba(12,28,56,.46); z-index:30;
+  display:none; align-items:center; justify-content:center; padding:28px;
+}
+.ov.on{display:flex}
+.sheet{
+  width:min(880px,100%); max-height:min(640px,100%); overflow:auto;
+  background:var(--panel); border-radius:16px; border:1px solid var(--line);
+  padding:20px 22px 16px;
+}
+.sheet h2{font-size:22px; margin-bottom:8px}
+.ov-grid{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+.ov-grid button{
+  text-align:left; border:1px solid var(--line); background:var(--panel2);
+  border-radius:10px; padding:10px 12px; color:var(--fg); font-weight:650;
+}
+.ov-grid button small{display:block; color:var(--fg3); font-weight:600; font-family:var(--mono)}
+.ov-grid button.on{border-color:var(--accent); background:#e8f0fc}
+.notes{
+  position:fixed; left:228px; right:16px; bottom:12px; z-index:8;
+  background:rgba(255,255,255,.96); border:1px solid var(--line2); border-radius:12px;
+  padding:10px 14px; color:var(--fg2); font-size:14px; display:none;
+}
+body.notes-on .notes{display:block}
+body.present .rail, body.present .appbar .tools .aux, body.present .brand{display:none}
+body.present .appbar{height:36px}
+body.present .notes{left:16px}
+.help p{margin:6px 0; color:var(--fg2); font-size:14px}
+kbd{
+  font-family:var(--mono); font-size:12px; border:1px solid var(--line2);
+  border-bottom-width:2px; border-radius:5px; padding:0 5px; background:var(--panel2); color:var(--fg);
+}
+
+@media (max-width:860px){
+  .rail{display:none}
+  .notes{left:12px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms !important; transition-duration:.01ms !important}
+}
+@media print{
+  body{display:block; overflow:visible; background:#fff; height:auto}
+  .appbar,.rail,.notes,.ov{display:none !important}
+  .workspace,.viewport{display:block; overflow:visible}
+  .slide{
+    position:relative; left:auto; top:auto; transform:none !important;
+    opacity:1 !important; pointer-events:auto; page-break-after:always;
+    margin:0 auto; box-shadow:none;
+  }
+}
+</style>
+</head>
+<body>
+<header class="appbar">
+  <div class="brand">状态识别平台 <span>答辩幻灯片</span></div>
+  <div class="progress" aria-hidden="true"><i id="bar"></i></div>
+  <div class="counter"><span id="cur">01</span> / <span id="total">12</span></div>
+  <div class="tools">
+    <button type="button" id="prev" aria-label="上一页">上一页</button>
+    <button type="button" id="next" aria-label="下一页">下一页</button>
+    <button type="button" id="btn-ov" class="aux">目录</button>
+    <button type="button" id="btn-note" class="aux">口播</button>
+    <button type="button" id="btn-full" class="aux">放映</button>
+  </div>
+</header>
+
+<div class="workspace">
+<nav class="rail" id="rail" aria-label="幻灯片目录"></nav>
+<div class="viewport" id="viewport">
+
+<section class="slide dark on" data-title="封面" data-dim="开场" data-note="用二十秒报题。先说服务对象是投资分析人员与研究人员，再说三个数字：明细行情十二万行、一百七十一个标的、一条命令拉起全栈。缺口留到数据和优化两页。">
+  <div class="wm">01</div>
+  <p class="kicker">上海科技大学第一届金融科技竞赛</p>
+  <h1>金融市场状态识别<br>与智能投研平台</h1>
+  <p class="sub">多源行情、宏观与舆情进入分层仓库，无监督方法识别牛市、熊市、震荡。分析师看到的是状态、依据、方向和预警。</p>
+  <div class="stats">
+    <div class="stat"><b>123,998</b><span>明细层行情行</span></div>
+    <div class="stat"><b>171</b><span>股票到汇率的标的</span></div>
+    <div class="stat"><b>0.948</b><span>六主成分解释方差</span></div>
+    <div class="stat"><b>1 条</b><span>命令完成启动与核验</span></div>
+  </div>
+  <p class="cover-meta">面向投资分析人员与研究人员 · 统计截止 2026-10-08 仓库记录</p>
+  <div class="foot"><span class="chip">十五分钟汇报</span><span>业务闭环 · 技术架构 · 加分路线</span></div>
+</section>
+
+<section class="slide" data-title="业务与使用者" data-dim="业务应用" data-note="这一页建立业务正当性。三个痛点各一句。右侧点明两个角色的权限差：分析师可以导出内部字段并留复核，实习生会被拒绝。底部四个场景就是待会现场要点开的页面。">
+  <div class="wm">02</div>
+  <p class="kicker">业务</p>
+  <h2>分析师要的是写得进备忘录的市场状态</h2>
+  <p class="sub">平台把「今天市场处于什么状态、依据是什么、方向怎么给」收成一条可复核的工作流。</p>
+  <div class="grid g2" style="margin-top:14px">
+    <div class="prob">
+      <article class="card"><div class="idx">01</div><h3>状态需要能并列对照</h3><p>统计模型与规则基线同一天可以给出不同读法。分表、分版本之后，投研备忘可以复核，分歧日本身就是信息。</p></article>
+      <article class="card"><div class="idx">02</div><h3>宏观必须按可得时点使用</h3><p>发布日与统计期分开。特征按当时已公布的宏观拼接，并带上陈旧度。时点检查接口期望结果为通过。</p></article>
+      <article class="card"><div class="idx">03</div><h3>结论要能交接、能留痕</h3><p>方向、权益与防御权重和依据一起返回。导出看登录角色，审计记下谁在什么时候碰过内部字段。</p></article>
+    </div>
+    <div class="person">
+      <article class="card">
+        <h3>分析师 <span class="chip ok">可导出</span></h3>
+        <p>查看状态、发起预警评估、导出内部字段。成功导出返回通过并留下复核记录。</p>
+      </article>
+      <article class="card">
+        <h3>实习生 <span class="chip risk">内部字段拒绝</span></h3>
+        <p>可以阅读投研结论。导出内部字段被拒绝。角色来自登录令牌。</p>
+      </article>
+    </div>
+  </div>
+  <div class="scenes">
+    <article class="card"><b>晨会看板</b><p>默认展示最新隐马尔可夫状态、后验概率和当日规则基线。</p></article>
+    <article class="card"><b>分歧日</b><p>2026-09-30：模型为熊市低波动，规则基线为震荡。</p></article>
+    <article class="card"><b>配置建议</b><p>该日方向看空，权益 0.20，防御 0.80。</p></article>
+    <article class="card"><b>预警推送</b><p>规则写在可热加载的配置里，命中后经推送通道送到已连接的工作台。</p></article>
+  </div>
+  <div class="foot"><span class="chip">业务应用 · 模型适配</span><span>上海科技大学 · 金融科技竞赛</span></div>
+</section>
+
+<section class="slide" data-title="功能架构" data-dim="业务架构" data-note="用手指从左到右讲三任务：看见、认出、交出。底部紫带是合规，强调它穿过导出，不替换状态主线。四个原则用十秒带过，体现方案是设计过的。">
+  <div class="wm">03</div>
+  <p class="kicker">业务架构</p>
+  <h2>三条任务串成一条投研闭环</h2>
+  <p class="sub">赛题的三项任务在产品上是前后相接的：先有可查询的数据，再有可解释的状态，最后交到人和预警上。</p>
+  <div class="flow">
+    <article class="stage">
+      <div class="tag">任务一 · 看见</div>
+      <h3>多源数据</h3>
+      <ul>
+        <li>股票、指数、债券、商品、汇率日频</li>
+        <li>PMI、CPI、M2、Shibor 与资讯文本</li>
+        <li>公告、财报、研报对象</li>
+        <li>完整性、一致性、时效性探针</li>
+        <li>水位、调度、手工入队</li>
+      </ul>
+    </article>
+    <div class="arrow">→</div>
+    <article class="stage">
+      <div class="tag">任务二 · 认出</div>
+      <h3>状态与特征</h3>
+      <ul>
+        <li>日频宽表与流式单标的特征</li>
+        <li>主成分、异常、协方差谱</li>
+        <li>隐马尔可夫模型与变点分段</li>
+        <li>规则基线并列，版本分开</li>
+        <li>可配置预警与配置权重</li>
+      </ul>
+    </article>
+    <div class="arrow">→</div>
+    <article class="stage">
+      <div class="tag">任务三 · 交出</div>
+      <h3>工作台</h3>
+      <ul>
+        <li>状态看板、热力图、特征分析</li>
+        <li>数据接入与质量观察</li>
+        <li>接口、聚合查询、实时推送</li>
+        <li>登录令牌、限流、接口文档</li>
+        <li>热特征缓存与进程内短缓存</li>
+      </ul>
+    </article>
+  </div>
+  <div class="band">
+    <strong>合规贯穿导出</strong>
+    <p>字段分级、披露检查和审计是独立服务。演示放在状态主线之后，用来说明研究结论如何安全地离开系统。</p>
+  </div>
+  <div class="principles">
+    <article class="card"><b>批流分工</b><p>批处理负责全量、横截面和宏观拼接；流式负责单标的日频列。</p></article>
+    <article class="card"><b>分表分版本</b><p>统计结果与规则基线各写各的表，页面同时展示，标签保持原样。</p></article>
+    <article class="card"><b>服务按职责拆</b><p>数据、特征、预警、合规四个进程。前端按路径前缀转发。</p></article>
+    <article class="card"><b>密钥留在环境</b><p>口令由启动脚本写入环境文件。业务接口凭登录令牌访问。</p></article>
+  </div>
+  <div class="foot"><span class="chip">系统架构设计</span><span>03 / 12</span></div>
+</section>
+
+<section class="slide" data-title="一日实证" data-dim="模型适配" data-note="这是最重要的业务实证页。大声读出日期、熊市低波动、后验、以及规则基线是震荡。强调两个标签都保留。然后读权益 0.20、防御 0.80。最后一句：未触发的预警就写计数 0，页面标明未触发。">
+  <div class="wm">04</div>
+  <p class="kicker">模型应用</p>
+  <h2>用一个交易日把闭环讲完</h2>
+  <p class="sub">2026-09-30 的结果来自已入库的模型表和配置接口，工作台可以直接打开。</p>
+  <div class="memo">
+    <article class="paper">
+      <div class="hd">
+        <div>
+          <div class="d">状态备忘 · 交易日 2026-09-30</div>
+          <h3>统计模型 hmm-gauss-diag-v2</h3>
+        </div>
+        <div class="d">种类 · 统计模型</div>
+      </div>
+      <div class="regime-name">熊市 · 低波动</div>
+      <div class="post"><b>0.985</b><span>后验概率 0.985124</span></div>
+      <div style="padding:4px 22px 16px">
+        <div class="kv">
+          <i>对照</i><b>规则基线 regime-rule-v1 · 震荡</b>
+          <i>方向</i><b>看空</b>
+          <i>依据</i><b>隐马尔可夫标签、后验概率、规则基线</b>
+        </div>
+        <p class="note">全样本解码与样本外状态分开标注。市场中位数只用股票和指数。债券特征来自收益率序列。窗口不足保留空值。</p>
+      </div>
+    </article>
+    <div class="sidepaper">
+      <article class="card">
+        <h3>配置权重</h3>
+        <div class="weights">
+          <div><span>权益</span><b>0.20</b></div>
+          <div><span>防御</span><b>0.80</b></div>
+        </div>
+        <p class="note">规则把熊市映射为看空，并给出这一组权重。接口同时带回模型依据。</p>
+      </article>
+      <article class="card">
+        <h3>同一天还看得到</h3>
+        <p>主成分版本 pca-market-v1，六个成分，解释方差 0.948。异常检测标出 21 个异常日。预警评估读取最新模型；未命中时计数为 0，页面写明未触发。</p>
+      </article>
+      <article class="card">
+        <h3>评委可以现场核对</h3>
+        <p>最新状态、历史对照、变点、主成分、异常、配置权重都有独立查询。看板聚合查询把最新模型、依据、规则基线和披露提示收在一次请求里。</p>
+      </article>
+    </div>
+  </div>
+  <div class="foot"><span class="chip">模型应用适配性</span><span>状态画像 · 效果论证 · 可复核</span></div>
+</section>
+
+<section class="slide" data-title="技术架构" data-dim="技术架构" data-note="自上而下五层，不要跳。点明批处理是主路径，流式作业版本 flink-1d-v2，检查点三十秒。右下实现顺序说明我们是按可演示闭环推进的，性能云测单列。">
+  <div class="wm">05</div>
+  <p class="kicker">技术架构</p>
+  <h2>一条链路，五个层次</h2>
+  <p class="sub">编排约十三个服务。启动脚本依次完成初始化、拉取、拉起、建表账号和健康核验。</p>
+  <div class="layers">
+    <div class="layer"><div class="ln">源</div><div class="box"><b>行情、宏观、资讯、公告、财报、研报</b><span>聚源与行情源 · 批处理入库为主</span></div></div>
+    <div class="layer"><div class="ln">计算</div><div class="box"><b>消息队列承接回放，流计算产出单标的日频列</b><span>作业 regime-daily-feature · 版本 flink-1d-v2 · 检查点 30 秒</span></div></div>
+    <div class="layer"><div class="ln">存储</div><div class="box"><b>时序列库存明细与特征，关系数据库存元数据</b><span>对象库存文档 · 缓存存热特征，存活 60 秒</span></div></div>
+    <div class="layer"><div class="ln">服务</div><div class="box"><b>数据 8001 · 特征 8002 · 预警 8003 · 合规 8004</b><span>聚合查询在特征服务 · 推送在预警服务</span></div></div>
+    <div class="layer"><div class="ln">体验</div><div class="box"><b>自研工作台，登录后默认状态看板</b><span>另有热力图、特征分析、数据接入 · 地址 5173</span></div></div>
+  </div>
+  <div class="grid g4" style="margin-top:12px">
+    <article class="card"><div class="idx">实现 1</div><h3>底座</h3><p>容器、网络、库表和一键核验先可用。</p></article>
+    <article class="card"><div class="idx">实现 2</div><h3>数据</h3><p>统一模型入库，明细层每个主键一行。</p></article>
+    <article class="card"><div class="idx">实现 3</div><h3>状态</h3><p>特征、模型、规则、预警接口先于页面。</p></article>
+    <article class="card"><div class="idx">实现 4</div><h3>平台</h3><p>看板、令牌、限流、文档接上现有接口。</p></article>
+  </div>
+  <div class="foot"><span class="chip">系统架构设计 · 可扩展</span><span>技术选型对齐赛题推荐栈</span></div>
+</section>
+
+<section class="slide" data-title="数据架构" data-dim="数据库" data-note="强调明细层是查询真相，贴源保留多版本。报五类资产的标的数，并主动说债券商品汇率是配置清单里的指标序列，舆情和文档是短窗口样本。诚实边界放在这一页，不要散落在每页。">
+  <div class="wm">06</div>
+  <p class="kicker">数据架构</p>
+  <h2>贴源留版本，查询走明细</h2>
+  <p class="sub">时序按月分区。统一模型是行情条与宏观指标。物理上行情共用一张日频表，用资产类别区分。</p>
+  <div class="flow" style="grid-template-columns:1fr 28px 1fr 28px 1fr 28px 1fr">
+    <article class="stage">
+      <div class="tag">ODS</div>
+      <h3>贴源</h3>
+      <ul>
+        <li>多版本行情</li>
+        <li>质量指标</li>
+        <li>文本与文档索引</li>
+      </ul>
+    </article>
+    <div class="arrow">→</div>
+    <article class="stage">
+      <div class="tag">DWD</div>
+      <h3>明细</h3>
+      <ul>
+        <li>行情 123,998 行</li>
+        <li>宏观 1,508 行</li>
+        <li>每个主键一行</li>
+      </ul>
+    </article>
+    <div class="arrow">→</div>
+    <article class="stage">
+      <div class="tag">DWS</div>
+      <h3>特征</h3>
+      <ul>
+        <li>日频宽表 123,998 行</li>
+        <li>171 个标的</li>
+        <li>流式表并列</li>
+      </ul>
+    </article>
+    <div class="arrow">→</div>
+    <article class="stage">
+      <div class="tag">ADS</div>
+      <h3>状态</h3>
+      <ul>
+        <li>模型、规则、变点</li>
+        <li>主成分与异常</li>
+        <li>市场结构 725 行</li>
+      </ul>
+    </article>
+  </div>
+  <div class="nums">
+    <article class="card"><b>150</b><span>股票 · 108,600 行</span></article>
+    <article class="card"><b>15</b><span>指数 · 10,890 行</span></article>
+    <article class="card"><b>2</b><span>债券 · 1,492 行</span></article>
+    <article class="card"><b>3</b><span>商品 · 2,292 行</span></article>
+    <article class="card"><b>1</b><span>汇率 · 727 行</span></article>
+  </div>
+  <div class="grid g3" style="margin-top:10px">
+    <article class="card"><h3>查询读明细</h3><p>行情和跨资产快照以主键唯一的明细层为准，贴源表保留多版本供核对。</p></article>
+    <article class="card"><h3>特征带版本</h3><p>日频宽表与流式单标的表并列。滚动窗口不足时保留空值。</p></article>
+    <article class="card"><h3>状态分表存放</h3><p>统计模型、规则基线、变点、主成分和异常各自带版本，便于同一天对照。</p></article>
+  </div>
+  <p class="caliber">资讯样本：新闻 1,094、热点 1,486、研报文本 66、公众号 40。文档：公告 4 份、财报 5 份、研报原文 11 份。债券、商品、汇率来自配置好的指标序列；舆情与文档是短窗口样本。行情查询和跨资产快照读取明细层。字段血缘可按数据集和字段下钻。</p>
+  <div class="foot"><span class="chip">数据库设计 · 数据架构加分</span><span>分区、主键、冷热分离</span></div>
+</section>
+
+<section class="slide" data-title="模型方案" data-dim="模型" data-note="从左到右讲四步：特征、压缩、识别、交付。点出解释方差 0.948 和训练窗截止 2025-06-30。流式目前对齐单标的列，横截面和宏观仍以宽表为准，这是技术边界，说清楚加分。">
+  <div class="wm">07</div>
+  <p class="kicker">模型与计算</p>
+  <h2>特征压缩之后，再识别状态</h2>
+  <p class="sub">无监督主模型是对角协方差的高斯隐马尔可夫模型。规则基线提供可解释对照。变点用来观察状态切换是否落在同一天。</p>
+  <div class="pipe">
+    <article class="card">
+      <div class="step">01</div>
+      <div class="idx">提取</div>
+      <h3>日频特征</h3>
+      <p>收益、波动、偏度、动量、回撤、流动性等单标的列。滚动窗口的最小样本数等于窗口长度。宏观列带陈旧天数。</p>
+    </article>
+    <article class="card">
+      <div class="step">02</div>
+      <div class="idx">压缩</div>
+      <h3>选择与主成分</h3>
+      <p>训练窗截止 2025-06-30，359 行拟合。六个主成分，解释方差 0.948。全样本 706 行，其中 666 行主成分有效。</p>
+    </article>
+    <article class="card">
+      <div class="step">03</div>
+      <div class="idx">识别</div>
+      <h3>状态与变点</h3>
+      <p>模型版本 hmm-gauss-diag-v2。变点分段单独存放。异常 21 天。协方差谱间隙与风险偏好写入市场结构表。</p>
+    </article>
+    <article class="card">
+      <div class="step">04</div>
+      <div class="idx">交付</div>
+      <h3>预警与配置</h3>
+      <p>内置规则含熊市确认和宏观陈旧。评估读取最新模型。配置接口返回方向和权重，并附模型依据。</p>
+    </article>
+  </div>
+  <div class="facts">
+    <article class="card">
+      <h3>流式与批处理怎么配合</h3>
+      <p>流式作业回放明细 123,998 行，单标的列与批处理对齐，语义为至少一次。横截面离散、与市场的相关、宏观和陈旧度仍以批处理宽表为准。保存点列在优化建议里。</p>
+    </article>
+    <article class="card">
+      <h3>特征从哪里被发现</h3>
+      <p>特征目录读关系数据库里的注册表，可按类别检索。热特征未命中时回源时序列存，再写入缓存。这是特征平台化的已落地部分。</p>
+    </article>
+  </div>
+  <div class="foot"><span class="chip">模型应用适配性 · 特征工程</span><span>07 / 12</span></div>
+</section>
+
+<section class="slide" data-title="工程与实测" data-dim="工程性能" data-note="先报落在目标内的三项：特征、状态、热特征命中。再把端到端和吞吐的本机数字连同目标一起念出来，并指向优化页的云主机复测。不要口头改口径。覆盖率约百分之六，同样指向优化页第一项。">
+  <div class="wm">08</div>
+  <p class="kicker">工程与性能</p>
+  <h2>本机读数与赛题目标并排</h2>
+  <p class="sub">测量环境：Apple Silicon、16GB 内存、本机 Docker，2026-10-08。条的长度表示读数相对目标的位置。</p>
+  <div class="eng">
+    <article class="card"><b>登录与限流</b><span>令牌访问。默认 100 次 / 60 秒，超出返回 429</span></article>
+    <article class="card"><b>三类接口</b><span>资源查询、看板聚合、预警推送</span></article>
+    <article class="card"><b>接口文档</b><span>四个服务各自提供在线文档</span></article>
+    <article class="card"><b>安全底线</b><span>参数化查询。口令在环境变量，页面不预填</span></article>
+  </div>
+  <div class="meters">
+    <div class="meter">
+      <div class="top"><span>特征计算，百分位 99</span><b>2.2 毫秒</b><em>目标 &lt; 50 毫秒 · 流式单行 0.056 毫秒</em><span class="chip ok">本机在目标内</span></div>
+      <div class="track"><div class="fill" style="width:8%"></div></div>
+    </div>
+    <div class="meter">
+      <div class="top"><span>状态识别，百分位 99</span><b>110.7 毫秒</b><em>目标 &lt; 1 秒</em><span class="chip ok">本机在目标内</span></div>
+      <div class="track"><div class="fill" style="width:11%"></div></div>
+    </div>
+    <div class="meter">
+      <div class="top"><span>热特征二次读取</span><b>0.434 毫秒</b><em>目标 &lt; 10 毫秒 · 缓存存活 60 秒</em><span class="chip ok">命中在目标内</span></div>
+      <div class="track"><div class="fill" style="width:6%"></div></div>
+    </div>
+    <div class="meter">
+      <div class="top"><span>端到端延迟，中位数</span><b>5,108 毫秒</b><em>目标 &lt; 100 毫秒</em><span class="chip warn">列入云主机复测</span></div>
+      <div class="track"><div class="fill over" style="width:100%"></div></div>
+    </div>
+    <div class="meter">
+      <div class="top"><span>链路吞吐</span><b>约 1.07 万行/秒</b><em>目标 &gt; 10 万条/秒</em><span class="chip warn">列入云主机复测</span></div>
+      <div class="track"><div class="fill over" style="width:11%"></div></div>
+    </div>
+  </div>
+  <div class="foot"><span class="chip">编码质量及性能 · 工程规范</span><span>端到端与吞吐以云主机复测报告为准</span></div>
+</section>
+
+<section class="slide" data-title="六维对照" data-dim="评分" data-note="这一页是给评委的打分索引。每格只讲一件已经能打开的东西。读完后停两秒，说创新分在后两页，不占用主线。">
+  <div class="wm">09</div>
+  <p class="kicker">评分索引</p>
+  <h2>六个维度，各自落到可打开的交付</h2>
+  <p class="sub">初赛材料里，项目汇报与代码质量各占四成，演示视频占两成。创新加分另计，最高上浮两成。</p>
+  <div class="score">
+    <article class="card">
+      <div class="w">维度 01</div>
+      <h3>系统架构设计</h3>
+      <p>批流分工、四服务、统一模型和一键编排。新采集目标和预警规则都有扩展位。</p>
+    </article>
+    <article class="card">
+      <div class="w">维度 02</div>
+      <h3>数据库设计</h3>
+      <p>时序按月分区，明细层主键一行，元数据与行情分开，热特征走缓存。</p>
+    </article>
+    <article class="card">
+      <div class="w">维度 03</div>
+      <h3>模型应用适配性</h3>
+      <p>状态、后验、并列基线、解释方差、异常日和配置权重可以在同一天对齐。</p>
+    </article>
+    <article class="card">
+      <div class="w">维度 04</div>
+      <h3>编码质量及性能</h3>
+      <p>参数化查询与环境变量口令。特征、状态、热特征的本机延迟在目标内。端到端与吞吐单列复测。</p>
+    </article>
+    <article class="card">
+      <div class="w">维度 05</div>
+      <h3>工程规范</h3>
+      <p>启动说明、接口文档、健康核验都在仓库里。单元测试覆盖率约 6%，提到 30% 以上是第一优先项。</p>
+    </article>
+    <article class="card">
+      <div class="w">维度 06</div>
+      <h3>协作与迭代透明度</h3>
+      <p>模型版本、数据截止日和测量环境写在接口与页面上。进度文档与实现保持同一口径，方便复核每次迭代。</p>
+    </article>
+  </div>
+  <div class="foot"><span class="chip">评委可按此页落笔</span><span>加分见后两页</span></div>
+</section>
+
+<section class="slide" data-title="已落地加分" data-dim="创新加分" data-note="三根柱子对应数据架构、特征工程、业务应用创新。每根只举一个能演示的动作：血缘下钻、时点检查通过、实习生导出被拒绝。声明这两分钟放在主链路之后。">
+  <div class="wm">10</div>
+  <p class="kicker">创新加分 · 已落地</p>
+  <h2>主链路之外，三件已经能演示的事</h2>
+  <p class="sub">它们对应赛题加分里的数据架构、特征工程和业务应用创新。演示顺序放在状态看板之后。</p>
+  <div class="pillars">
+    <article class="card">
+      <div class="idx">数据架构</div>
+      <h3>血缘与质量</h3>
+      <ul>
+        <li>字段血缘从下游字段指回变换和上游。</li>
+        <li>质量探针覆盖完整性、一致性、时效性，结果落在质量表。</li>
+        <li>数据集水位、调度和批次可以查询，也可以手工入队。</li>
+      </ul>
+    </article>
+    <article class="card">
+      <div class="idx">特征工程</div>
+      <h3>时点正确性</h3>
+      <ul>
+        <li>宏观按可得时点拼接，特征带陈旧度。</li>
+        <li>泄漏检查接口期望状态为通过。</li>
+        <li>特征目录、版本和热特征缓存已经挂在特征服务上。</li>
+        <li>主成分解释方差 0.948，可作为重要性叙事的底稿。</li>
+      </ul>
+    </article>
+    <article class="card">
+      <div class="idx">业务应用创新</div>
+      <h3>合规引擎</h3>
+      <ul>
+        <li>字段分级、披露文案、导出闸门、审计查询是一套接口。</li>
+        <li>分析师导出内部字段得到通过并留下复核。</li>
+        <li>实习生访问同一字段得到拒绝。</li>
+        <li>工作台在给出状态时一并展示披露提示。</li>
+      </ul>
+    </article>
+  </div>
+  <div class="band">
+    <strong>两分钟讲完</strong>
+    <p>建议现场顺序：时点检查一次通过，血缘下钻一个字段，再用两个角色各导出一次。讲完即回到状态，不把合规当成产品主体。</p>
+  </div>
+  <div class="foot"><span class="chip violet">创新加分已计入交付</span><span>下一页是还能继续拿的分</span></div>
+</section>
+
+<section class="slide" data-title="优化建议" data-dim="加分路线" data-note="按优先级念，不要平均用力。P0 两项决定能不能按赛题交卷、以及性能分会不会被本机数字卡住。P1 是投入小的加分。最后一句：拖拽看板排在覆盖率和压测之后。">
+  <div class="wm">11</div>
+  <p class="kicker">优化建议 · 加分路线</p>
+  <h2>先补交卷线，再拿创新分</h2>
+  <p class="sub">排序原则：对评分杠杆大、并且接在现有接口和表之上。主线始终是状态、依据和预警。</p>
+  <div class="road">
+    <div class="row"><div class="pri p0">P0</div><div><b>单元测试覆盖率提到 30% 以上</b><span>当前约 6%。优先补服务路由和模型库。这是初赛源代码的交卷线。</span></div><div class="aim">代码质量 40%</div></div>
+    <div class="row"><div class="pri p0">P0</div><div><b>云主机复测端到端与吞吐，并附压力测试报告</b><span>同一套测量换到评审环境。报告写明机器、并发和口径。</span></div><div class="aim">性能突破 · 编码质量</div></div>
+    <div class="row"><div class="pri p1">P1</div><div><b>质量越界项生成修复建议</b><span>探针已经会标越界。下一步映射成建议动作，不自动改数。</span></div><div class="aim">数据架构加分</div></div>
+    <div class="row"><div class="pri p1">P1</div><div><b>把主成分载荷画进特征分析</b><span>解释方差已经在库。可视化直接服务特征重要性加分。</span></div><div class="aim">特征工程加分</div></div>
+    <div class="row"><div class="pri p1">P1</div><div><b>保存点，以及栈启动后恢复流式作业</b><span>检查点已按 30 秒运行。横截面和宏观再并入流式表。</span></div><div class="aim">稳定性与连续性</div></div>
+    <div class="row"><div class="pri p2">P2</div><div><b>预警历史走步回测</b><span>对照规则命中与状态切换，样本内解码和样本外分开统计。</span></div><div class="aim">模型效果论证</div></div>
+    <div class="row"><div class="pri p2">P2</div><div><b>四服务健康注册表</b><span>先做目录和探活汇总，完整注册中心可以后置。</span></div><div class="aim">服务治理加分</div></div>
+    <div class="row"><div class="pri p2">P2</div><div><b>可拖拽看板放在覆盖率与压测之后</b><span>固定的看板、热力图、特征、接入四页已经能走完答辩主线。</span></div><div class="aim">投入靠后</div></div>
+  </div>
+  <div class="foot"><span class="chip warn">加分项不替换主线</span><span>11 / 12</span></div>
+</section>
+
+<section class="slide dark close" data-title="现场路径" data-dim="收束" data-note="最后一分钟把演示路径念成清单，然后用三句话收束。邀请评委按第九页落笔，创新分看第十和第十一页。">
+  <div class="wm">12</div>
+  <p class="kicker">现场五分钟</p>
+  <h1 style="font-size:36px">按这条路径打开系统</h1>
+  <div class="steps">
+    <article class="card" style="background:rgba(96,156,255,.16);border-color:rgba(180,210,255,.28);color:#eaf2ff"><div class="t">0:00</div><h3 style="color:#fff">核验</h3><p style="color:#d5e4ff">一条命令完成启动核验，确认服务健康。</p></article>
+    <article class="card" style="background:rgba(96,156,255,.16);border-color:rgba(180,210,255,.28);color:#eaf2ff"><div class="t">0:30</div><h3 style="color:#fff">看板</h3><p style="color:#d5e4ff">分析师登录。看最新模型、后验和规则基线。</p></article>
+    <article class="card" style="background:rgba(96,156,255,.16);border-color:rgba(180,210,255,.28);color:#eaf2ff"><div class="t">1:40</div><h3 style="color:#fff">实证</h3><p style="color:#d5e4ff">打开 2026-09-30 的方向与权重。</p></article>
+    <article class="card" style="background:rgba(96,156,255,.16);border-color:rgba(180,210,255,.28);color:#eaf2ff"><div class="t">2:40</div><h3 style="color:#fff">特征与数据</h3><p style="color:#d5e4ff">热力图、特征分析，再到水位与质量。</p></article>
+    <article class="card" style="background:rgba(96,156,255,.16);border-color:rgba(180,210,255,.28);color:#eaf2ff"><div class="t">4:00</div><h3 style="color:#fff">加分收口</h3><p style="color:#d5e4ff">时点检查、血缘、两个角色的导出结果。</p></article>
+  </div>
+  <p class="close-line">状态写得清依据，边界和测量环境写在系统里。</p>
+  <div class="remember">
+    <article class="card"><b>记住 1</b><p>状态带版本、后验，并与规则基线并列。</p></article>
+    <article class="card"><b>记住 2</b><p>宏观按可得时点拼接，检查结果期望为通过。</p></article>
+    <article class="card"><b>记住 3</b><p>导出看角色，审计留痕。边界和测量环境写在系统里。</p></article>
+  </div>
+  <div class="foot"><span>请按第六页的数据口径与第九页的维度落笔</span><span>上海科技大学第一届金融科技竞赛</span></div>
+</section>
+
+</div>
+</div>
+
+<div class="notes" id="notes"></div>
+
+<div class="ov" id="ov">
+  <div class="sheet">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+      <h2>目录</h2>
+      <button type="button" class="close" id="ov-close">关闭</button>
+    </div>
+    <p class="sub" style="margin-bottom:12px">方向键或空格翻页。边缘点击也可翻页。放映时隐藏侧栏。</p>
+    <div class="ov-grid" id="ov-grid"></div>
+  </div>
+</div>
+
+<div class="ov" id="help">
+  <div class="sheet help">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h2>快捷键</h2>
+      <button type="button" class="close" id="help-close">关闭</button>
+    </div>
+    <p><kbd>→</kbd> <kbd>空格</kbd> 下一页 · <kbd>←</kbd> 上一页 · <kbd>Home</kbd> <kbd>End</kbd> 首尾</p>
+    <p><kbd>O</kbd> 目录 · <kbd>N</kbd> 口播 · <kbd>F</kbd> 放映 · <kbd>?</kbd> 本页</p>
+    <p>打印或导出 PDF 时，每页幻灯片单独成页。</p>
+  </div>
+</div>
+
+<script>
+(function () {
+  var slides = Array.prototype.slice.call(document.querySelectorAll(".slide"));
+  var i = 0;
+  var rail = document.getElementById("rail");
+  var ov = document.getElementById("ov");
+  var ovGrid = document.getElementById("ov-grid");
+  var notes = document.getElementById("notes");
+  var viewport = document.getElementById("viewport");
+
+  slides.forEach(function (s, idx) {
+    var n = String(idx + 1).padStart(2, "0");
+    var a = document.createElement("a");
+    a.href = "#s" + (idx + 1);
+    a.innerHTML = "<small>" + n + "</small><span>" + s.dataset.title + "</span>";
+    a.addEventListener("click", function (e) {
+      e.preventDefault();
+      show(idx);
+    });
+    rail.appendChild(a);
+
+    var b = document.createElement("button");
+    b.type = "button";
+    b.innerHTML = "<small>" + n + " · " + (s.dataset.dim || "") + "</small>" + s.dataset.title;
+    b.addEventListener("click", function () {
+      show(idx);
+      ov.classList.remove("on");
+    });
+    ovGrid.appendChild(b);
+  });
+
+  function fit() {
+    var s = Math.min(viewport.clientWidth / 1280, viewport.clientHeight / 720);
+    viewport.style.setProperty("--s", String(Math.max(s, 0.2)));
+  }
+
+  function show(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach(function (s, idx) {
+      var on = idx === i;
+      s.classList.toggle("on", on);
+      s.setAttribute("aria-hidden", on ? "false" : "true");
+    });
+    Array.prototype.forEach.call(rail.children, function (a, idx) {
+      a.classList.toggle("on", idx === i);
+      if (idx === i) a.setAttribute("aria-current", "true");
+      else a.removeAttribute("aria-current");
+    });
+    Array.prototype.forEach.call(ovGrid.children, function (b, idx) {
+      b.classList.toggle("on", idx === i);
+    });
+    document.getElementById("cur").textContent = String(i + 1).padStart(2, "0");
+    document.getElementById("total").textContent = String(slides.length).padStart(2, "0");
+    document.getElementById("bar").style.width = ((i + 1) / slides.length * 100) + "%";
+    notes.textContent = slides[i].dataset.note || "";
+    if (location.hash !== "#s" + (i + 1)) {
+      history.replaceState(null, "", "#s" + (i + 1));
+    }
+  }
+
+  function next() { show(i + 1); }
+  function prev() { show(i - 1); }
+
+  document.getElementById("next").addEventListener("click", next);
+  document.getElementById("prev").addEventListener("click", prev);
+  document.getElementById("btn-ov").addEventListener("click", function () { ov.classList.add("on"); });
+  document.getElementById("ov-close").addEventListener("click", function () { ov.classList.remove("on"); });
+  ov.addEventListener("click", function (e) { if (e.target === ov) ov.classList.remove("on"); });
+  document.getElementById("btn-note").addEventListener("click", function () {
+    document.body.classList.toggle("notes-on");
+  });
+  function setPresent(on) {
+    document.body.classList.toggle("present", on);
+    fit();
+    var el = document.documentElement;
+    if (on && !document.fullscreenElement && el.requestFullscreen) {
+      el.requestFullscreen().catch(function () {});
+    }
+    if (!on && document.fullscreenElement && document.exitFullscreen) {
+      document.exitFullscreen().catch(function () {});
+    }
+  }
+  document.getElementById("btn-full").addEventListener("click", function () {
+    setPresent(!document.body.classList.contains("present"));
+  });
+  document.addEventListener("fullscreenchange", function () {
+    if (!document.fullscreenElement && document.body.classList.contains("present")) {
+      document.body.classList.remove("present");
+      fit();
+    }
+  });
+  var help = document.getElementById("help");
+  document.getElementById("help-close").addEventListener("click", function () { help.classList.remove("on"); });
+  help.addEventListener("click", function (e) { if (e.target === help) help.classList.remove("on"); });
+
+  document.addEventListener("keydown", function (e) {
+    var tag = (e.target && e.target.tagName) || "";
+    if (tag === "INPUT" || tag === "TEXTAREA") return;
+    if (e.key === "ArrowRight" || e.key === "PageDown" || e.key === " ") { e.preventDefault(); next(); }
+    else if (e.key === "ArrowLeft" || e.key === "PageUp" || e.key === "Backspace") { e.preventDefault(); prev(); }
+    else if (e.key === "Home") { e.preventDefault(); show(0); }
+    else if (e.key === "End") { e.preventDefault(); show(slides.length - 1); }
+    else if (e.key === "o" || e.key === "O") { ov.classList.toggle("on"); }
+    else if (e.key === "n" || e.key === "N") { document.body.classList.toggle("notes-on"); }
+    else if (e.key === "f" || e.key === "F") { setPresent(!document.body.classList.contains("present")); }
+    else if (e.key === "?" || e.key === "h" || e.key === "H") { help.classList.toggle("on"); }
+    else if (e.key === "Escape") { ov.classList.remove("on"); help.classList.remove("on"); }
+  });
+
+  viewport.addEventListener("click", function (e) {
+    if (e.target.closest("a, button")) return;
+    var r = viewport.getBoundingClientRect();
+    var x = e.clientX - r.left;
+    if (x < r.width * 0.18) prev();
+    else if (x > r.width * 0.82) next();
+  });
+
+  window.addEventListener("resize", fit);
+  var fromHash = /^#s(\d+)$/.exec(location.hash);
+  show(fromHash ? Number(fromHash[1]) - 1 : 0);
+  fit();
+})();
+</script>
+</body>
+</html>

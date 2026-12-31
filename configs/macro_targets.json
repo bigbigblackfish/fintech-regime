@@ -1,0 +1,145 @@
+{
+  "mcp_chain": [
+    {"source": "JY", "server": "http-service-JY", "tool": "MacroIndustryData"},
+    {"source": "WIND", "server": "wind-economic", "tool": "query_economic_indicator_data"},
+    {"source": "MX", "server": "mx-ds-mcp", "tool": "mx_macro_data"}
+  ],
+  "default_lookback_days": 45,
+  "indicators": [
+    {
+      "code": "600020013",
+      "name": "中国:中债国债到期收益率:10年期限:当期值:日",
+      "frequency": "D",
+      "unit": "%",
+      "stat_source": "中央国债登记结算有限公司",
+      "wind_code": "S0059749",
+      "mx_query": "中国10年期国债到期收益率日度"
+    },
+    {
+      "code": "601280005",
+      "name": "中国:SHIBOR利率:3个月期限:当期值:日",
+      "frequency": "D",
+      "unit": "%",
+      "stat_source": "全国银行间同业拆借中心",
+      "wind_code": "",
+      "mx_query": "中国SHIBOR 3个月利率"
+    },
+    {
+      "code": "110166523",
+      "name": "中国:制造业采购经理指数(制造业PMI):季调:当期值:月",
+      "frequency": "M",
+      "unit": "",
+      "stat_source": "国家统计局",
+      "wind_code": "",
+      "mx_query": "中国制造业PMI"
+    },
+    {
+      "code": "110210612",
+      "name": "中国:非制造业采购经理指数(非制造业PMI):商务活动:季调:当期值:月",
+      "frequency": "M",
+      "unit": "",
+      "stat_source": "国家统计局",
+      "wind_code": "",
+      "mx_query": "中国非制造业PMI"
+    },
+    {
+      "code": "110255493",
+      "name": "中国:居民消费价格指数(CPI):上年同月=100:当期同比增长率:月",
+      "frequency": "M",
+      "unit": "%",
+      "stat_source": "国家统计局",
+      "wind_code": "M0000612",
+      "mx_query": "中国CPI同比"
+    },
+    {
+      "code": "191001533",
+      "name": "中国:居民消费价格指数(CPI):上月=100:环比增长率:月",
+      "frequency": "M",
+      "unit": "%",
+      "stat_source": "国家统计局",
+      "wind_code": "",
+      "mx_query": "中国CPI环比"
+    },
+    {
+      "code": "110251401",
+      "name": "中国:工业生产者出厂价格指数(PPI):上年同月=100:当期同比增长率:月",
+      "frequency": "M",
+      "unit": "%",
+      "stat_source": "国家统计局",
+      "wind_code": "M0001227",
+      "mx_query": "中国PPI同比"
+    },
+    {
+      "code": "110111409",
+      "name": "中国:M1:期末同比:月",
+      "frequency": "M",
+      "unit": "%",
+      "stat_source": "中国人民银行",
+      "wind_code": "M0001383",
+      "mx_query": "中国M1同比"
+    },
+    {
+      "code": "110111411",
+      "name": "中国:M2:期末同比:月",
+      "frequency": "M",
+      "unit": "%",
+      "stat_source": "中国人民银行",
+      "wind_code": "M0001385",
+      "mx_query": "中国M2同比"
+    },
+    {
+      "code": "150000075",
+      "name": "中国:社会融资规模增量:当期值:月",
+      "frequency": "M",
+      "unit": "亿元",
+      "stat_source": "中国人民银行",
+      "wind_code": "",
+      "mx_query": "中国社会融资规模增量"
+    },
+    {
+      "code": "150006354",
+      "name": "中国:社会融资规模存量:期末同比:月",
+      "frequency": "M",
+      "unit": "%",
+      "stat_source": "中国人民银行",
+      "wind_code": "",
+      "mx_query": "中国社会融资规模存量同比"
+    },
+    {
+      "code": "150001443",
+      "name": "中国:金融机构新增贷款金额:以人民币计:当期值:月",
+      "frequency": "M",
+      "unit": "亿元",
+      "stat_source": "中国人民银行",
+      "wind_code": "",
+      "mx_query": "中国金融机构新增人民币贷款"
+    },
+    {
+      "code": "110000255",
+      "name": "中国:工业增加值:规模以上工业企业:当期同比增长率:月",
+      "frequency": "M",
+      "unit": "%",
+      "stat_source": "国家统计局",
+      "wind_code": "",
+      "mx_query": "中国规模以上工业增加值同比"
+    },
+    {
+      "code": "110003918",
+      "name": "中国:社会消费品零售总额:当期同比增长率:月",
+      "frequency": "M",
+      "unit": "%",
+      "stat_source": "国家统计局",
+      "wind_code": "",
+      "mx_query": "中国社会消费品零售总额同比"
+    },
+    {
+      "code": "110252269",
+      "name": "中国:GDP:不变价:当期同比增长率:季",
+      "frequency": "Q",
+      "unit": "%",
+      "stat_source": "国家统计局",
+      "wind_code": "",
+      "mx_query": "中国GDP不变价同比"
+    }
+  ]
+}

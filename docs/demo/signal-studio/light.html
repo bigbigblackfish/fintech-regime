@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="桂观智能投研工作台浅色静态 DEMO：市场状态、信号识别、智能研究与证据追溯。">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%231d4387'/%3E%3Cg fill='%23d4b466' transform='translate(20 20)'%3E%3Cellipse cx='0' cy='-8.5' rx='3.4' ry='6.6'/%3E%3Cellipse cx='0' cy='-8.5' rx='3.4' ry='6.6' transform='rotate(72)'/%3E%3Cellipse cx='0' cy='-8.5' rx='3.4' ry='6.6' transform='rotate(144)'/%3E%3Cellipse cx='0' cy='-8.5' rx='3.4' ry='6.6' transform='rotate(216)'/%3E%3Cellipse cx='0' cy='-8.5' rx='3.4' ry='6.6' transform='rotate(288)'/%3E%3C/g%3E%3Ccircle cx='20' cy='20' r='4.8' fill='%23ffffff'/%3E%3Ccircle cx='20' cy='20' r='2.6' fill='%231d4387'/%3E%3C/svg%3E">
+  <title>桂观 · 智能投研工作台｜浅色 DEMO</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至主内容</a>
+  <div class="app-shell" id="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="主导航">
+      <div class="brand">
+        <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
+          <rect x="1" y="1" width="38" height="38" rx="9" fill="currentColor"/>
+          <g fill="#d4b466" transform="translate(20 20)">
+            <ellipse cx="0" cy="-8.5" rx="3.4" ry="6.6"/>
+            <ellipse cx="0" cy="-8.5" rx="3.4" ry="6.6" transform="rotate(72)"/>
+            <ellipse cx="0" cy="-8.5" rx="3.4" ry="6.6" transform="rotate(144)"/>
+            <ellipse cx="0" cy="-8.5" rx="3.4" ry="6.6" transform="rotate(216)"/>
+            <ellipse cx="0" cy="-8.5" rx="3.4" ry="6.6" transform="rotate(288)"/>
+          </g>
+          <circle cx="20" cy="20" r="4.8" fill="#ffffff"/>
+          <circle cx="20" cy="20" r="2.6" fill="currentColor"/>
+        </svg>
+        <div class="brand-copy"><strong>桂观</strong><span>智能投研工作台</span></div>
+        <button class="icon-button sidebar-collapse" id="collapse-sidebar" type="button" aria-label="收起主导航" data-icon="panel-left"></button>
+      </div>
+      <nav class="nav-area">
+        <div class="nav-group">
+          <p class="nav-label">市场状态</p>
+          <button class="nav-item is-active" type="button" data-view="workbench" aria-current="page" data-icon="grid"><span class="nav-text">决策工作台</span></button>
+          <button class="nav-item" type="button" data-view="status" data-icon="layers"><span class="nav-text">状态看板</span></button>
+          <button class="nav-item" type="button" data-view="lite" data-icon="panel-left"><span class="nav-text">一屏看板</span></button>
+          <button class="nav-item" type="button" data-view="invest" data-icon="chart"><span class="nav-text">投资看板</span></button>
+          <button class="nav-item" type="button" data-view="heatmap" data-icon="calendar"><span class="nav-text">状态热力图</span></button>
+        </div>
+        <div class="nav-group">
+          <p class="nav-label">信号与研究</p>
+          <button class="nav-item" type="button" data-view="signals" data-icon="signal"><span class="nav-text">信号中心</span><span class="nav-count">3</span></button>
+          <button class="nav-item" type="button" data-view="research" data-icon="research"><span class="nav-text">智能研究</span></button>
+          <button class="nav-item" type="button" data-view="models" data-icon="layers"><span class="nav-text">模型库</span></button>
+          <button class="nav-item" type="button" data-view="cross" data-icon="send"><span class="nav-text">交叉研究</span></button>
+        </div>
+        <div class="nav-group">
+          <p class="nav-label">数据与证据</p>
+          <button class="nav-item" type="button" data-view="explorer" data-icon="chart"><span class="nav-text">数据浏览器</span></button>
+          <button class="nav-item" type="button" data-view="news" data-icon="news"><span class="nav-text">资讯证据</span></button>
+          <button class="nav-item" type="button" data-view="sponsor" data-icon="file"><span class="nav-text">主办方面板</span></button>
+        </div>
+        <div class="nav-group">
+          <p class="nav-label">管理与治理</p>
+          <button class="nav-item" type="button" data-view="data-governance" data-icon="database"><span class="nav-text">数据治理</span></button>
+          <button class="nav-item" type="button" data-view="system-admin" data-icon="settings"><span class="nav-text">系统管理</span></button>
+        </div>
+      </nav>
+      <div class="sidebar-foot">
+        <div class="system-health"><span class="health-dot" aria-hidden="true"></span><span class="nav-text">数据链路正常</span></div>
+        <p class="nav-text">演示环境 · 非实盘数据</p>
+      </div>
+    </aside>
+    <button class="sidebar-backdrop" id="sidebar-backdrop" type="button" aria-label="关闭导航"></button>
+    <div class="workspace">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-button mobile-menu" id="mobile-menu" type="button" aria-label="打开导航" data-icon="menu"></button>
+          <button class="search-trigger" id="search-trigger" type="button" aria-label="打开全局搜索"><span data-icon="search"></span><span>搜索标的、信号或研究</span><kbd>/</kbd></button>
+        </div>
+        <div class="topbar-right">
+          <div class="trading-day"><span data-icon="calendar"></span><span>2026-10-30 · 已收盘</span></div>
+          <button class="icon-button" id="theme-toggle" type="button" aria-label="切换至深色主题" data-icon="moon"></button>
+          <button class="icon-button notification-button" id="notification-button" type="button" aria-label="查看 3 条未读信号" data-icon="bell"><span class="notification-dot">3</span></button>
+          <button class="user-button" id="user-button" type="button" aria-expanded="false" aria-controls="user-menu"><span class="avatar">研</span><span class="user-copy"><strong>研究分析师</strong><span>机构投研组</span></span><span data-icon="chevron-down"></span></button>
+        </div>
+        <div class="user-menu" id="user-menu" hidden>
+          <button type="button" data-action="profile">个人偏好</button>
+          <button type="button" data-action="about">关于演示</button>
+        </div>
+      </header>
+      <main id="main-content" tabindex="-1"><div id="view"></div></main>
+    </div>
+  </div>
+  <dialog class="app-dialog" id="app-dialog" aria-labelledby="dialog-title">
+    <div class="dialog-head">
+      <div><p class="eyebrow" id="dialog-eyebrow">桂观智能投研</p><h2 id="dialog-title">对话框</h2></div>
+      <button class="icon-button" id="dialog-close" type="button" aria-label="关闭对话框" data-icon="x"></button>
+    </div>
+    <div id="dialog-content"></div>
+  </dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="./app.js" defer></script>
+</body>
+</html>

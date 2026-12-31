@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#e8edf5">
+<meta name="description" content="金融市场状态识别与智能投研平台 · 任务一：多源数据接入与统一存储">
+<title>任务一 · 多源数据接入与统一存储 | 金融科技竞赛</title>
+<style>
+/* 答辩增强浅色：权威样板，规范见 docs/05-浅色专业主题规范.md；表述见 docs/18-答辩静态页表述规范.md */
+:root{
+  --bg:#e8edf5; --bg2:#dfe6f2; --panel:#ffffff; --panel2:#f3f6fc;
+  --line:#c5d0e3; --line2:#9aadc8;
+  --fg:#0f1b2e; --fg2:#2a3a55; --fg3:#5a6d8c;
+  --accent:#0f4fbf; --accent2:#1558c7;
+  --green:#0a7a5a; --amber:#a66a08; --red:#c03434; --violet:#5b4db8;
+  --main:#0f4fbf; --backup:#0a7a5a; --ctrl:#a66a08;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Courier New",monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:56px}
+body{
+  margin:0; color:var(--fg);
+  background:
+    radial-gradient(900px 380px at 92% -80px, rgba(15,79,191,.08), transparent 60%),
+    var(--bg);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-size:16px; line-height:1.65; -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+/* 仅正文容器留底边距；Hero/导航内的 .wrap 不得继承大底边距（此前 64px 造成头重脚轻） */
+main.wrap{padding-bottom:48px}
+a{color:var(--accent2);text-decoration:none}
+a:hover{text-decoration:underline}
+
+header.hero{
+  position:relative;overflow:hidden;color:#eaf2ff;
+  padding:28px 0 24px;
+  background:
+    radial-gradient(700px 280px at 82% -10%, rgba(96,156,255,.18), transparent 65%),
+    linear-gradient(155deg,#071528 0%,#0c2348 50%,#123a7a 100%);
+  box-shadow:0 1px 0 var(--line2), 0 8px 22px rgba(7,21,40,.16);
+}
+header.hero::before{
+  content:"";position:absolute;top:0;left:0;right:0;height:4px;
+  background:linear-gradient(90deg,var(--main) 0%,var(--backup) 50%,var(--ctrl) 100%);
+}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:10px;margin:0 0 8px;
+  color:#8fc0ff;font-size:13px;letter-spacing:.2em;font-weight:600;
+}
+.eyebrow::before{content:"";width:22px;height:2px;border-radius:2px;background:#6ea8ff}
+h1{
+  font-size:clamp(28px,4vw,40px);line-height:1.2;margin:0 0 8px;font-weight:800;letter-spacing:-.02em;
+  color:#fff;
+}
+.sub{color:#b8cceb;font-size:16px;margin:0 0 12px;max-width:none}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.badge{
+  display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;
+  font-size:13px;font-weight:600;border:1px solid rgba(140,190,255,.4);
+  background:rgba(7,21,40,.5);color:#d6e6ff;
+}
+.dot{width:8px;height:8px;border-radius:50%;flex:none}
+.d-main{background:#6ea8ff}.d-backup{background:#3dbe96}.d-ctrl{background:#e0a84a}
+
+nav.toc{
+  position:sticky;top:0;z-index:20;
+  background:rgba(255,255,255,.94);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);
+  box-shadow:0 1px 0 rgba(15,27,46,.04);
+}
+nav.toc ul{display:flex;flex-wrap:wrap;gap:2px;list-style:none;margin:0;padding:5px 0}
+nav.toc a{
+  display:block;padding:5px 12px;border-radius:6px;color:var(--fg2);font-size:14px;font-weight:600;
+}
+nav.toc a:hover{background:var(--panel2);color:var(--fg)}
+nav.toc a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+section{margin:28px 0 0;scroll-margin-top:48px}
+main > section:first-child{margin-top:20px}
+h2{
+  font-size:22px;margin:0 0 4px;font-weight:800;letter-spacing:-.01em;color:var(--fg);
+  padding-bottom:8px;
+  border-bottom:none;
+  background:linear-gradient(90deg,var(--accent) 0,rgba(15,79,191,.35) 240px,var(--line) 460px) bottom / 100% 2px no-repeat;
+}
+.lead{color:var(--fg2);margin:0 0 12px;font-size:15px;max-width:none;line-height:1.7}
+
+.frame{
+  background:var(--bg2);border:1px solid var(--line2);border-radius:14px;
+  padding:14px 14px;overflow-x:auto;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.65);
+}
+.frame svg{display:block;margin:0 auto;min-width:920px;width:100%;height:auto}
+.legend{
+  display:flex;flex-wrap:wrap;gap:12px 20px;margin:10px 0 0;padding:0;list-style:none;
+  font-size:13px;color:var(--fg2);font-weight:600;
+}
+.legend li{display:inline-flex;align-items:center;gap:8px}
+.swatch{width:28px;height:4px;border-radius:2px;flex:none}
+.swatch.solid{background:var(--main)}
+.swatch.dash{background:transparent;border-top:4px dashed var(--backup);height:0}
+.swatch.ctrl{background:var(--ctrl)}
+.swatch.promote{background:var(--green);height:4px}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+@media (max-width:900px){.grid2,.grid3{grid-template-columns:1fr}}
+
+.card{
+  background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;
+  box-shadow:0 1px 3px rgba(15,27,46,.07);
+}
+.card h3{margin:0 0 8px;font-size:16px;font-weight:700;color:var(--fg)}
+.card p,.card li{font-size:14px;color:var(--fg2);margin:0}
+.card ul{margin:8px 0 0;padding-left:1.15em}
+.card li{margin:4px 0}
+.card .note{
+  margin-top:10px;padding:10px 12px;border-radius:8px;font-size:13px;line-height:1.55;
+  background:rgba(10,122,90,.06);border-left:3px solid var(--backup);color:var(--fg2);
+}
+.tag{
+  display:inline-block;font-size:11px;font-weight:700;letter-spacing:.04em;
+  padding:2px 8px;border-radius:4px;vertical-align:middle;margin-left:6px;
+}
+.tag-main{background:rgba(15,79,191,.1);color:#0c3f99;border:1px solid rgba(15,79,191,.28)}
+.tag-backup{background:rgba(10,122,90,.1);color:#086348;border:1px solid rgba(10,122,90,.28)}
+.tag-ctrl{background:rgba(166,106,8,.1);color:#8a5600;border:1px solid rgba(166,106,8,.28)}
+.tag-data{background:rgba(91,77,184,.1);color:#4338a0;border:1px solid rgba(91,77,184,.28)}
+
+table.cmp{
+  width:100%;border-collapse:collapse;font-size:14px;
+  background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;
+  box-shadow:0 1px 3px rgba(15,27,46,.06);
+}
+table.cmp th,table.cmp td{
+  text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top;
+}
+table.cmp th{background:var(--panel2);color:var(--fg2);font-weight:700;font-size:13px}
+table.cmp tr:last-child td{border-bottom:0}
+table.cmp tr:hover td{background:rgba(15,79,191,.04)}
+.mono{font-family:var(--mono);font-size:.88em}
+
+footer.note{
+  margin-top:32px;padding-top:14px;border-top:1px solid var(--line);
+  font-size:13px;color:var(--fg3);
+}
+
+.n{font-family:inherit;font-size:12px;fill:var(--fg);font-weight:600}
+.n-sm{font-size:10.5px;fill:var(--fg2);font-weight:500}
+.n-xs{font-size:9.5px;fill:var(--fg3);font-weight:500}
+.box{stroke-width:1.75;rx:8}
+.box-main{fill:#e4eefc;stroke:var(--main)}
+.box-backup{fill:#e3f5ef;stroke:var(--backup)}
+.box-store{fill:#ffffff;stroke:var(--line2)}
+.box-svc{fill:#fff6e8;stroke:var(--amber)}
+.box-ctrl{fill:#fff6e8;stroke:var(--ctrl)}
+.box-web{fill:#dce8fb;stroke:#0c2348}
+.arrow{fill:none;stroke-width:1.85}
+.arrow-main{stroke:var(--main)}
+.arrow-backup{stroke:var(--backup);stroke-dasharray:5 3.5}
+.arrow-promote{stroke:var(--green);stroke-width:2.4}
+.arrow-ctrl{stroke:var(--ctrl);stroke-width:1.85}
+.arrow-muted{stroke:var(--line2)}
+.lane{fill:rgba(255,255,255,.45);stroke:var(--line2);stroke-width:1.25;stroke-dasharray:5 4;rx:12}
+.lane-lab{font-size:10.5px;fill:var(--fg2);font-weight:700;letter-spacing:.04em}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">上海科技大学 · 第一届金融科技竞赛</p>
+    <h1>任务一 · 多源数据接入与统一存储</h1>
+    <p class="sub">金融市场状态识别与智能投研平台 · 数据来源、入库路径、存储分层、自动调度与应用入口</p>
+    <ul class="badges">
+      <li class="badge"><span class="dot d-main"></span>主采集（机构数据源）</li>
+      <li class="badge"><span class="dot d-backup"></span>备用采集（公开数据源）</li>
+      <li class="badge"><span class="dot d-ctrl"></span>自动调度（常驻容器）</li>
+    </ul>
+  </div>
+</header>
+
+<nav class="toc" aria-label="页面导航">
+  <div class="wrap">
+    <ul>
+      <li><a href="#overview">总览</a></li>
+      <li><a href="#data">数据分类</a></li>
+      <li><a href="#dual">主备与影子表</a></li>
+      <li><a href="#layers">存储分层</a></li>
+      <li><a href="#schedule">自动调度</a></li>
+      <li><a href="#apps">应用入口</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<section id="overview">
+  <h2>1. 系统总览</h2>
+  <p class="lead">从左到右五步：数据来源 → 采集与清洗 → 写入正式业务库 → 自动调度与进度记录 → 接口与页面。蓝色实线为主采集路径，绿色虚线为备用路径，绿色粗线表示主库缺行时按白名单自影子表迁入。</p>
+  <div class="frame" role="img" aria-label="系统总览框架图">
+    <svg viewBox="0 0 1100 458" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <!-- refX 略小于箭头宽，使尖端落在路径终点（框边）上 -->
+        <marker id="arrowHead" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+          <path d="M0,0 L7,3.5 L0,7 Z" fill="#5a6d8c"/>
+        </marker>
+        <marker id="arrowMain" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+          <path d="M0,0 L7,3.5 L0,7 Z" fill="#0f4fbf"/>
+        </marker>
+        <marker id="arrowBackup" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+          <path d="M0,0 L7,3.5 L0,7 Z" fill="#0a7a5a"/>
+        </marker>
+        <marker id="arrowPromote" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+          <path d="M0,0 L7,3.5 L0,7 Z" fill="#0a7a5a"/>
+        </marker>
+        <marker id="arrowCtrl" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+          <path d="M0,0 L7,3.5 L0,7 Z" fill="#a66a08"/>
+        </marker>
+      </defs>
+
+      <rect class="lane" x="16" y="36" width="200" height="408"/>
+      <text class="lane-lab" x="28" y="26">① 数据来源</text>
+      <rect class="lane" x="232" y="36" width="248" height="408"/>
+      <text class="lane-lab" x="244" y="26">② 采集与清洗</text>
+      <rect class="lane" x="496" y="36" width="220" height="408"/>
+      <text class="lane-lab" x="508" y="26">③ 正式业务库</text>
+      <rect class="lane" x="732" y="36" width="168" height="408"/>
+      <text class="lane-lab" x="744" y="26">④ 自动调度</text>
+      <rect class="lane" x="916" y="36" width="168" height="408"/>
+      <text class="lane-lab" x="928" y="26">⑤ 页面与接口</text>
+
+      <rect class="box box-main" x="36" y="68" width="160" height="52"/>
+      <text class="n" x="116" y="90" text-anchor="middle">聚源</text>
+      <text class="n-sm" x="116" y="106" text-anchor="middle">宏观 · 债汇商品</text>
+
+      <rect class="box box-main" x="36" y="136" width="160" height="52"/>
+      <text class="n" x="116" y="158" text-anchor="middle">冈底斯</text>
+      <text class="n-sm" x="116" y="174" text-anchor="middle">股票指数 · 新闻</text>
+
+      <rect class="box box-main" x="36" y="204" width="160" height="44"/>
+      <text class="n" x="116" y="230" text-anchor="middle">天软</text>
+
+      <rect class="box box-backup" x="36" y="290" width="160" height="72"/>
+      <text class="n" x="116" y="316" text-anchor="middle">公开数据源</text>
+      <text class="n-sm" x="116" y="334" text-anchor="middle">腾讯 · 新浪 · 东财</text>
+      <text class="n-xs" x="116" y="350" text-anchor="middle">主渠道不可用时补位</text>
+
+      <rect class="box box-main" x="252" y="76" width="100" height="88"/>
+      <text class="n" x="302" y="104" text-anchor="middle">主采集脚本</text>
+      <text class="n-sm" x="302" y="122" text-anchor="middle">机构接口取数</text>
+      <text class="n-xs" x="302" y="140" text-anchor="middle">落盘 CSV</text>
+
+      <rect class="box box-main" x="372" y="76" width="92" height="88"/>
+      <text class="n" x="418" y="104" text-anchor="middle">日常增量</text>
+      <text class="n-sm" x="418" y="122" text-anchor="middle">仅处理新日期</text>
+      <text class="n-xs" x="418" y="140" text-anchor="middle">供自动调度</text>
+
+      <rect class="box box-store" x="372" y="180" width="92" height="56"/>
+      <text class="n-sm" x="418" y="202" text-anchor="middle">历史全量</text>
+      <text class="n-xs" x="418" y="218" text-anchor="middle">本机低频执行</text>
+
+      <rect class="box box-backup" x="252" y="290" width="100" height="72"/>
+      <text class="n" x="302" y="316" text-anchor="middle">备用编排</text>
+      <text class="n-sm" x="302" y="334" text-anchor="middle">按缺口补采</text>
+      <text class="n-xs" x="302" y="350" text-anchor="middle">七步流水线</text>
+
+      <rect class="box box-backup" x="372" y="290" width="92" height="72"/>
+      <text class="n" x="418" y="312" text-anchor="middle">影子表</text>
+      <text class="n-sm" x="418" y="328" text-anchor="middle">备用临时表</text>
+      <text class="n-xs" x="418" y="344" text-anchor="middle">主渠道缺行时用</text>
+
+      <rect class="box box-store" x="516" y="68" width="180" height="128"/>
+      <text class="n" x="606" y="96" text-anchor="middle">时序库 ClickHouse</text>
+      <text class="n-sm" x="606" y="116" text-anchor="middle">日行情 · 宏观序列</text>
+      <text class="n-sm" x="606" y="132" text-anchor="middle">市场宽度 · 日频特征</text>
+      <text class="n-xs" x="606" y="152" text-anchor="middle">状态识别结果表</text>
+      <text class="n-xs" x="606" y="170" text-anchor="middle">查询主路径</text>
+
+      <rect class="box box-store" x="516" y="214" width="180" height="88"/>
+      <text class="n" x="606" y="242" text-anchor="middle">业务库 MySQL</text>
+      <text class="n-sm" x="606" y="260" text-anchor="middle">日历 · 标的名单</text>
+      <text class="n-sm" x="606" y="278" text-anchor="middle">新闻 · 文档元数据</text>
+
+      <rect class="box box-store" x="516" y="322" width="180" height="52"/>
+      <text class="n" x="606" y="344" text-anchor="middle">对象存储 MinIO</text>
+      <text class="n-sm" x="606" y="360" text-anchor="middle">公告 / 财报 PDF 等</text>
+
+      <rect class="box box-backup" x="516" y="396" width="180" height="44"/>
+      <text class="n-sm" x="606" y="416" text-anchor="middle">影子表（备用临时表，页面不直读）</text>
+      <text class="n-xs" x="606" y="430" text-anchor="middle">与正式表同构，白名单校验后迁入</text>
+
+      <rect class="box box-ctrl" x="752" y="120" width="128" height="100"/>
+      <text class="n" x="816" y="148" text-anchor="middle">调度容器</text>
+      <text class="n-sm" x="816" y="168" text-anchor="middle">到点自动执行</text>
+      <text class="n-xs" x="816" y="186" text-anchor="middle">同时仅一个任务</text>
+      <text class="n-xs" x="816" y="202" text-anchor="middle">主备串行互斥</text>
+
+      <rect class="box box-svc" x="752" y="248" width="128" height="72"/>
+      <text class="n" x="816" y="276" text-anchor="middle">进度与水位</text>
+      <text class="n-sm" x="816" y="294" text-anchor="middle">各数据集进度</text>
+      <text class="n-xs" x="816" y="310" text-anchor="middle">任务成败记录</text>
+
+      <rect class="box box-svc" x="936" y="76" width="128" height="48"/>
+      <text class="n" x="1000" y="104" text-anchor="middle">数据接口</text>
+      <rect class="box box-svc" x="936" y="140" width="128" height="48"/>
+      <text class="n" x="1000" y="168" text-anchor="middle">特征接口</text>
+      <rect class="box box-svc" x="936" y="204" width="128" height="48"/>
+      <text class="n" x="1000" y="232" text-anchor="middle">告警 · 合规</text>
+      <rect class="box box-web" x="936" y="284" width="128" height="64"/>
+      <text class="n" x="1000" y="312" text-anchor="middle">任务一页面</text>
+      <text class="n-sm" x="1000" y="330" text-anchor="middle">接入 · 水位 · 质量</text>
+
+      <!-- 连线原则：正交走泳道间隙；端点落在边中点；不穿框、不指角 -->
+      <!-- ①→② 三源汇入主采集左缘（y=100/120/140） -->
+      <path class="arrow arrow-main" marker-end="url(#arrowMain)" d="M196,94 H224 V100 H252"/>
+      <path class="arrow arrow-main" marker-end="url(#arrowMain)" d="M196,162 H224 V120 H252"/>
+      <path class="arrow arrow-main" marker-end="url(#arrowMain)" d="M196,226 H224 V140 H252"/>
+      <path class="arrow arrow-backup" marker-end="url(#arrowBackup)" d="M196,326 H252"/>
+
+      <!-- ② 主采 → 增量 → 时序库；增量 ↔ 全量 -->
+      <path class="arrow arrow-main" marker-end="url(#arrowMain)" d="M352,120 H372"/>
+      <path class="arrow arrow-main" marker-end="url(#arrowMain)" d="M464,120 H516"/>
+      <path class="arrow arrow-muted" marker-end="url(#arrowHead)" d="M418,164 V180"/>
+
+      <!-- ② 备用编排 → 影子表 -->
+      <path class="arrow arrow-backup" marker-end="url(#arrowBackup)" d="M352,326 H372"/>
+
+      <!-- 影子表 → 时序库：先出右缘，沿 x=488 上行，入 CH 左缘中点（避开「历史全量」框） -->
+      <path class="arrow arrow-promote" marker-end="url(#arrowPromote)" d="M464,326 H488 V132 H516"/>
+      <!-- 标注：影子表框上方、再偏左，避开泳道虚线与绿色竖管 -->
+      <text class="n-xs" x="456" y="282" text-anchor="end" fill="#0a7a5a" font-weight="700">缺行才迁入正式库</text>
+
+      <!-- 影子表 → 库内影子区：出右缘再下行 -->
+      <path class="arrow arrow-backup" marker-end="url(#arrowBackup)" d="M464,350 H488 V418 H516"/>
+
+      <!-- ③ 库内上下衔接（底边中点 → 顶边中点） -->
+      <path class="arrow arrow-muted" marker-end="url(#arrowHead)" d="M606,196 V214"/>
+      <path class="arrow arrow-muted" marker-end="url(#arrowHead)" d="M606,302 V322"/>
+
+      <!-- ③→④ 业务库右缘 → 进度与水位左缘 -->
+      <path class="arrow arrow-ctrl" marker-end="url(#arrowCtrl)" d="M696,284 H752"/>
+
+      <!-- ④→② 触发日常增量：上沿 y=56 总线，落入日常增量顶边中点 -->
+      <path class="arrow arrow-ctrl" marker-end="url(#arrowCtrl)" d="M816,120 V56 H418 V76"/>
+      <text class="n-xs" x="620" y="50" fill="#a66a08">触发日常增量</text>
+
+      <!-- ④→② 触发备用：底边先入框间间隙，再沿 x=720 下行，避开「进度与水位」框 -->
+      <path class="arrow arrow-ctrl" marker-end="url(#arrowCtrl)" d="M816,220 V234 H720 V380 H302 V362"/>
+      <text class="n-xs" x="560" y="372" fill="#a66a08">触发备用补缺</text>
+
+      <!-- ③→⑤ 时序库右缘沿 y=100（调度框上方间隙）至 x=908 竖总线，再入各接口左缘中点 -->
+      <path class="arrow arrow-muted" d="M696,100 H908"/>
+      <path class="arrow arrow-main" marker-end="url(#arrowMain)" d="M908,100 H936"/>
+      <path class="arrow arrow-main" marker-end="url(#arrowMain)" d="M908,100 V164 H936"/>
+      <path class="arrow arrow-main" marker-end="url(#arrowMain)" d="M908,100 V228 H936"/>
+
+      <!-- ⑤ 告警底边 → 页面顶边；进度右缘 → 页面左缘中点 -->
+      <path class="arrow arrow-main" marker-end="url(#arrowMain)" d="M1000,252 V284"/>
+      <path class="arrow arrow-muted" marker-end="url(#arrowHead)" d="M880,300 H908 V316 H936"/>
+    </svg>
+  </div>
+  <ul class="legend">
+    <li><span class="swatch solid"></span>主采集（机构源）</li>
+    <li><span class="swatch dash"></span>备用采集（公开源）</li>
+    <li><span class="swatch promote"></span>白名单迁入正式库</li>
+    <li><span class="swatch ctrl"></span>定时自动触发</li>
+  </ul>
+</section>
+
+<section id="data">
+  <h2>2. 数据内容分类</h2>
+  <p class="lead">按业务含义分为六类。同类数据可来自主采集或备用补缺，页面与接口只读正式入库结果。</p>
+  <div class="grid3">
+    <div class="card">
+      <h3>行情日线 <span class="tag tag-data">核心</span></h3>
+      <p>股票、指数的开高低收、成交量与成交额；以及债券收益率、商品、汇率等跨资产日值。统一存放于一张日行情表，以资产类别区分。</p>
+    </div>
+    <div class="card">
+      <h3>宏观指标</h3>
+      <p>CPI、PMI、社融、Shibor 等。区分「统计期结束日」与「对外发布时刻」；特征拼接仅使用已发布数据，杜绝前视。</p>
+    </div>
+    <div class="card">
+      <h3>市场宽度</h3>
+      <p>按交易日汇总的上涨家数、站上均线占比、截面波动等，作为状态识别的直接输入。</p>
+    </div>
+    <div class="card">
+      <h3>新闻与情感</h3>
+      <p>资讯摘要与金融词典规则打分（非训练模型）。备用链路可自公开滚动新闻补入。</p>
+    </div>
+    <div class="card">
+      <h3>公告 / 财报 / 研报</h3>
+      <p>元数据在业务库，PDF 等文件入对象存储。研报须经合规审核，分级为受限数据并保留审计记录。</p>
+    </div>
+    <div class="card">
+      <h3>日频特征与状态</h3>
+      <p>收益、波动、动量、与市场相关、宏观陈旧度等特征；其上为状态识别与模型结果表。</p>
+    </div>
+  </div>
+  <table class="cmp" style="margin-top:16px">
+    <thead>
+      <tr><th>类别</th><th>典型内容</th><th>主要存放</th><th>用途</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>行情</td>
+        <td>股票 / 指数 / 债汇商品日值</td>
+        <td>时序库日行情表</td>
+        <td>价格与成交的统一底座</td>
+      </tr>
+      <tr>
+        <td>宏观</td>
+        <td>物价、货币、利率、景气</td>
+        <td>时序库宏观表 + 业务库名称与日历</td>
+        <td>按发布时刻对齐至特征</td>
+      </tr>
+      <tr>
+        <td>舆情文本</td>
+        <td>新闻、热议、情感分</td>
+        <td>业务库新闻表</td>
+        <td>辅助情绪与事件感知</td>
+      </tr>
+      <tr>
+        <td>非结构化文件</td>
+        <td>公告、财报、研报 PDF</td>
+        <td>文件桶 + 文档登记表</td>
+        <td>可追溯原文；摘要不得冒充全文</td>
+      </tr>
+      <tr>
+        <td>加工结果</td>
+        <td>日频特征、状态结论</td>
+        <td>时序库特征 / 结果表</td>
+        <td>供模型计算与前端查询</td>
+      </tr>
+      <tr>
+        <td>运行台账</td>
+        <td>计划、任务、水位、批次</td>
+        <td>业务库调度相关表</td>
+        <td>记录采集进度、执行时刻与成败</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="dual">
+  <h2>3. 主备双路与影子表</h2>
+  <p class="lead">主渠道走机构源，备用渠道走公开源。正式表按「标的 + 交易日」去重，主备若同时直写会互相覆盖，因此备用链路先写入影子表（临时表）；仅当主渠道取不到对应行、且质量检查通过时，再将影子表数据迁入正式业务表供查询使用。</p>
+  <div class="grid2">
+    <div class="card">
+      <h3>主采集 <span class="tag tag-main">优先</span></h3>
+      <ul>
+        <li>数据源：聚源、冈底斯、天软（机构接口）</li>
+        <li>结果：直接写入正式业务库</li>
+        <li>日常：仅加工水位之后的新日期，资源占用低，适合自动调度</li>
+        <li>历史重建：本机低频全量执行，不在常驻调度容器内运行</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>备用采集 <span class="tag tag-backup">补缺</span></h3>
+      <ul>
+        <li>数据源：腾讯、新浪、东财等公开接口或页面</li>
+        <li>结果：先写入影子表，不供页面直读</li>
+        <li>迁入规则：正式表尚无该标的与交易日，且质量检查通过</li>
+        <li>触发：收盘后定时执行；或主采集任务失败时自动补跑</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <h3>影子表 <span class="tag tag-backup">备用临时表</span></h3>
+    <p>影子表是备用数据渠道的临时表：主渠道取不到对应数据时，自该表按白名单条件迁入正式库；日常查询与页面只读正式业务表。</p>
+    <ul>
+      <li><b>定位</b>：仅服务备用补缺；结构与对应正式表对齐，便于核对与批量迁入。</li>
+      <li><b>隔离</b>：与正式表物理分离，避免主备并发写入同一主键而互相覆盖。</li>
+      <li><b>迁入条件</b>：正式表尚无该「标的 + 交易日」，且质量标记合格；主渠道已有行一律不覆盖。</li>
+      <li><b>可回滚</b>：临时表可清空重建，不影响正式库已对外服务的数据。</li>
+      <li><b>可见性</b>：接口与任务一页面不直连影子表；来源字段可区分机构源与备用渠道。</li>
+    </ul>
+    <p class="note">示例：某日主渠道仅有指数、股票全日缺失 → 备用写入影子表 → 校验通过后迁入正式日行情表，来源字段标记为备用渠道。</p>
+  </div>
+
+  <div class="frame" style="margin-top:16px" role="img" aria-label="影子表与正式业务表关系">
+    <svg viewBox="0 0 980 186" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="ah2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L6,3 L0,6 Z" fill="#0a7a5a"/>
+        </marker>
+        <marker id="ah2m" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L6,3 L0,6 Z" fill="#0f4fbf"/>
+        </marker>
+      </defs>
+      <rect class="box box-backup" x="36" y="40" width="210" height="110"/>
+      <text class="n" x="141" y="80" text-anchor="middle">影子表</text>
+      <text class="n-sm" x="141" y="100" text-anchor="middle">备用渠道临时表</text>
+      <text class="n-xs" x="141" y="118" text-anchor="middle">主渠道缺数时取用</text>
+      <text class="n-xs" x="141" y="134" text-anchor="middle">如 market_bar_backup</text>
+
+      <rect class="box box-store" x="380" y="32" width="240" height="126"/>
+      <text class="n" x="500" y="70" text-anchor="middle">正式业务表</text>
+      <text class="n-sm" x="500" y="90" text-anchor="middle">日行情 · 新闻 · 特征…</text>
+      <text class="n-sm" x="500" y="108" text-anchor="middle">主渠道优先，缺行再迁入</text>
+      <text class="n-xs" x="500" y="130" text-anchor="middle">查询与页面只读此处</text>
+
+      <rect class="box box-web" x="760" y="52" width="180" height="86"/>
+      <text class="n" x="850" y="88" text-anchor="middle">答辩页 / 接口</text>
+      <text class="n-sm" x="850" y="108" text-anchor="middle">只展示正式入库结果</text>
+
+      <path class="arrow arrow-promote" marker-end="url(#ah2)" d="M246,95 H380"/>
+      <text class="n-xs" x="313" y="82" text-anchor="middle" fill="#0a7a5a" font-weight="700">白名单迁入</text>
+      <text class="n-xs" x="313" y="114" text-anchor="middle" fill="#5a6d8c">缺行且合格</text>
+
+      <path class="arrow arrow-main" marker-end="url(#ah2m)" d="M141,40 V16 H500 V32"/>
+      <text class="n-xs" x="320" y="12" fill="#0f4fbf">主采集：直接写入正式表</text>
+
+      <path class="arrow arrow-muted" marker-end="url(#arrowHead)" d="M620,95 H760"/>
+      <text class="n-xs" x="690" y="82" text-anchor="middle">查询展示</text>
+    </svg>
+  </div>
+</section>
+
+<section id="layers">
+  <h2>4. 存储分层</h2>
+  <p class="lead">三类存放：时序库存放大规模行情与特征；关系库管理名单、新闻与调度台账；对象存储存放 PDF。分层便于检索、对账与口径说明。</p>
+  <table class="cmp">
+    <thead>
+      <tr><th>存放位置</th><th>存放内容</th><th>选型理由</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>时序库（ClickHouse）</td>
+        <td>日行情、宏观序列、市场宽度、日频特征、状态结果、质量探针</td>
+        <td>行数大、按日期查询多，适合列式压缩与按月分区</td>
+      </tr>
+      <tr>
+        <td>业务库（MySQL）</td>
+        <td>交易日历、标的名单、新闻与情感、文档登记、调度计划/任务/水位</td>
+        <td>偏维表与事务型台账，与页面管理功能契合</td>
+      </tr>
+      <tr>
+        <td>对象存储（MinIO）</td>
+        <td>公告、财报等 PDF 及研报对象</td>
+        <td>大文件不进入数据库；库内仅登记对象键与元数据</td>
+      </tr>
+      <tr>
+        <td>影子表（同引擎临时区）</td>
+        <td>备用采集待迁入的数据</td>
+        <td>与正式表隔离；主渠道缺行且校验通过后迁入</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="schedule">
+  <h2>5. 自动调度</h2>
+  <p class="lead">调度容器按北京时间扫描计划表，到点入队执行；同一时刻仅运行一个任务，主采集与备用补缺串行互斥。日常仅跑增量（新日期）；历史全量重建在本机手工执行。</p>
+  <div class="grid2">
+    <div class="card">
+      <h3>自动日常 <span class="tag tag-ctrl">调度容器</span></h3>
+      <ul>
+        <li>新闻等：约每半小时增量一次</li>
+        <li>盘后：行情主采 → 跨资产 → 备用补缺 → 资金流 / 文档</li>
+        <li>晚间：计算日频特征、执行质量检查</li>
+        <li>主采失败：自动再投递备用补缺（去重窗口内不重复投递）</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>手工全量 <span class="tag tag-main">本机</span></h3>
+      <ul>
+        <li>场景：首次灌库、口径变更、多年特征重算</li>
+        <li>不在常驻调度容器内执行，避免挤占本机容器内存预算</li>
+        <li>与日常增量脚本分离，互不影响</li>
+      </ul>
+    </div>
+  </div>
+  <div class="frame" style="margin-top:16px" role="img" aria-label="一天里的主要自动任务">
+    <svg viewBox="0 0 980 132" xmlns="http://www.w3.org/2000/svg">
+      <line x1="40" y1="68" x2="940" y2="68" stroke="#c2d0e4" stroke-width="2"/>
+      <g font-size="10" fill="#5a6d8c" text-anchor="middle">
+        <line x1="200" y1="60" x2="200" y2="76" stroke="#0f4fbf" stroke-width="2"/>
+        <rect x="150" y="24" width="100" height="28" rx="6" fill="#e4eefc" stroke="#0f4fbf"/>
+        <text x="200" y="42" fill="#0f1b2e" font-weight="600" font-size="11">新闻增量</text>
+        <text x="200" y="108">整点 / 半点</text>
+
+        <line x1="420" y1="60" x2="420" y2="76" stroke="#0f4fbf" stroke-width="2"/>
+        <rect x="365" y="24" width="110" height="28" rx="6" fill="#e4eefc" stroke="#0f4fbf"/>
+        <text x="420" y="42" fill="#0f1b2e" font-weight="600" font-size="11">主采行情</text>
+        <text x="420" y="108">约 17:30</text>
+
+        <line x1="560" y1="60" x2="560" y2="76" stroke="#0f4fbf" stroke-width="2"/>
+        <rect x="510" y="24" width="100" height="28" rx="6" fill="#e4eefc" stroke="#0f4fbf"/>
+        <text x="560" y="42" fill="#0f1b2e" font-weight="600" font-size="11">跨资产</text>
+        <text x="560" y="108">约 18:00</text>
+
+        <line x1="700" y1="60" x2="700" y2="76" stroke="#0a7a5a" stroke-width="2"/>
+        <rect x="645" y="24" width="110" height="28" rx="6" fill="#e3f5ef" stroke="#0a7a5a"/>
+        <text x="700" y="42" fill="#0f1b2e" font-weight="600" font-size="11">备用补缺</text>
+        <text x="700" y="108">约 18:10</text>
+
+        <line x1="840" y1="60" x2="840" y2="76" stroke="#a66a08" stroke-width="2"/>
+        <rect x="790" y="24" width="100" height="28" rx="6" fill="#fff6e8" stroke="#a66a08"/>
+        <text x="840" y="42" fill="#0f1b2e" font-weight="600" font-size="11">特征复核</text>
+        <text x="840" y="108">约 19:00 后</text>
+      </g>
+    </svg>
+  </div>
+</section>
+
+<section id="apps">
+  <h2>6. 应用入口</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>服务接口</h3>
+      <ul>
+        <li>数据接口：按标的、日期查询行情与宏观</li>
+        <li>特征接口：提供日频特征与时点对齐</li>
+        <li>告警 / 合规：质量异常告警与研报准入审计</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>前端页面</h3>
+      <ul>
+        <li>任务一页面：接入状态、水位进度、质量探针</li>
+        <li>仅展示正式入库数据，不直连影子表</li>
+        <li>本页：系统框架总览，对照详设 docs/08、docs/17</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<footer class="note">
+  金融市场状态识别与智能投研平台 · 任务一框架图 · 主题 docs/05 · 表述 docs/18 · 详设 docs/08、docs/17
+</footer>
+</main>
+
+</body>
+</html>

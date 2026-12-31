@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#e8edf5">
+<meta name="description" content="金融科技竞赛 · 面向学生的破题说明与本应用应对方案">
+<title>破题宣讲 · 赛题怎么拆、我们怎么做 | 金融科技竞赛</title>
+<style>
+:root{
+  --bg:#e8edf5; --bg2:#dfe6f2; --panel:#ffffff; --panel2:#f3f6fc;
+  --line:#c5d0e3; --line2:#9aadc8;
+  --fg:#0f1b2e; --fg2:#2a3a55; --fg3:#5a6d8c;
+  --accent:#0f4fbf; --accent2:#1558c7;
+  --green:#0a7a5a; --amber:#a66a08; --red:#c03434; --violet:#5b4db8;
+  --main:#0f4fbf; --backup:#0a7a5a; --ctrl:#a66a08;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Courier New",monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:56px}
+body{
+  margin:0; color:var(--fg);
+  background:
+    radial-gradient(900px 380px at 92% -80px, rgba(15,79,191,.08), transparent 60%),
+    var(--bg);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-size:16px; line-height:1.65; -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+main.wrap{padding-bottom:48px}
+a{color:var(--accent2);text-decoration:none}
+a:hover{text-decoration:underline}
+
+header.hero{
+  position:relative;overflow:hidden;color:#eaf2ff;
+  padding:28px 0 24px;
+  background:
+    radial-gradient(700px 280px at 82% -10%, rgba(96,156,255,.18), transparent 65%),
+    linear-gradient(155deg,#071528 0%,#0c2348 50%,#123a7a 100%);
+  box-shadow:0 1px 0 var(--line2), 0 8px 22px rgba(7,21,40,.16);
+}
+header.hero::before{
+  content:"";position:absolute;top:0;left:0;right:0;height:4px;
+  background:linear-gradient(90deg,var(--main) 0%,var(--backup) 50%,var(--ctrl) 100%);
+}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:10px;margin:0 0 8px;
+  color:#8fc0ff;font-size:13px;letter-spacing:.2em;font-weight:600;
+}
+.eyebrow::before{content:"";width:22px;height:2px;border-radius:2px;background:#6ea8ff}
+h1{
+  font-size:clamp(28px,4vw,40px);line-height:1.2;margin:0 0 8px;font-weight:800;letter-spacing:-.02em;
+  color:#fff;
+}
+.sub{color:#b8cceb;font-size:16px;margin:0 0 12px;max-width:none}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.badge{
+  display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;
+  font-size:13px;font-weight:600;border:1px solid rgba(140,190,255,.4);
+  background:rgba(7,21,40,.5);color:#d6e6ff;
+}
+.dot{width:8px;height:8px;border-radius:50%;flex:none}
+.d-main{background:#6ea8ff}.d-backup{background:#3dbe96}.d-ctrl{background:#e0a84a}
+
+nav.toc{
+  position:sticky;top:0;z-index:20;
+  background:rgba(255,255,255,.94);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);
+  box-shadow:0 1px 0 rgba(15,27,46,.04);
+}
+nav.toc ul{display:flex;flex-wrap:wrap;gap:2px;list-style:none;margin:0;padding:5px 0}
+nav.toc a{
+  display:block;padding:5px 12px;border-radius:6px;color:var(--fg2);font-size:14px;font-weight:600;
+}
+nav.toc a:hover{background:var(--panel2);color:var(--fg)}
+nav.toc a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+section{margin:28px 0 0;scroll-margin-top:48px}
+main > section:first-child{margin-top:20px}
+h2{
+  font-size:22px;margin:0 0 4px;font-weight:800;letter-spacing:-.01em;color:var(--fg);
+  padding-bottom:8px;
+  background:linear-gradient(90deg,var(--accent) 0,rgba(15,79,191,.35) 240px,var(--line) 460px) bottom / 100% 2px no-repeat;
+}
+.lead{color:var(--fg2);margin:0 0 12px;font-size:15px;max-width:none;line-height:1.7}
+
+.frame{
+  background:var(--bg2);border:1px solid var(--line2);border-radius:14px;
+  padding:14px 14px;overflow-x:auto;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.65);
+}
+.frame svg{display:block;margin:0 auto;min-width:880px;width:100%;height:auto}
+.legend{
+  display:flex;flex-wrap:wrap;gap:12px 20px;margin:10px 0 0;padding:0;list-style:none;
+  font-size:13px;color:var(--fg2);font-weight:600;
+}
+.legend li{display:inline-flex;align-items:center;gap:8px}
+.swatch{width:28px;height:4px;border-radius:2px;flex:none}
+.swatch.solid{background:var(--main)}
+.swatch.dash{background:transparent;border-top:4px dashed var(--backup);height:0}
+.swatch.ctrl{background:var(--ctrl)}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+@media (max-width:900px){.grid2,.grid3{grid-template-columns:1fr}}
+
+.card{
+  background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;
+  box-shadow:0 1px 3px rgba(15,27,46,.07);
+}
+.card h3{margin:0 0 8px;font-size:16px;font-weight:700;color:var(--fg)}
+.card p,.card li{font-size:14px;color:var(--fg2);margin:0}
+.card ul{margin:8px 0 0;padding-left:1.15em}
+.card li{margin:4px 0}
+.card .note{
+  margin-top:10px;padding:10px 12px;border-radius:8px;font-size:13px;line-height:1.55;
+  background:rgba(10,122,90,.06);border-left:3px solid var(--backup);color:var(--fg2);
+}
+.tag{
+  display:inline-block;font-size:11px;font-weight:700;letter-spacing:.04em;
+  padding:2px 8px;border-radius:4px;vertical-align:middle;margin-left:6px;
+}
+.tag-main{background:rgba(15,79,191,.1);color:#0c3f99;border:1px solid rgba(15,79,191,.28)}
+.tag-backup{background:rgba(10,122,90,.1);color:#086348;border:1px solid rgba(10,122,90,.28)}
+.tag-ctrl{background:rgba(166,106,8,.1);color:#8a5600;border:1px solid rgba(166,106,8,.28)}
+.tag-ok{background:rgba(10,122,90,.12);color:#086348;border:1px solid rgba(10,122,90,.3)}
+.tag-partial{background:rgba(166,106,8,.12);color:#8a5600;border:1px solid rgba(166,106,8,.3)}
+.tag-gap{background:rgba(192,52,52,.1);color:#9a2a2a;border:1px solid rgba(192,52,52,.28)}
+
+table.cmp{
+  width:100%;border-collapse:collapse;font-size:14px;
+  background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;
+  box-shadow:0 1px 3px rgba(15,27,46,.06);
+}
+table.cmp th,table.cmp td{
+  text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top;
+}
+table.cmp th{background:var(--panel2);color:var(--fg2);font-weight:700;font-size:13px}
+table.cmp tr:last-child td{border-bottom:0}
+table.cmp tr:hover td{background:rgba(15,79,191,.04)}
+
+.callout{
+  margin:12px 0 0;padding:14px 16px;border-radius:12px;
+  background:rgba(15,79,191,.06);border:1px solid rgba(15,79,191,.2);
+  font-size:14px;color:var(--fg2);line-height:1.65;
+}
+.callout strong{color:var(--fg)}
+
+footer.note{
+  margin-top:32px;padding-top:14px;border-top:1px solid var(--line);
+  font-size:13px;color:var(--fg3);
+}
+
+.n{font-family:inherit;font-size:12px;fill:var(--fg);font-weight:600}
+.n-sm{font-size:10.5px;fill:var(--fg2);font-weight:500}
+.n-xs{font-size:9.5px;fill:var(--fg3);font-weight:500}
+.box{stroke-width:1.75;rx:8}
+.box-main{fill:#e4eefc;stroke:var(--main)}
+.box-backup{fill:#e3f5ef;stroke:var(--backup)}
+.box-svc{fill:#fff6e8;stroke:var(--amber)}
+.box-web{fill:#dce8fb;stroke:#0c2348}
+.arrow{fill:none;stroke-width:1.85}
+.arrow-main{stroke:var(--main)}
+.arrow-backup{stroke:var(--backup);stroke-dasharray:5 3.5}
+.arrow-ctrl{stroke:var(--ctrl)}
+.lane{fill:rgba(255,255,255,.45);stroke:var(--line2);stroke-width:1.25;stroke-dasharray:5 4;rx:12}
+.lane-lab{font-size:10.5px;fill:var(--fg2);font-weight:700;letter-spacing:.04em}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">上海科技大学 · 第一届金融科技竞赛 · 学生宣讲</p>
+    <h1>破题说明与本应用应对方案</h1>
+    <p class="sub">面向 CS 与创管同学：赛题在考什么、我们怎么拆、系统做到哪一步</p>
+    <ul class="badges">
+      <li class="badge"><span class="dot d-main"></span>任务一 · 数据底座</li>
+      <li class="badge"><span class="dot d-backup"></span>任务二 · 特征与状态</li>
+      <li class="badge"><span class="dot d-ctrl"></span>任务三 · 平台与页面</li>
+    </ul>
+  </div>
+</header>
+
+<nav class="toc" aria-label="页面导航">
+  <div class="wrap">
+    <ul>
+      <li><a href="#one">一句话</a></li>
+      <li><a href="#finance">先懂三个词</a></li>
+      <li><a href="#tasks">三任务怎么拆</a></li>
+      <li><a href="#plan">我们怎么做</a></li>
+      <li><a href="#status">做到哪了</a></li>
+      <li><a href="#roles">你可以做什么</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<section id="one">
+  <h2>1. 一句话破题</h2>
+  <p class="lead">赛题要你搭的不是「炒股软件」，而是一套能自动把市场数据收进来、算出「现在市场更像涨 / 跌 / 震荡」、再做成看板与预警的工程系统。考的是：分布式数据链路 + 特征与无监督模型 + 微服务与前端，而不是金融知识竞赛。</p>
+  <div class="callout">
+    <strong>用 CS 熟悉的说法：</strong>这是一个带领域包装的端到端项目——ETL / 数仓 → 特征工程与聚类式状态识别 → API + WebSocket + React 看板。创管同学可以把它理解成：有数据、有结论、有产品界面的「市场状态监控平台」。
+  </div>
+</section>
+
+<section id="finance">
+  <h2>2. 先懂三个词（够用就行）</h2>
+  <p class="lead">后面全文会反复出现；记住含义即可，不必先学完整金融理论。</p>
+  <div class="grid3">
+    <div class="card">
+      <h3>行情日线</h3>
+      <p>每个交易日一条：开高低收、成交量等。股票、债券收益率、黄金、汇率都可以有日线——只是「一天一个数」的时间序列。</p>
+      <p class="note">类比：天气站每天记一次气温。</p>
+    </div>
+    <div class="card">
+      <h3>市场状态（Regime）</h3>
+      <p>把一段时间市场整体气质分成几类：偏涨（牛）、偏跌（熊）、不上不下（震荡）。赛题要求用无监督或半监督方法自己划分，没有标准答案标签。</p>
+      <p class="note">类比：不告诉你「今天是晴」，让你根据温度、湿度、风速自己聚类出天气类型。</p>
+    </div>
+    <div class="card">
+      <h3>特征</h3>
+      <p>从原始价格算出来的「有用指标」：最近 20 天波动大不大、涨得多不多、和沪深 300 跟得紧不紧等。模型吃的是特征，不是原始表格本身。</p>
+      <p class="note">类比：机器学习里的 feature engineering。</p>
+    </div>
+  </div>
+</section>
+
+<section id="tasks">
+  <h2>3. 赛题三任务：在考什么</h2>
+  <p class="lead">正式通知拆成三块。可以记成「进库 → 算状态 → 给人看」。</p>
+  <div class="frame" role="img" aria-label="三任务串联示意">
+    <svg viewBox="0 0 1100 200" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="am" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#0f4fbf"/></marker>
+        <marker id="ab" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#0a7a5a"/></marker>
+        <marker id="ac" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#a66a08"/></marker>
+      </defs>
+      <rect class="lane" x="24" y="36" width="320" height="140"/>
+      <text class="lane-lab" x="36" y="26">任务一 · 数据底座</text>
+      <rect class="box box-main" x="48" y="60" width="272" height="96"/>
+      <text class="n" x="184" y="96" text-anchor="middle">多源接入 · 清洗 · 入库</text>
+      <text class="n-sm" x="184" y="118" text-anchor="middle">MySQL / ClickHouse / MinIO</text>
+      <text class="n-xs" x="184" y="138" text-anchor="middle">质量监控 · Docker 一键起</text>
+
+      <rect class="lane" x="390" y="36" width="320" height="140"/>
+      <text class="lane-lab" x="402" y="26">任务二 · 特征与状态</text>
+      <rect class="box box-backup" x="414" y="60" width="272" height="96"/>
+      <text class="n" x="550" y="96" text-anchor="middle">日频特征 · PCA · HMM</text>
+      <text class="n-sm" x="550" y="118" text-anchor="middle">Flink 流式 · 异常 · 预警</text>
+      <text class="n-xs" x="550" y="138" text-anchor="middle">无监督划分牛 / 熊 / 震荡</text>
+
+      <rect class="lane" x="756" y="36" width="320" height="140"/>
+      <text class="lane-lab" x="768" y="26">任务三 · 平台与页面</text>
+      <rect class="box box-web" x="780" y="60" width="272" height="96"/>
+      <text class="n" x="916" y="96" text-anchor="middle">REST · GraphQL · WebSocket</text>
+      <text class="n-sm" x="916" y="118" text-anchor="middle">微服务 · JWT · 限流</text>
+      <text class="n-xs" x="916" y="138" text-anchor="middle">看板 · 热力图 · 特征分析</text>
+
+      <path class="arrow arrow-main" marker-end="url(#am)" d="M344,108 H390"/>
+      <path class="arrow arrow-backup" marker-end="url(#ab)" d="M710,108 H756"/>
+    </svg>
+  </div>
+  <ul class="legend">
+    <li><span class="swatch solid"></span>收数据</li>
+    <li><span class="swatch dash"></span>算状态</li>
+    <li><span class="swatch ctrl"></span>（任务三色：给人看 · 服务化）</li>
+  </ul>
+
+  <table class="cmp" style="margin-top:16px">
+    <thead>
+      <tr><th>任务</th><th>赛题在说什么</th><th>用工程语言翻译</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>一</td>
+        <td>股票 / 债 / 商品 / 汇率、宏观、新闻、PDF 等进库；分层存储；质量监控</td>
+        <td>多源 ETL + 数仓分层（ODS→…→ADS）+ 探针报表；compose 把中间件拉起来</td>
+      </tr>
+      <tr>
+        <td>二</td>
+        <td>算特征、选特征、PCA；用无监督识别市场状态；可配置预警；Flink 日窗</td>
+        <td>批处理宽表 + Flink 作业 + HMM 等模型表 + 规则引擎；热特征可进 Redis</td>
+      </tr>
+      <tr>
+        <td>三</td>
+        <td>查询 API、推送、自研 Web（看板 / 热力图 / 特征）、JWT、限流、OpenAPI</td>
+        <td>四个 Python 服务 + React；REST / GraphQL / WS；登录与限流挂共享模块</td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="callout">
+    <strong>容易误判的点：</strong>性能数字（延迟、吞吐、并发）是赛题写明的目标；本机测过未达标就要诚实写「未达标」，不要硬说已达。加分项（拖拽看板、注册发现、压测报告）和统一要求（JWT、GraphQL）不要混为一谈。
+  </div>
+</section>
+
+<section id="plan">
+  <h2>4. 本应用怎么应对</h2>
+  <p class="lead">产品名：金融市场状态识别与智能投研平台。主叙事始终是「状态识别 → 监控 → 预警」；合规、时点正确性等放在主链路讲完后再提。</p>
+  <div class="grid2">
+    <div class="card">
+      <h3>任务一应对 <span class="tag tag-main">数据</span></h3>
+      <ul>
+        <li>主渠道：机构数据源（聚源 / 冈底斯 / 天软）按日程采集</li>
+        <li>备用渠道：公开源写入影子表，主库缺行且合格时再迁入正式表</li>
+        <li>存储：ClickHouse 时序、MySQL 业务与元数据、MinIO 放 PDF</li>
+        <li>日常增量自动跑；全量留本机低频执行，控制容器内存</li>
+      </ul>
+      <p class="note">详图：docs/architecture/system-framework.html</p>
+    </div>
+    <div class="card">
+      <h3>任务二应对 <span class="tag tag-backup">模型</span></h3>
+      <ul>
+        <li>批处理算出完整日频特征宽表；Flink 对齐单标的滚动列</li>
+        <li>相关去冗 + PCA；Gaussian HMM 作主状态模型</li>
+        <li>规则基线另表存放，页面上与 HMM 对照，不混称</li>
+        <li>配置方向接口附带依据（标签、后验、规则原文）</li>
+      </ul>
+      <p class="note">详图：docs/architecture/task2-framework.html</p>
+    </div>
+    <div class="card">
+      <h3>任务三应对 <span class="tag tag-ctrl">产品</span></h3>
+      <ul>
+        <li>工作台默认状态看板；热力图双时间带；特征分析页</li>
+        <li>data / feature / alert / compliance 四服务；前端按前缀代理</li>
+        <li>JWT 登录、Redis 限流、GraphQL 看板聚合、OpenAPI 四入口</li>
+        <li>页面只读已算好的结果，不在浏览器里重训模型</li>
+      </ul>
+      <p class="note">详图：docs/architecture/task3-framework.html</p>
+    </div>
+    <div class="card">
+      <h3>刻意不做的事</h3>
+      <ul>
+        <li>不把「全市场覆盖」当成任务三开工前提——先抽样可演示</li>
+        <li>不按每个股票单独训一套牛熊（避免编造）</li>
+        <li>本轮不做拖拽看板、服务注册发现、完整压测报告（加分轨）</li>
+        <li>性能未达标处保持书面诚实，答辩不夸大</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="status">
+  <h2>5. 当前进度（诚实版）</h2>
+  <p class="lead">三任务均为部分完成：主链路可演示，缺口与性能分开记账。数字以仓库进度文档为准，宣讲时只记「能讲清什么 / 还缺什么」。</p>
+  <table class="cmp">
+    <thead>
+      <tr><th>块</th><th>状态</th><th>学生只需记住</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>任务一</td>
+        <td><span class="tag tag-partial">部分</span></td>
+        <td>行情、宏观、资讯、文档抽样已入；质量与水位有页面。不是全市场。</td>
+      </tr>
+      <tr>
+        <td>任务二</td>
+        <td><span class="tag tag-partial">部分</span></td>
+        <td>宽表与 HMM、预警可查；Flink 日频在跑。四项性能本机未达赛题上限。</td>
+      </tr>
+      <tr>
+        <td>任务三</td>
+        <td><span class="tag tag-partial">部分</span></td>
+        <td>看板 / 热力图 / 特征分析、JWT、限流、GraphQL 已接上。性能四项未写成达标。</td>
+      </tr>
+      <tr>
+        <td>交卷门槛</td>
+        <td><span class="tag tag-gap">缺口</span></td>
+        <td>docker-compose 可起；测试覆盖率与演示视频等仍要按正式通知收口。</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="roles">
+  <h2>6. 不同背景可以贡献什么</h2>
+  <p class="lead">不必人人懂金融；按技能切块，围绕「能演示的主链路」推进。</p>
+  <div class="grid3">
+    <div class="card">
+      <h3>偏后端 / 数据</h3>
+      <ul>
+        <li>采集脚本、质量探针、增量调度</li>
+        <li>ClickHouse / MySQL 表与查询</li>
+        <li>Flink 作业与特征公式对齐</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>偏算法 / ML</h3>
+      <ul>
+        <li>特征选择、PCA、异常阈值</li>
+        <li>HMM 与规则基线对照叙事</li>
+        <li>把「依据」写进接口返回，方便看板展示</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>偏前端 / 产品 / 创管</h3>
+      <ul>
+        <li>看板信息架构、热力图可读性</li>
+        <li>登录角色（分析师 / 实习生）演示路径</li>
+        <li>方案 PPT、5 分钟视频脚本、用户故事</li>
+      </ul>
+    </div>
+  </div>
+  <div class="callout">
+    <strong>宣讲收束：</strong>赛题要的是一套可启动、可解释、可演示的「市场状态监控平台」。我们用主备数据链路把数收稳，用特征与 HMM 给出状态结论，用工作台把结论交给人看——金融词少，工程链路完整，就是破题方向。
+  </div>
+</section>
+
+<footer class="note">
+  金融市场状态识别与智能投研平台 · 学生破题宣讲页 · 进度对照 docs/00-项目总览与TODO-v2.0.md · 赛题正式通知第 3 节 · 框架图 docs/architecture/
+</footer>
+</main>
+
+</body>
+</html>

@@ -1,0 +1,5 @@
+# 兼容旧命令：docker compose -f docker-compose.full.yml
+# 服务定义只维护在 docker-compose.yml，满足赛题根目录文件名。
+name: fintech-regime
+include:
+  - docker-compose.yml

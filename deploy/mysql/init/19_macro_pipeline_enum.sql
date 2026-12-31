@@ -1,0 +1,10 @@
+-- 已有库补丁：任务枚举增加 MCP_MACRO。
+-- 枚举必须保留此前全部取值，漏掉会让旧作业无法再写入。
+-- 新值加在末尾，避免重排已有枚举序号。
+
+ALTER TABLE ingestion_job
+  MODIFY pipeline ENUM(
+    'INCREMENTAL','FULL','MCP_CROSSASSET','MCP_CROSSASSET_BACKFILL','MCP_UNSTRUCT',
+    'MCP_UNIVERSE','MCP_SW_INDEX','ETL_LOAD','QUALITY','WATERMARK_SYNC',
+    'BACKUP_DAILY','LITE_BOARD','MCP_FUND_FLOW','MCP_MACRO','DAILY_REPORT','MCP_HEALTH'
+  ) NOT NULL;

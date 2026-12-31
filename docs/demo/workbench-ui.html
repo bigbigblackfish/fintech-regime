@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>工作台界面参照 · docs/30</title>
+<style>
+:root {
+  --navy: #274da6; --navy-deep: #1c3d86; --navy-soft: #e7eef9; --edge: #3a68ae;
+  --maroon: #7c180e; --violet: #895fa5; --bg: #eef2f8; --panel: #fff;
+  --line: #d5deee; --fg: #1a2744; --fg2: #3d4e6e; --fg3: #6a7a96;
+  --green: #0d7a56; --amber: #8a5a10; --up: #d32029; --down: #109868;
+  --shadow: 0 1px 2px rgba(28, 61, 134, 0.06);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg);
+  font: 14px/1.6 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+button, input, select { font: inherit; }
+.num { font-variant-numeric: tabular-nums; }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
+.muted { color: var(--fg3); font-size: 12px; }
+h2 { margin: 0 0 8px; font-size: 16px; font-weight: 600; color: var(--navy-deep); }
+h3 { margin: 14px 0 6px; font-size: 14px; font-weight: 600; color: var(--navy-deep); }
+.refbar {
+  height: 32px; display: flex; align-items: center; gap: 12px;
+  padding: 0 16px; background: #1a2744; color: #d5deee; font-size: 12px;
+}
+.refbar b { color: #fff; font-weight: 600; }
+.btn { background: var(--navy); color: #fff; border: 1px solid var(--navy); padding: 6px 14px; cursor: pointer; }
+.btn:hover { background: var(--navy-deep); }
+.btn.secondary { background: #fff; color: var(--navy); }
+.btn:disabled { opacity: 0.6; cursor: default; }
+.btn.ghost-inline { background: transparent; color: var(--fg2); border: 0; padding: 0 6px; }
+.choice-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+.choice-btn {
+  border: 1px solid var(--line); background: #fff; color: var(--fg);
+  padding: 8px 12px; cursor: pointer; text-align: left; min-width: 132px;
+}
+.choice-btn small { display: block; margin-top: 2px; color: var(--fg3); font-size: 11px; }
+.choice-btn.active { border-color: var(--navy); background: var(--navy-soft); color: var(--navy-deep); }
+.card {
+  background: var(--panel); border: 1px solid var(--line); border-top: 3px solid var(--navy);
+  box-shadow: var(--shadow); padding: 14px 16px;
+}
+.card .k { color: var(--fg3); font-size: 12px; }
+.card b { display: block; margin-top: 6px; font-size: 22px; font-weight: 600; color: var(--navy-deep); }
+.card b em { margin-left: 10px; font-style: normal; font-size: 14px; font-weight: 500; color: var(--fg2); }
+.warn { background: #fbf4f3; border: 1px solid #e4c4c0; color: var(--maroon); padding: 8px 12px; font-size: 13px; }
+.ok { color: var(--green); }
+.up { color: var(--up); } .down { color: var(--down); }
+.bull { color: var(--green); } .bear { color: var(--maroon); } .range { color: var(--amber); }
+.grid-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.grid-table th, .grid-table td { border-bottom: 1px solid var(--line); padding: 8px 10px; text-align: left; }
+.grid-table th { color: var(--fg2); font-weight: 600; font-size: 12px; }
+.grid-table tr:nth-child(even) td { background: #f7f9fd; }
+.linkish { background: none; border: 0; padding: 0; color: var(--navy); cursor: pointer; }
+.gate { min-height: calc(100vh - 32px); display: grid; grid-template-columns: minmax(280px, 42%) 1fr; }
+.gate-side { background: var(--navy); color: #fff; padding: 48px 40px; display: flex; flex-direction: column; justify-content: space-between; }
+.gate-side h1 { margin: 18px 0 0; font-size: 28px; font-weight: 600; line-height: 1.35; letter-spacing: 0.03em; color: #fff; }
+.gate-side .en { margin-top: 12px; color: rgba(255,255,255,.75); font-size: 13px; }
+.gate-side-foot p { margin: 0 0 6px; font-size: 13px; color: rgba(255,255,255,.78); }
+.stripes { display: flex; gap: 6px; margin-top: 22px; }
+.stripes i { display: block; width: 28px; height: 4px; background: rgba(255,255,255,.55); }
+.gate-main { display: grid; place-items: center; padding: 32px; }
+.login { width: min(380px, 100%); }
+.login label { display: block; font-size: 12px; color: var(--fg2); margin-top: 12px; }
+.login input, .filters input, .filters select, .iam-form input {
+  display: block; margin-top: 4px; padding: 7px 8px; border: 1px solid var(--line); background: #fff; width: 100%;
+}
+.login .btn { margin-top: 16px; }
+.app { min-height: calc(100vh - 32px); display: flex; flex-direction: column; }
+.topbar {
+  background: var(--navy); color: #fff; display: flex; align-items: center; justify-content: space-between;
+  padding: 0 22px; height: 58px; border-bottom: 3px solid var(--maroon);
+}
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand-mark { width: 28px; height: 28px; border: 1.5px solid rgba(255,255,255,.85); display: grid; place-items: center; font-size: 13px; }
+.brand h1 { margin: 0; font-size: 16px; font-weight: 600; letter-spacing: .02em; color: #fff; }
+.brand p { margin: 0; color: rgba(255,255,255,.78); font-size: 12px; }
+.user-menu { display: flex; align-items: center; gap: 6px; position: relative; }
+.user-chip { display: flex; align-items: center; gap: 8px; padding: 4px 10px 4px 4px; border: 1px solid rgba(255,255,255,.35); border-radius: 999px; }
+.user-avatar { width: 28px; height: 28px; border-radius: 50%; background: rgba(255,255,255,.15); display: grid; place-items: center; }
+.user-role-name { font-size: 13px; font-weight: 500; }
+.gear {
+  width: 34px; height: 34px; border: 1px solid rgba(255,255,255,.45); border-radius: 8px;
+  background: transparent; color: #fff; cursor: pointer;
+}
+.dropdown {
+  position: absolute; top: calc(100% + 6px); right: 0; min-width: 132px; background: #fff;
+  border: 1px solid var(--line); box-shadow: 0 6px 20px rgba(28,61,134,.14); border-radius: 6px; z-index: 5;
+}
+.dropdown button { display: block; width: 100%; text-align: left; padding: 9px 14px; border: 0; background: transparent; color: var(--fg); font-size: 13px; cursor: pointer; }
+.dropdown button:hover { background: var(--navy-soft); color: var(--navy-deep); }
+.dropdown .danger { color: var(--maroon); border-top: 1px solid var(--line); }
+.workspace { flex: 1; display: grid; grid-template-columns: 196px minmax(0, 1fr); min-height: 0; }
+.workspace.nav-collapsed { grid-template-columns: 52px minmax(0, 1fr); }
+.side { background: #f7f9fc; border-right: 1px solid var(--line); padding: 8px 0 16px; }
+.side-toggle {
+  display: flex; align-items: center; gap: 8px; width: calc(100% - 12px); margin: 4px 6px 10px;
+  padding: 8px 10px; background: #fff; border: 1px solid var(--line); color: var(--fg2); cursor: pointer; font-size: 12px;
+}
+.nav-label { padding: 14px 18px 2px; font-size: 11px; color: var(--fg3); }
+.side button.nav {
+  display: block; width: 100%; text-align: left; background: transparent; border: 0;
+  border-left: 3px solid transparent; color: var(--fg2); padding: 10px 16px 10px 18px; cursor: pointer;
+}
+.side button.nav.active { background: var(--navy-soft); color: var(--navy); border-left-color: var(--navy); font-weight: 600; }
+.side button.nav .short { display: none; }
+.workspace.nav-collapsed .nav-label, .workspace.nav-collapsed .full, .workspace.nav-collapsed .side-toggle span { display: none; }
+.workspace.nav-collapsed .side button.nav { text-align: center; padding: 10px 4px; }
+.workspace.nav-collapsed .side button.nav .short { display: block; font-weight: 600; font-size: 12px; }
+.content { padding: 20px 24px 28px; min-width: 0; }
+.docs { background: #fff; border-top: 1px solid var(--line); padding: 10px 22px 14px; font-size: 12px; color: var(--fg2); }
+.docs a, .docs button.link { color: var(--navy); margin-right: 14px; background: none; border: 0; padding: 0; cursor: pointer; font-size: 12px; }
+.conclusion, .cards, .lite-grid, .prepare-grid { display: grid; gap: 12px; }
+.conclusion { grid-template-columns: 1.4fr 1fr; margin: 14px 0; }
+.cards, .lite-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.prepare-grid { grid-template-columns: 1fr 1fr; }
+.asset-meta { display: grid; grid-template-columns: 88px 1fr; gap: 4px 12px; margin: 8px 0 0; font-size: 13px; }
+.asset-meta dt { color: var(--fg3); } .asset-meta dd { margin: 0; }
+.filters, .iam-form, .row-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin: 8px 0 12px; }
+.filters label { font-size: 12px; color: var(--fg2); }
+.heat { display: flex; gap: 2px; align-items: end; margin: 8px 0 16px; }
+.cell { width: 10px; height: 18px; border: 1px solid #e3eaf5; }
+.vol { width: 10px; height: 18px; border: 1px solid #e3eaf5; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.chips button, .news-channels button, .news-sources button, .browser-cats button {
+  border: 1px solid var(--line); background: #fff; color: var(--fg2); padding: 6px 12px; cursor: pointer;
+}
+.chips button.active, .news-channels button.active, .news-sources button.active, .browser-cats button.active {
+  background: var(--navy-soft); color: var(--navy); border-color: var(--navy); font-weight: 600;
+}
+.news-split { display: grid; grid-template-columns: 280px 1fr; gap: 16px; margin-top: 12px; }
+.news-item { display: block; width: 100%; text-align: left; border: 0; border-bottom: 1px solid var(--line); background: #fff; padding: 10px; cursor: pointer; }
+.news-item.active { background: var(--navy-soft); }
+.bar { height: 8px; background: var(--navy-soft); margin: 8px 0; }
+.bar span { display: block; height: 100%; background: var(--navy); }
+.ingest { display: grid; grid-template-columns: 168px 1fr; gap: 16px; }
+.ingest nav button { display: block; width: 100%; text-align: left; border: 0; border-left: 3px solid transparent; background: transparent; padding: 8px 10px; color: var(--fg2); cursor: pointer; }
+.ingest nav button.active { background: var(--navy-soft); color: var(--navy); border-left-color: var(--navy); font-weight: 600; }
+.plus-tag { font-size: 12px; font-weight: 500; color: var(--navy); border: 1px solid var(--navy); padding: 1px 6px; margin-left: 8px; }
+.sent-pos { color: var(--up); } .sent-neg { color: var(--down); } .sent-neu { color: #5c6b7a; }
+[hidden] { display: none !important; }
+@media (max-width: 980px) {
+  .conclusion, .cards, .lite-grid, .prepare-grid, .news-split, .gate { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="refbar">
+  <b>界面参照</b>
+  <span>配合 docs/30。可点击切换页面后截图。数字为样例，不是实盘。</span>
+</div>
+
+<section class="gate" id="gate">
+  <div class="gate-side">
+    <div>
+      <div>上科大 &amp; 国元证券</div>
+      <h1>金融市场状态识别与智能投研平台</h1>
+      <p class="en">服务投资分析与研究人员，识别市场状态并给出方向研判与可追溯证据链</p>
+      <div class="stripes" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    </div>
+    <div class="gate-side-foot">
+      <p>上海科技大学第一届金融科技竞赛</p>
+      <p>参赛小组：桂花糕</p>
+      <p>队长：信院 Simon</p>
+    </div>
+  </div>
+  <div class="gate-main">
+    <form class="login" id="login-form">
+      <h2>登录</h2>
+      <p class="muted">使用已分配的账号。登录后能看到的功能，由系统管理员在「权限管理」中勾选。</p>
+      <label>账号<input id="user" autocomplete="off"></label>
+      <label>口令<input id="pass" type="password" autocomplete="off"></label>
+      <button class="btn" type="submit">进入工作台</button>
+    </form>
+  </div>
+</section>
+
+<div class="app" id="app" hidden>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">研</div>
+      <div>
+        <h1>金融市场状态识别与智能投研平台</h1>
+        <p>状态、方向与证据链 · 投资分析人员与研究人员</p>
+      </div>
+    </div>
+    <div class="user-menu">
+      <div class="user-chip"><span class="user-avatar">人</span><span class="user-role-name">系统管理员</span></div>
+      <button class="gear" id="gear" type="button" aria-label="系统菜单" aria-expanded="false">⚙</button>
+      <div class="dropdown" id="menu" hidden>
+        <button type="button" id="about-open">关于</button>
+        <button type="button" class="danger" id="logout">退出</button>
+      </div>
+    </div>
+  </header>
+  <div class="workspace" id="workspace">
+    <nav class="side" aria-label="功能菜单">
+      <button class="side-toggle" id="collapse" type="button"><span>«</span> 收起菜单</button>
+      <div class="nav-label">投研</div>
+      <button class="nav" data-nav="lite" type="button"><span class="full">市场概况</span><span class="short">概况</span></button>
+      <button class="nav active" data-nav="dashboard" type="button"><span class="full">市场特征</span><span class="short">特征</span></button>
+      <button class="nav" data-nav="invest" type="button"><span class="full">跨资产读数</span><span class="short">读数</span></button>
+      <button class="nav" data-nav="heatmap" type="button"><span class="full">状态热力图</span><span class="short">热力</span></button>
+      <button class="nav" data-nav="news" type="button"><span class="full">新闻研报</span><span class="short">资讯</span></button>
+      <button class="nav" data-nav="browser" type="button"><span class="full">数据浏览器</span><span class="short">浏览</span></button>
+      <button class="nav" data-nav="gyzq" type="button"><span class="full">国元数据</span><span class="short">国元</span></button>
+      <div class="nav-label">研究</div>
+      <button class="nav" data-nav="research" data-title="宏观研究" type="button"><span class="full">宏观研究</span><span class="short">宏观</span></button>
+      <button class="nav" data-nav="research" data-title="汇率研究" type="button"><span class="full">汇率研究</span><span class="short">汇率</span></button>
+      <button class="nav" data-nav="research" data-title="债券研究" type="button"><span class="full">债券研究</span><span class="short">债券</span></button>
+      <button class="nav" data-nav="research" data-title="商品研究" type="button"><span class="full">商品研究</span><span class="short">商品</span></button>
+      <button class="nav" data-nav="research" data-title="股票研究" type="button"><span class="full">股票研究</span><span class="short">股票</span></button>
+      <div class="nav-label">系统管理</div>
+      <button class="nav" data-nav="prepare" type="button"><span class="full">演示准备</span><span class="short">准备</span></button>
+      <button class="nav" data-nav="ingest" type="button"><span class="full">数据接入</span><span class="short">接入</span></button>
+      <button class="nav" data-nav="logs" type="button"><span class="full">运行日志</span><span class="short">日志</span></button>
+      <button class="nav" data-nav="roles" type="button"><span class="full">角色管理</span><span class="short">角色</span></button>
+      <button class="nav" data-nav="users" type="button"><span class="full">账号管理</span><span class="short">账号</span></button>
+      <button class="nav" data-nav="grants" type="button"><span class="full">权限管理</span><span class="short">权限</span></button>
+    </nav>
+    <main class="content" id="main">
+      <section data-page="dashboard">
+        <h2>市场特征</h2>
+        <p class="muted">交易日 2026-10-30。五层只保留层名、状态、决定数字和截至日。</p>
+        <div class="conclusion">
+          <article class="card">
+            <div class="k">HMM · 交易日 2026-10-30</div>
+            <b class="range">震荡 <em>后验 0.62</em></b>
+            <dl class="asset-meta"><dt>方向</dt><dd>中性</dd><dt>权益 / 防御</dt><dd class="num">46% / 54%</dd></dl>
+          </article>
+          <article class="card">
+            <div class="k">规则基线 · 与 HMM 分列</div>
+            <b class="range">震荡</b>
+            <p class="muted">一致率不写成分类准确率。样例对照为同向。</p>
+          </article>
+        </div>
+        <div class="cards">
+          <article class="card"><div class="k">宏观 · 截至 2026-09-30</div><b>中性</b><p class="muted">决定数字 0.08</p></article>
+          <article class="card"><div class="k">汇率 · 截至 2026-10-30</div><b class="range">震荡</b><p class="muted">决定数字 0.11</p></article>
+          <article class="card"><div class="k">债券 · 截至 2026-10-30</div><b class="range">震荡</b><p class="muted">决定数字 12 bp</p></article>
+          <article class="card"><div class="k">商品 · 截至 2026-10-30</div><b class="bull">牛市</b><p class="muted">决定数字 1.04</p></article>
+          <article class="card"><div class="k">股票 · 截至 2026-10-30</div><b class="range">震荡</b><p class="muted">决定数字 0.21</p></article>
+          <article class="card" style="border-top-color:#7c180e"><div class="k">预警</div><b style="font-size:16px">尚未触发</b></article>
+        </div>
+      </section>
+
+      <section data-page="lite" hidden>
+        <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+          <div>
+            <h2>市场概况</h2>
+            <p class="muted">行情日 2026-10-30 · 读取日 2026-10-31</p>
+          </div>
+          <button class="btn secondary" type="button">重新读取</button>
+        </div>
+        <div class="lite-grid" style="margin-top:12px">
+          <article class="card"><div class="k">沪深300</div><b class="num up">+0.42%</b></article>
+          <article class="card"><div class="k">美元兑人民币</div><b class="num down">−0.08%</b></article>
+          <article class="card"><div class="k">中债2年</div><b class="num">1.42%</b></article>
+          <article class="card"><div class="k">铜</div><b class="num up">+1.10%</b></article>
+          <article class="card"><div class="k">黄金</div><b class="num down">−0.24%</b></article>
+          <article class="card"><div class="k">原油</div><b class="num up">+0.66%</b></article>
+        </div>
+      </section>
+
+      <section data-page="invest" hidden>
+        <h2>跨资产读数</h2>
+        <p class="muted">只展示库内已有数字。「市场特征」页单独负责市场状态。</p>
+        <div class="conclusion">
+          <article class="card"><div class="k">统计模型</div><b class="range">震荡</b><p class="num">权益 46% · 防御 54%</p></article>
+          <article class="card"><div class="k">规则基线</div><b class="range">震荡</b></article>
+        </div>
+        <h3>文档中有、当前库里没有</h3>
+        <p class="muted">默认折叠。样例页展开一行，说明缺口不占主读数。</p>
+      </section>
+
+      <section data-page="invest-plus" hidden>
+        <h2>跨资产读数 · 完整依据视图 <span class="plus-tag">原升级板并入</span></h2>
+        <p class="muted">读取日 2026-10-31。与跨资产读数同一份读数，密度更松。</p>
+        <article class="card"><div class="k">HMM · 2026-10-30</div><b class="range">震荡 <em>后验 0.62</em></b></article>
+      </section>
+
+      <section data-page="heatmap" hidden>
+        <h2>状态热力图</h2>
+        <p class="muted">上半是市场状态时间带。下半是 20 日波动，只用蓝色深浅。</p>
+        <div class="filters">
+          <label>起始<input type="date" value="2026-10-01"></label>
+          <label>结束<input type="date" value="2026-10-30"></label>
+          <button class="btn" type="button">刷新</button>
+        </div>
+        <p><span class="bull">牛市</span> · <span class="bear">熊市</span> · <span class="range">震荡</span></p>
+        <div class="heat" aria-label="状态时间带样例">
+          <i class="cell" style="background:#8a5a10"></i><i class="cell" style="background:#8a5a10"></i>
+          <i class="cell" style="background:#0d7a56"></i><i class="cell" style="background:#8a5a10"></i>
+          <i class="cell" style="background:#7c180e"></i><i class="cell" style="background:#8a5a10"></i>
+          <i class="cell" style="background:#8a5a10"></i><i class="cell" style="background:#0d7a56"></i>
+        </div>
+        <h3>横截面 20 日波动</h3>
+        <p class="muted">沪深300 · 贵州茅台 · 中债1年 · 伦敦金 · 美元兑人民币</p>
+        <div class="heat">
+          <i class="vol" style="background:rgba(26,95,208,.25)"></i>
+          <i class="vol" style="background:rgba(26,95,208,.45)"></i>
+          <i class="vol" style="background:rgba(26,95,208,.7)"></i>
+          <i class="vol" style="background:rgba(26,95,208,.9)"></i>
+          <i class="vol" style="background:transparent"></i>
+        </div>
+      </section>
+
+      <section data-page="news" hidden>
+        <h2>新闻研报</h2>
+        <div class="news-channels chips" id="channels">
+          <button type="button" class="active" data-ch="finance">财经新闻</button>
+          <button type="button" data-ch="company">公司公告</button>
+          <button type="button" data-ch="research">研究报告</button>
+        </div>
+        <div class="news-sources chips" id="sources"></div>
+        <div class="news-split">
+          <div>
+            <button class="news-item active" type="button"><b>样例标题：流动性边际变化</b><div class="news-time muted">2026-10-30 09:15 · <span class="sent-pos">正面</span></div></button>
+            <button class="news-item" type="button"><b>样例标题：汇率日内波动</b><div class="muted">2026-10-30 10:02 · <span class="sent-neu">中性</span></div></button>
+          </div>
+          <article class="card"><h3>样例标题：流动性边际变化</h3><p>正文区。点左侧条目切换。情感用涨红跌绿：正面红、负面绿、中性灰、混杂琥珀。</p></article>
+        </div>
+        <div class="row-actions"><button class="btn secondary" type="button" disabled>上一页</button><button class="btn secondary" type="button">下一页</button></div>
+      </section>
+
+      <section data-page="browser" hidden>
+        <h2>数据浏览器</h2>
+        <p class="muted">时序以图为主，横轴写交易日。空值留白。</p>
+        <div class="browser-cats chips">
+          <button type="button" class="active">行情</button>
+          <button type="button">宏观</button>
+          <button type="button">估值</button>
+        </div>
+        <div class="chips">
+          <button class="btn secondary" type="button">沪深300</button>
+          <button class="btn secondary" type="button">贵州茅台</button>
+          <button class="btn" type="button">近60日</button>
+          <button class="btn secondary" type="button">近120日</button>
+          <button class="btn" type="button">收盘</button>
+          <button class="btn secondary" type="button">成交额</button>
+        </div>
+        <div class="filters"><label>搜索<input placeholder="代码或名称"></label><button class="btn secondary" type="button">搜索</button></div>
+        <p>已选 沪深300 <button class="btn ghost-inline" type="button" aria-label="移除">×</button></p>
+        <div class="card"><div class="k">收盘 · 交易日</div><p class="muted">图位。样例不画实盘曲线。</p></div>
+      </section>
+
+      <section data-page="gyzq" hidden>
+        <h2>国元数据</h2>
+        <p class="muted">五组结论来自已落表的计算结果。</p>
+        <div class="cards">
+          <article class="card"><div class="k">跨资产状态</div><p>样例：风险资产相对谨慎。</p><p class="muted num">gyzq-v1 · 2026-10-30</p></article>
+          <article class="card"><div class="k">期限利差</div><p>样例：曲线陡峭有限。</p></article>
+          <article class="card"><div class="k">相关结构</div><p>样例：股债相关为负。</p></article>
+          <article class="card"><div class="k">公布意外</div><p>样例：宏观意外接近零。</p></article>
+          <article class="card"><div class="k">成交额流动性</div><p>样例：成交额处于自身中位。</p></article>
+        </div>
+        <button class="btn secondary" id="calc" type="button">展开计算说明</button>
+        <div id="calc-body" hidden>
+          <h3>输入序列</h3>
+          <h3>空值规则</h3>
+          <h3>未入模</h3>
+          <button class="btn secondary" type="button">在数据接入里查看缺陷</button>
+        </div>
+      </section>
+
+      <section data-page="research" hidden>
+        <h2>股票研究</h2>
+        <p class="muted">市场状态、变点、规则基线和横截面打分分开选择。</p>
+        <h3>模型</h3>
+        <div class="choice-row" id="models">
+          <button class="choice-btn active" type="button">高斯隐马尔可夫<small>已接入</small></button>
+          <button class="choice-btn" type="button">PELT 变点<small>已接入</small></button>
+          <button class="choice-btn" type="button">规则基线<small>已接入</small></button>
+          <button class="choice-btn" type="button">横截面因子<small>已接入</small></button>
+        </div>
+        <article class="card"><div class="k">截至 2026-10-30</div><b class="range">震荡 <em>后验 0.62</em></b></article>
+        <h3>工具</h3>
+        <div class="choice-row">
+          <button class="choice-btn active" type="button">已登记特征<small>本页工具</small></button>
+          <button class="choice-btn" type="button">主成分<small>本页工具</small></button>
+          <button class="choice-btn" type="button">异常<small>本页工具</small></button>
+          <button class="choice-btn" type="button">单标的核对<small>本页工具</small></button>
+          <button class="choice-btn" type="button">按模型评估<small>本页工具</small></button>
+        </div>
+        <button class="btn" type="button">按模型评估</button>
+      </section>
+
+      <section data-page="prepare" hidden>
+        <h2>演示准备</h2>
+        <div class="prepare-grid">
+          <article class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center"><h2>完善当前数据</h2><button class="btn" type="button">开始完善</button></div>
+            <div class="bar"><span style="width:40%"></span></div>
+            <p class="num muted">40%</p>
+          </article>
+          <article class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center"><h2>基于当前数据计算模型</h2><button class="btn" type="button">开始计算</button></div>
+            <div class="bar"><span style="width:0"></span></div>
+            <p class="num muted">0%</p>
+          </article>
+        </div>
+      </section>
+
+      <section data-page="ingest" hidden>
+        <h2>数据接入</h2>
+        <div class="ingest">
+          <nav id="ingest-nav" aria-label="数据接入分屏">
+            <button type="button" class="active" data-sec="概览">运行概览</button>
+            <button type="button" data-sec="数据">基础数据</button>
+            <button type="button" data-sec="日志">更新日志</button>
+            <button type="button" data-sec="流水线">流水线调度</button>
+            <button type="button" data-sec="清单">多资产 · 清单</button>
+            <button type="button" data-sec="入库">多资产 · 入库</button>
+            <button type="button" data-sec="文本">非结构化</button>
+            <button type="button" data-sec="主办方">主办方数据</button>
+            <button type="button" data-sec="质量">质量报告</button>
+            <button type="button" data-sec="合规">合规审计</button>
+          </nav>
+          <div>
+            <p class="muted" id="ingest-lead">服务状态、自动计划、最近作业</p>
+            <div id="ingest-actions"></div>
+          </div>
+        </div>
+      </section>
+
+      <section data-page="logs" hidden>
+        <h2>运行日志</h2>
+        <div class="filters">
+          <label>日期<input type="date" value="2026-10-31"></label>
+          <label>域<select><option>全部</option><option>ingest</option></select></label>
+          <button class="btn secondary" type="button">刷新</button>
+        </div>
+        <table class="grid-table">
+          <thead><tr><th>域</th><th>关联 ID</th><th>状态</th><th>事件</th><th>错误</th><th>摘要</th></tr></thead>
+          <tbody><tr><td class="mono">ingest</td><td><button class="linkish" type="button">trace-sample</button></td><td>完成</td><td>拉取</td><td></td><td>样例一行</td></tr></tbody>
+        </table>
+      </section>
+
+      <section data-page="roles" hidden>
+        <h2>角色管理</h2>
+        <p class="muted">只维护角色本身。新建之后，到「权限管理」里给它勾选子菜单。</p>
+        <form class="iam-form" onsubmit="return false">
+          <label>代码<input></label><label>显示名<input></label>
+          <button class="btn" type="button">新建角色</button>
+        </form>
+        <table class="grid-table">
+          <thead><tr><th>代码</th><th>显示名</th><th>启用</th><th></th></tr></thead>
+          <tbody>
+            <tr><td>admin</td><td>系统管理员</td><td>保护</td><td><button class="btn secondary" type="button">保存</button></td></tr>
+            <tr><td>analyst</td><td>分析师</td><td><input type="checkbox" checked></td><td><button class="btn secondary" type="button">保存</button></td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section data-page="users" hidden>
+        <h2>账号管理</h2>
+        <p class="muted">只维护登录身份。新建的账号还没有角色，到「权限管理」里指定。</p>
+        <form class="iam-form" onsubmit="return false">
+          <label>账号<input></label><label>显示名<input></label><label>初始口令<input type="password"></label>
+          <button class="btn" type="button">新建账号</button>
+        </form>
+        <table class="grid-table">
+          <thead><tr><th>账号</th><th>显示名</th><th>启用</th><th>重置口令</th><th></th></tr></thead>
+          <tbody><tr><td>admin</td><td>系统管理员</td><td><input type="checkbox" checked></td><td><input placeholder="留空则不改"></td><td><button class="btn secondary" type="button">保存</button></td></tr></tbody>
+        </table>
+      </section>
+
+      <section data-page="grants" hidden>
+        <h2>权限管理</h2>
+        <p class="muted">先给账号指定角色，再给角色勾选子菜单。</p>
+        <h3>账号授权</h3>
+        <table class="grid-table">
+          <thead><tr><th>账号</th><th>显示名</th><th>角色</th><th></th></tr></thead>
+          <tbody><tr><td>analyst</td><td>分析师</td><td><label><input type="checkbox" checked> 分析师</label></td><td><button class="btn secondary" type="button">保存</button></td></tr></tbody>
+        </table>
+        <h3>子菜单授权</h3>
+        <table class="grid-table">
+          <thead><tr><th>子菜单</th><th>系统管理员</th><th>分析师</th></tr></thead>
+          <tbody>
+            <tr><td colspan="3"><b>投研</b></td></tr>
+            <tr><td>市场特征 <span class="muted">侧栏</span></td><td><input type="checkbox" checked></td><td><input type="checkbox" checked></td></tr>
+            <tr><td colspan="3"><b>系统管理</b></td></tr>
+            <tr><td>角色管理 <span class="muted">侧栏</span></td><td><input type="checkbox" checked disabled></td><td><input type="checkbox"></td></tr>
+            <tr><td>权限管理 <span class="muted">侧栏</span></td><td><input type="checkbox" checked disabled></td><td><input type="checkbox"></td></tr>
+            <tr><td>接口文档 <span class="muted">页脚</span></td><td><input type="checkbox" checked></td><td><input type="checkbox" checked></td></tr>
+          </tbody>
+        </table>
+        <button class="btn" type="button">保存子菜单授权</button>
+        <p class="ok">已保存子菜单授权</p>
+      </section>
+
+      <section data-page="about" hidden>
+        <button class="btn secondary" id="about-back" type="button">返回</button>
+        <h2>技术栈与版本说明</h2>
+        <p class="muted">关于对所有已登录账号开放，不进授权表。</p>
+      </section>
+    </main>
+  </div>
+  <footer class="docs" id="footer">
+    <a href="#">数据服务</a><a href="#">特征服务</a><a href="#">预警服务</a><a href="#">合规服务</a><a href="#">GraphQL 查询页</a>
+    <button class="link" id="about-foot" type="button">关于 · 技术栈</button>
+    <span class="muted">OpenAPI 请求头需 Bearer 令牌。</span>
+  </footer>
+</div>
+<script>
+const sources = {
+  finance: ['全部', '财经新闻', '热议', '公众号', '科技推文'],
+  company: ['全部', '公告', '财报'],
+  research: ['全部', '研报', '研报片段']
+};
+const ingestCopy = {
+  '概览': ['服务状态、自动计划、最近作业', '<button class="btn secondary" type="button">刷新作业</button> <button class="btn secondary" type="button">改</button>'],
+  '数据': ['口径、存量、更新状态与来源', '<button class="btn secondary" type="button">立即执行</button> <button class="btn secondary" type="button">重新启动</button>'],
+  '日志': ['按日接入作业过程事件', '<button class="btn secondary" type="button">刷新</button>'],
+  '流水线': ['手工触发采集、入库，看水位', '<button class="btn secondary" type="button">日常增量</button> <button class="btn secondary" type="button">备链路</button>'],
+  '清单': ['维护债、商、汇代表指标', '<button class="btn" type="button">保存清单</button> <button class="btn secondary" type="button">全历史回补</button> <button class="btn secondary" type="button">增量拉取</button> <button class="btn secondary" type="button">添加指标</button>'],
+  '入库': ['查看已入库跨资产数据', '<button class="btn secondary" type="button">刷新快照</button>'],
+  '文本': ['公告、研报、公众号预览', '<button class="btn secondary" type="button">非结构化 MCP</button> <button class="btn secondary" type="button">刷新计数</button>'],
+  '主办方': ['备查、清洗、核验与源数据缺陷', '<button class="btn" type="button">导入并清洗</button> <button class="btn secondary" type="button">核验</button> <button class="btn secondary" type="button">重置</button>'],
+  '质量': ['完整性、时效等监控报告', '<button class="btn" type="button">生成报告</button> <button class="btn secondary" type="button">下载 Markdown</button>'],
+  '合规': ['数据分级与导出试跑', '<button class="btn" type="button">按当前角色试导出</button>']
+};
+const pages = [...document.querySelectorAll('[data-page]')];
+const navs = [...document.querySelectorAll('.side button.nav')];
+let last = 'dashboard';
+
+function show(id, btn) {
+  pages.forEach((el) => { el.hidden = el.dataset.page !== id; });
+  const current = btn || navs.find((el) => el.dataset.nav === id);
+  navs.forEach((el) => el.classList.toggle('active', el === current));
+  document.getElementById('footer').hidden = id === 'about';
+  if (id !== 'about') last = id;
+  document.getElementById('menu').hidden = true;
+}
+
+document.getElementById('login-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  document.getElementById('gate').hidden = true;
+  document.getElementById('app').hidden = false;
+  show('dashboard');
+});
+navs.forEach((btn) => btn.addEventListener('click', () => {
+  if (btn.dataset.title) document.querySelector('[data-page="research"] h2').textContent = btn.dataset.title;
+  show(btn.dataset.nav, btn);
+}));
+document.getElementById('collapse').addEventListener('click', () => {
+  const box = document.getElementById('workspace');
+  const on = box.classList.toggle('nav-collapsed');
+  document.getElementById('collapse').innerHTML = on ? '<span>»</span>' : '<span>«</span> 收起菜单';
+});
+document.getElementById('gear').addEventListener('click', () => {
+  const menu = document.getElementById('menu');
+  menu.hidden = !menu.hidden;
+});
+document.getElementById('logout').addEventListener('click', () => {
+  document.getElementById('app').hidden = true;
+  document.getElementById('gate').hidden = false;
+});
+function openAbout() { show('about'); }
+document.getElementById('about-open').addEventListener('click', openAbout);
+document.getElementById('about-foot').addEventListener('click', openAbout);
+document.getElementById('about-back').addEventListener('click', () => show(last));
+document.getElementById('calc').addEventListener('click', () => {
+  const body = document.getElementById('calc-body');
+  body.hidden = !body.hidden;
+  document.getElementById('calc').textContent = body.hidden ? '展开计算说明' : '收起计算说明';
+});
+document.getElementById('models').addEventListener('click', (e) => {
+  const btn = e.target.closest('.choice-btn');
+  if (!btn) return;
+  document.querySelectorAll('#models .choice-btn').forEach((el) => el.classList.toggle('active', el === btn));
+});
+function paintSources(key) {
+  const box = document.getElementById('sources');
+  box.innerHTML = sources[key].map((name, i) => `<button type="button" class="${i === 0 ? 'active' : ''}">${name}</button>`).join('');
+}
+paintSources('finance');
+document.getElementById('channels').addEventListener('click', (e) => {
+  const btn = e.target.closest('button');
+  if (!btn) return;
+  document.querySelectorAll('#channels button').forEach((el) => el.classList.toggle('active', el === btn));
+  paintSources(btn.dataset.ch);
+});
+function paintIngest(key) {
+  const [lead, actions] = ingestCopy[key];
+  document.getElementById('ingest-lead').textContent = lead;
+  document.getElementById('ingest-actions').innerHTML = actions;
+}
+paintIngest('概览');
+document.getElementById('ingest-nav').addEventListener('click', (e) => {
+  const btn = e.target.closest('button');
+  if (!btn) return;
+  document.querySelectorAll('#ingest-nav button').forEach((el) => el.classList.toggle('active', el === btn));
+  paintIngest(btn.dataset.sec);
+});
+</script>
+</body>
+</html>

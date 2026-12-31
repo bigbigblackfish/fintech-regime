@@ -1,0 +1,75 @@
+<!-- ============================================================
+     ClickHouse 内存约束 —— 16GB Apple M4 开发机专用
+     挂载点：/etc/clickhouse-server/config.d/
+     作用：把 ClickHouse 的缓存水位压到 1GB 容器限额之内
+     ============================================================ -->
+<clickhouse>
+
+    <!-- ★ 硬上限：超过即拒绝查询并抛异常，而不是继续吃内存把整机拖垮
+
+         2026-10-06 调整：700MB → 1000MB。
+         原因：接入真实行情后单表 119,490 行 × 17 列，批量 INSERT 的
+         瞬时解析峰值把常驻内存顶到 623MB/700MB，第三张表起必抛
+         MEMORY_LIMIT_EXCEEDED（667.57MiB 上限被 OvercommitTracker 拒绝）。
+         已配套的三项缓解措施：
+           1) 灌库前 SYSTEM DROP MARK/UNCOMPRESSED CACHE
+           2) 分片 INSERT（20,000 行/片）+ max_insert_block_size=10000
+           3) 幂等改用 DROP PARTITION（同步、几乎零内存）而非 ALTER DELETE
+
+         2026-11-07 调整：1000MB → 1500MB（容器 mem_limit 同步 1280m → 2048m）。
+         原因：任务一行情全量索引仍触发 MEMORY_LIMIT_EXCEEDED，
+         1000MB 占容器限额 78%，无缓冲，查询/合并一波动即被拒绝。
+         1500MB 占 2048m 的 73%，留 ~500MB 给系统/后台合并/OvercommitTracker。 -->
+    <max_server_memory_usage>1572864000</max_server_memory_usage>          <!-- 1500MB -->
+
+    <!-- 标记缓存：压缩标记，控制在 64MB -->
+    <mark_cache_size>67108864</mark_cache_size>
+
+    <!-- 解压数据缓存：控制在 48MB -->
+    <uncompressed_cache_size>50331648</uncompressed_cache_size>
+
+    <!-- 查询结果缓存：32MB 足够本项目的宽表查询 -->
+    <query_cache_size>33554432</query_cache_size>
+
+    <!-- 小数据量场景：预取与后台线程是内存大户，砍到最低 -->
+    <background_pool_size>4</background_pool_size>
+    <background_schedule_pool_size>4</background_schedule_pool_size>
+    <background_message_broker_schedule_pool_size>2</background_message_broker_schedule_pool_size>
+
+    <!--
+      ★ 连锁约束：background_pool_size 砍到 4 后，触发阈值必须同步下调，
+        否则 ClickHouse 启动时直接拒绝：
+        Code: 36 "number_of_free_entries_in_pool_to_execute_mutation (20)
+        is greater than background_pool_size * concurrency_ratio (8)"
+        本项目是只读分析场景，后台合并并发需求极低，压到最小完全够用。
+    -->
+    <merge_tree>
+        <number_of_free_entries_in_pool_to_execute_mutation>4</number_of_free_entries_in_pool_to_execute_mutation>
+        <number_of_free_entries_in_pool_to_lower_max_size_of_merge>2</number_of_free_entries_in_pool_to_lower_max_size_of_merge>
+        <number_of_free_entries_in_pool_to_execute_optimize_entire_partition>4</number_of_free_entries_in_pool_to_execute_optimize_entire_partition>
+    </merge_tree>
+
+    <!-- max_connections 是合法的顶层服务端设置 -->
+    <max_connections>64</max_connections>
+
+    <!-- 数据量 < 100MB，禁用 mmap 缓存避免映射开销 -->
+    <use_mmap_cache>0</use_mmap_cache>
+
+    <!--
+      ★ 用户级设置（max_threads / 内存护栏）已迁移：
+        2026-11-07 实测 config.d 中的 <users>/<profiles> 段不会被
+        ClickHouse 加载（max_threads 仍为 auto、护栏全 0）。
+        用户配置必须放 users.d 目录，见同目录 users.xml（由
+        docker-compose.yml 挂载到 /etc/clickhouse-server/users.d/）。
+    -->
+
+    <!-- 日志：限制到 100MB × 2，防止撑爆 1GB 容器 -->
+    <logger>
+        <level>warning</level>
+        <log>/var/log/clickhouse-server/clickhouse-server.log</log>
+        <errorlog>/var/log/clickhouse-server/clickhouse-server.err.log</errorlog>
+        <size>100M</size>
+        <count>2</count>
+    </logger>
+
+</clickhouse>

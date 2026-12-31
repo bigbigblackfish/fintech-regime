@@ -1,0 +1,25 @@
+{
+  "name": "regime-web",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0 --port 5173",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0 --port 5173",
+    "e2e": "playwright test",
+    "e2e:shots": "playwright test --grep \"答辩主线九站\""
+  },
+  "dependencies": {
+    "dompurify": "3.2.4",
+    "echarts": "5.6.0",
+    "marked": "15.0.7",
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.62.0",
+    "@vitejs/plugin-react": "4.3.4",
+    "vite": "5.4.11"
+  }
+}

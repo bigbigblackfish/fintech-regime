@@ -1,0 +1,22 @@
+
+# 密钥文件，绝不入库/进镜像
+.env
+.env.*
+!.env.example
+__pycache__
+*.pyc
+.venv-test
+**/.venv-test
+**/node_modules
+.git
+.deploy-source
+
+# 以下不进任何镜像，只是每次构建都要塞进上下文，白白拖慢
+*.mp4
+dashboard-bak/
+delivery/
+teaching/
+tools/
+.pytest_cache/
+.coverage
+.coverage.*

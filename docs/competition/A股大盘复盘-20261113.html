@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A股大盘复盘表 · 2026-11-13 收盘</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+<style>
+  :root{
+    --bg:#f5f7fa; --card:#ffffff; --ink:#1f2937; --sub:#5b6675; --muted:#8b95a3;
+    --line:#e5e9ef; --up:#c62828; --down:#2e7d32; --accent:#1d4ed8; --warn:#fff7ed;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"PingFang SC","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;
+    line-height:1.65;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1080px;margin:0 auto;padding:32px 24px 56px}
+  header h1{font-size:26px;margin:0 0 6px;letter-spacing:.3px}
+  .meta{color:var(--sub);font-size:13px;margin:0}
+  .notice{margin:18px 0 0;padding:10px 14px;background:#eef4ff;border-left:3px solid var(--accent);
+    border-radius:0 6px 6px 0;font-size:13px;color:#28406e}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;
+    padding:20px 22px;margin-top:20px;box-shadow:0 1px 3px rgba(20,30,50,.04)}
+  h2{font-size:17px;margin:0 0 14px;padding-left:10px;border-left:3px solid var(--accent)}
+  .tldr{font-size:15px;margin:0 0 16px;color:#26313f}
+  .tldr b{color:var(--up)}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .kpi{background:#fafbfd;border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+  .kpi .k{font-size:12px;color:var(--muted);margin-bottom:4px}
+  .kpi .v{font-size:21px;font-weight:700;letter-spacing:.2px}
+  .kpi .d{font-size:11px;color:var(--sub);margin-top:2px}
+  .up{color:var(--up)} .down{color:var(--down)} .neutral{color:var(--accent)}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th,td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  thead th{background:#f2f5f9;color:#38465a;font-weight:600;font-size:12.5px;
+    border-bottom:1px solid #dce2ea;white-space:nowrap}
+  tbody tr:hover{background:#fafbfd}
+  tr.group td{background:#eef2f8;font-weight:700;color:#243b60;font-size:13px;
+    padding:8px 12px;border-bottom:1px solid #dce2ea}
+  tr.group .src{font-weight:400;color:var(--muted);font-size:11.5px;margin-left:8px}
+  td.item{width:26%;font-weight:600;color:#2c3746}
+  td.val{width:30%;font-variant-numeric:tabular-nums;white-space:nowrap}
+  td.note{color:var(--sub)}
+  .tag{display:inline-block;font-size:11px;padding:1px 6px;border-radius:4px;
+    background:#f0f3f8;color:#4b5a70;margin-right:5px}
+  .chartbox{width:100%;height:270px}
+  .chain{display:flex;align-items:stretch;gap:8px;flex-wrap:wrap}
+  .chain .col{flex:1;min-width:190px;background:#fafbfd;border:1px solid var(--line);
+    border-radius:8px;padding:12px}
+  .chain .ttl{font-size:12px;color:var(--muted);margin-bottom:8px}
+  .chain .node{background:#fff;border:1px solid #dde3ec;border-radius:6px;
+    padding:8px 10px;margin-bottom:7px;font-size:12.5px;color:#2c3746}
+  .chain .node.hot{border-color:#f3c7c7;background:#fff7f7;color:#8f2b2b}
+  .arrow{align-self:center;color:#9aa6b6;font-size:20px}
+  .analysis{font-size:14.5px;color:#2b3542;line-height:1.9;margin:0}
+  .analysis .marker{background:#fff2cc;padding:0 3px;border-radius:2px;font-weight:600}
+  .analysis b{color:#1b2b4a}
+  .srcs{font-size:12px;color:var(--sub);line-height:1.9}
+  .srcs ul{margin:6px 0 0;padding-left:20px}
+  .srcs a{color:var(--accent);text-decoration:none}
+  .disc{margin-top:18px;padding:12px 14px;background:var(--warn);border:1px solid #f4dfc4;
+    border-radius:8px;font-size:12px;color:#7a5322}
+  /* ---- 技术附录 ---- */
+  .appendix{border-top:3px solid var(--accent)}
+  .appendix h3{font-size:14.5px;margin:24px 0 8px;color:#243b60;
+    padding-bottom:6px;border-bottom:1px dashed #d8e0eb}
+  .appendix h3:first-of-type{margin-top:4px}
+  .appendix table{font-size:12.5px}
+  .appendix th,.appendix td{padding:7px 9px}
+  .appendix td.note{font-size:12px}
+  .mini{font-size:12px;color:var(--sub);line-height:1.85}
+  code,.formula{font-family:Consolas,"SF Mono",Menlo,monospace;font-size:11.8px;
+    background:#f1f4f9;border:1px solid #e3e8f0;border-radius:4px;padding:1px 5px;
+    color:#1d3b6e;white-space:normal}
+  pre{background:#f7f9fc;border:1px solid #e3e8f0;border-radius:6px;
+    padding:12px 14px;overflow-x:auto;font-size:12px;line-height:1.75;
+    font-family:Consolas,"SF Mono",Menlo,monospace;color:#2c3746;margin:8px 0 0}
+  .appendix ol,.appendix ul{font-size:12.5px;line-height:1.9;padding-left:22px;margin:6px 0}
+  .appendix li{margin-bottom:3px}
+  .chk{display:inline-block;font-size:11px;padding:1px 7px;border-radius:10px;font-weight:600;white-space:nowrap}
+  .chk.ok{background:#e8f5e9;color:#2e7d32}
+  .chk.warn{background:#fff3e0;color:#b45309}
+  .anchor{color:var(--accent);text-decoration:none;font-size:12px}
+  .kv{font-size:12.5px;color:var(--sub);margin:0 0 8px}
+  .appendix table code{display:inline-block}
+  @media(max-width:720px){.kpis{grid-template-columns:repeat(2,1fr)}.wrap{padding:20px 14px 40px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>A股大盘复盘表 · 2026-11-13（周五收盘）</h1>
+  <p class="meta">主要指数 / 市场宽度 / 成交额 / 板块表现 / 资金流向 ｜ 生成时间：2026-11-15 15:17，技术附录追加：15:49（北京时间） ｜ <a class="anchor" href="#tech-appendix">数据获取说明与计算方法（可复现技术文案）↓</a></p>
+  <div class="notice"><b>休市说明：</b>2026-11-15 为周日，A股休市。本表复盘的是最近一个交易日 <b>2026-11-13（周五）</b> 的收盘数据，非"今日盘中"数据。</div>
+</header>
+
+<section class="card">
+  <h2>一句话结论</h2>
+  <p class="tldr">指数跌幅看着温和，个股却几乎全军覆没：沪指仅 <b>-0.59%</b>，但 85.23% 的个股下跌、上涨占比只有 13.73%。这是<b>权重扛指数、广度先塌</b>的防御切换，不是健康回调；抛压高度集中在 AI 硬件链，且是缩量调仓而非放量出逃。</p>
+  <div class="kpis">
+    <div class="kpi"><div class="k">上证指数</div><div class="v down">-0.59%</div><div class="d">3,634.35 点</div></div>
+    <div class="kpi"><div class="k">上涨家数占比</div><div class="v down">13.73%</div><div class="d">765 涨 / 4,748 跌</div></div>
+    <div class="kpi"><div class="k">沪深京成交额</div><div class="v down">1.67 万亿</div><div class="d">环比 -2,788 亿（-14%）</div></div>
+    <div class="kpi"><div class="k">行业净流出首位</div><div class="v down">-104.24 亿</div><div class="d">元件；净流入首位仅 +13.87 亿</div></div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>复盘表（一张表 · 五大维度）</h2>
+  <table>
+    <thead>
+      <tr><th>项目</th><th>数值 / 涨跌</th><th>读数含义</th></tr>
+    </thead>
+    <tbody>
+      <tr class="group"><td colspan="3">一、主要指数涨跌<span class="src">来源：行情数据（westock-data／上交所市场数据），时点 2026-11-13 收盘</span></td></tr>
+      <tr><td class="item">上证指数 <span class="tag">000001.SH</span></td><td class="val">3,634.35　<span class="down">-0.59%</span></td><td class="note">高开 3,658.72 后走弱，失守 3,650 短线支撑，最低 3,623.84</td></tr>
+      <tr><td class="item">深证成指 <span class="tag">399001.SZ</span></td><td class="val">10,968.79　<span class="down">-2.05%</span></td><td class="note">振幅 2.79%，换手率 2.27%</td></tr>
+      <tr><td class="item">创业板指 <span class="tag">399006.SZ</span></td><td class="val">2,426.08　<span class="down">-3.32%</span></td><td class="note">主要宽基中跌幅最大，振幅 4.45%、换手率 3.14%，筹码交换最剧烈</td></tr>
+      <tr><td class="item">科创50 <span class="tag">000688.SH</span></td><td class="val">1,279.66　<span class="down">-2.30%</span></td><td class="note">振幅 5.46%，科技属性拖累明显</td></tr>
+      <tr><td class="item">沪深300 <span class="tag">000300.SH</span></td><td class="val">4,016.29　<span class="down">-0.68%</span></td><td class="note">大盘权重相对抗跌</td></tr>
+      <tr><td class="item">上证50 <span class="tag">000016.SH</span></td><td class="val">2,775.02　<span class="up">+0.11%</span></td><td class="note">唯一收红的主要宽基，价值/红利撑住指数</td></tr>
+      <tr><td class="item">北证50 <span class="tag">媒体口径</span></td><td class="val"><span class="down">-3.50%</span></td><td class="note">小微盘同步承压（非行情接口一手数据，需核实原文）</td></tr>
+
+      <tr class="group"><td colspan="3">二、市场宽度（涨跌家数）<span class="src">来源：证券时报·数据宝／全市场行情指标，时点 2026-11-13 收盘</span></td></tr>
+      <tr><td class="item">上涨 / 下跌 / 平盘</td><td class="val"><span class="up">765 涨</span> / <span class="down">4,748 跌</span> / 58 平</td><td class="note">上涨占比 13.73%、下跌占比 85.23%，约 5,571 只可交易 A 股</td></tr>
+      <tr><td class="item">涨跌家数比</td><td class="val"><span class="down">约 1 : 6.2</span></td><td class="note">一九分化，广度为本表最弱的一项指标</td></tr>
+      <tr><td class="item">涨停 / 跌停</td><td class="val"><span class="up">38</span> / <span class="down">39</span></td><td class="note">跌停略多于涨停，赚钱效应为负</td></tr>
+      <tr><td class="item">封板率</td><td class="val">61.29%</td><td class="note">24 只触板未封，资金接力意愿不足</td></tr>
+
+      <tr class="group"><td colspan="3">三、成交额变化<span class="src">来源：上交所市场数据（沪市／深市）＋ Choice（沪深京三市口径），时点 2026-11-13</span></td></tr>
+      <tr><td class="item">沪市 / 深市</td><td class="val">7,706.14 亿 / 8,850.54 亿</td><td class="note">沪市成交金额来自上交所披露</td></tr>
+      <tr><td class="item">沪深两市合计</td><td class="val">16,556.68 亿（1.656 万亿）</td><td class="note">较前一交易日缩量约 <b>2,764.14 亿</b></td></tr>
+      <tr><td class="item">沪深京三市合计</td><td class="val">约 1.67 万亿　<span class="down">环比 -14%</span></td><td class="note">较上一交易日缩量 <b>2,788 亿</b>（Choice 口径，含北交所）</td></tr>
+      <tr><td class="item">量比（沪 / 深 / 创业板）</td><td class="val">1.05 / 0.99 / 0.94</td><td class="note">深市与创业板交投活跃度收敛，缩量下跌</td></tr>
+
+      <tr class="group"><td colspan="3">四、板块表现<span class="src">来源：申万一级行业涨跌（券商策略引用）＋ 收评报道，时点 2026-11-13；<b>非一手来源，需核实原文</b></span></td></tr>
+      <tr><td class="item">领涨行业</td><td class="val"><span class="up">家电 +1.47%、银行 +1.46%、食品饮料 +1.18%</span></td><td class="note">防御与低估值消费主导；成都银行、青岛银行、南京银行、江苏银行、杭州银行创历史新高</td></tr>
+      <tr><td class="item">领跌行业</td><td class="val"><span class="down">通信 -4.97%、电子 -3.75%、建材 -3.25%</span></td><td class="note">CPO／PCB／存储芯片、稀土小金属、玻纤全线杀跌</td></tr>
+      <tr><td class="item">风格价差</td><td class="val"><span class="up">红利 +0.68%</span> vs <span class="down">创成长 -5.27%</span></td><td class="note">单日风格价差 <b>5.95 个百分点</b>，极端价值/成长分化</td></tr>
+      <tr><td class="item">逆势热点</td><td class="val">影视院线 / 短剧、猪肉、保险</td><td class="note">幸福蓝海 20CM 涨停、文投控股 5 天 4 板；金新农、天邦食品涨停</td></tr>
+
+      <tr class="group"><td colspan="3">五、资金流向<span class="src">来源：Choice 行业资金流（2026-11-13 收盘）＋ 交易所两融（数据截止 2026-11-12，T-1 披露）</span></td></tr>
+      <tr><td class="item">行业净流入前列</td><td class="val"><span class="up">影视院线 +13.87 亿</span>（居首）</td><td class="note">其后为银行、IT 服务；承接避险与低位题材资金</td></tr>
+      <tr><td class="item">行业净流出前列</td><td class="val"><span class="down">元件 -104.24 亿</span>（居首）</td><td class="note">其后为通信设备、半导体；净流出首位约为净流入首位的 <b>7.5 倍</b></td></tr>
+      <tr><td class="item">两融余额（全市场）</td><td class="val">23,028.65 亿</td><td class="note">融资 22,663.29 亿、融券 290.34 亿；<b>数据截止 11-12，非当日</b></td></tr>
+      <tr><td class="item">杠杆资金动向</td><td class="val">融资净流入 +6.85 亿；两融占成交 9.00%</td><td class="note">余额在 2.3 万亿附近横盘、占比回落，杠杆资金观望、既未加仓也未明显撤离</td></tr>
+    </tbody>
+  </table>
+  <p class="srcs" style="margin-top:12px">
+    <b>口径分歧说明：</b>涨跌家数另有 21 财经雷达"沪深两市 744 涨 / 4,415 跌"口径，跌停数部分媒体记为 34 只；差异源于是否含北交所、是否剔除 ST 与次新股。本表统一采用证券时报·数据宝"不含当日上市新股的全市场可交易 A 股"口径（765／4,748／58，涨停 38、跌停 39）。成交额 1.656 万亿（沪深两市）与 1.67 万亿（沪深京三市）为不同市场范围，非数据矛盾。
+  </p>
+</section>
+
+<section class="card">
+  <h2>指数涨跌与风格分化</h2>
+  <div id="idxChart" class="chartbox"></div>
+  <p class="srcs">数据来源：行情数据（westock-data），2026-11-13 收盘。A股惯例：红涨绿跌。</p>
+</section>
+
+<section class="card">
+  <h2>情绪传导链：外部冲击 → 中间变量 → A股映射</h2>
+  <div class="chain">
+    <div class="col">
+      <div class="ttl">① 外部触发（11-12 美东／国际）</div>
+      <div class="node hot">英伟达董事会宣布黄仁勋辞去总裁、CEO 及董事职务；当日开盘跌超 14%、收盘仍跌超 4%</div>
+      <div class="node hot">特朗普称"不需要与伊朗达成协议"；ICE 布油 +3.4%、伦敦金现 -2.8%</div>
+    </div>
+    <div class="arrow">→</div>
+    <div class="col">
+      <div class="ttl">② 中间变量</div>
+      <div class="node">AI 硬件景气与估值叙事被质疑 → 全球科技风险溢价上升</div>
+      <div class="node">地缘不确定性回升 → 全球风险偏好收敛</div>
+      <div class="node">内部：科技定价由"估值扩张"转向"业绩兑现"（中泰证券戴志锋观点，非一手来源）</div>
+    </div>
+    <div class="arrow">→</div>
+    <div class="col">
+      <div class="ttl">③ A股映射（11-13）</div>
+      <div class="node">高换手成长链杀跌：通信 -4.97%、电子 -3.75%，元件净流出 -104.24 亿</div>
+      <div class="node">避险资金转向银行、红利、影视：上证50 +0.11%、红利 +0.68%</div>
+      <div class="node">缩量 -14%：调仓换手为主，非增量资金恐慌离场</div>
+    </div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>表下说明 · 情绪驱动与风险判断依据</h2>
+  <p class="analysis">今天（指 11-13 交易日）的市场情绪由<b>两个外部事件叠加一个内部定价切换</b>驱动：其一，美东时间 11-12 英伟达宣布黄仁勋辞任总裁、CEO 及董事职务，股价开盘跌超 14%、收盘仍跌超 4%，直接动摇了 AI 硬件链的景气与估值叙事，A股 CPO、PCB、存储芯片、元件随之集体杀跌；其二，同日特朗普"不需要与伊朗达成协议"的表态令美伊缓和预期反复，布油 +3.4%、伦敦金现 -2.8%，全球风险偏好收敛；其三，内部层面，科技板块定价正从"重估值扩张"转向"重业绩兑现"（中泰证券戴志锋观点，需核实原文），在缺乏增量资金的环境下，资金从高换手成长切向银行、红利、食品饮料与影视短剧等防御/低位方向，成都银行等 5 家银行创历史新高即为佐证——上证50 +0.11% 与创业板指 -3.32% 的背离说明这不是全面风险出清，而是结构性避险。<span class="marker">风险判断依据的核心指标是「市场宽度（涨跌家数比／上涨家数占比）」</span>：765 涨对 4,748 跌、上涨占比仅 13.73%、涨跌比约 1:6.2，且跌停 39 只略多于涨停 38 只、封板率仅 61.29%——沪指只跌 0.59% 却有 85.23% 个股下跌，属于"少数权重撑住指数、广度先行恶化"的典型脆弱结构，按市场状态分档应归入<b>普遍转弱／防御切换（需防）</b>，而非健康回调。辅助验证指标有三个：<b>成交额环比 -14%（1.67 万亿）</b>说明是缩量调仓而非放量恐慌出逃、抛压集中于元件单板块 -104.24 亿（约为净流入首位 +13.87 亿的 7.5 倍）；<b>风格价差 5.95 个百分点</b>（红利 +0.68% vs 创成长 -5.27%）确认防御切换而非普跌；<b>两融交易占成交比 9.00% 且融资净流入仅 +6.85 亿</b>（数据截止 11-12）显示杠杆资金观望、未在回调中承接。因此后续能否修复，观察点不在指数点位，而在上面三个指标：上涨家数占比能否回到 50% 以上、成交额能否止跌回升、元件与通信设备的资金净流出是否收敛；三者未同步改善前，广度恶化通常先于指数企稳，风险偏高的判断维持不变。（行业"主力资金流"为按大单口径的统计推断，参考意义有限；两融为 T-1 披露数据，不代表当日杠杆行为。）</p>
+  <div class="disc"><b>免责声明</b>：以上内容基于公开数据和量化分析，仅供参考，不构成投资建议。市场有风险，投资需谨慎。任何投资决策应结合个人风险承受能力、资金状况和投资目标独立判断，必要时咨询持牌专业机构。过往表现不预示未来收益。</div>
+</section>
+
+<section class="card">
+  <h2>数据来源与时点</h2>
+  <div class="srcs">
+    <ul>
+      <li><b>指数行情</b>：行情数据接口 westock-data quote（sh000001／sz399001／sz399006／sh000688／sh000016／sh000300），2026-11-13 收盘；沪市成交金额经上交所"市场数据"页面交叉核对（<a href="https://www.sse.com.cn/home/wechat/marketData/" target="_blank">sse.com.cn</a>，2026-11-13 16:29）。</li>
+      <li><b>涨跌家数／涨跌停</b>：证券时报·数据宝，"38只股涨停 最大封单资金4.96亿元"，2026-11-13 16:49（<a href="https://dy.163.com/article/LBKLTH5U053469RG.html" target="_blank">转载页面</a>，非一手来源）；并与"A股行情指标"表格口径交叉核对。</li>
+      <li><b>成交额／行业资金／盘面</b>：Choice 口径收评"2026.11.13沪深京成交1.67万亿缩量"，2026-11-13（<a href="https://gu.qq.com/resources/shy/news/detail-v2/index.html?t=1#/index?_tentrees_trans=0&id=SN2026111318243698b83db8" target="_blank">腾讯自选股</a>，非一手来源，需核实原文）。</li>
+      <li><b>行业涨跌／风格与事件归因</b>：券商策略点评"11月13日A股分化，红利领涨成长跌，成交缩量14%"，发布于 2026-11-15（<a href="https://gu.qq.com/resources/shy/news/detail-v2/index.html?t=1#/index?_tentrees_trans=0&id=SN2026111508193794d1313b" target="_blank">腾讯自选股</a>，非一手来源，需核实原文）。</li>
+      <li><b>两融数据</b>：截至 2026-11-12 全市场两融余额，国元点金"透过双融数据看本质"／证券时报 e 公司"两市融资余额增加6.85亿元"，2026-11-13 发布（非一手来源，交易所 T 日盘后披露 T-1 数据）。</li>
+      <li><b>收评交叉核对</b>：A股收评"创业板指跌3.32%，全市场超4700只个股飘绿"，2026-11-13；21财经雷达收评，2026-11-13。</li>
+    </ul>
+  </div>
+</section>
+
+<section class="card appendix" id="tech-appendix">
+  <h2>附录 · 数据获取说明、栏目设计与计算方法（可复现技术文案）</h2>
+  <p class="kv">适用范围：本页全部数值、结论与图表。文档版本 v1.1（2026-11-15 追加）。全局约定：<code>T = 2026-11-13（周五收盘）</code>；金额单位人民币；A股配色红涨绿跌；百分比保留 2 位小数；来源编号 D1–D8 在本附录内通用。</p>
+
+  <h3>A. 目标周期判定（复现第一步）</h3>
+  <p class="mini">行情类问题中的"今天"必须先过交易状态判定，不能把运行日直接当作数据日。本次判定逻辑：</p>
+  <pre>now = 2026-11-15 15:17 (GMT+8, Sunday)
+if is_weekend(now) or is_holiday(now):
+    T   = last_trading_day_before(now)   # 2026-11-13 (Fri)
+    tag = "休市 / 复盘最近交易日"
+elif now &lt; 09:30:
+    T, tag = last_trading_day_before(now), "盘前"
+elif now &lt; 15:00:
+    T, tag = today, "盘中（未收盘，不用于收盘复盘）"
+else:
+    T, tag = today, "收盘"</pre>
+  <table>
+    <thead><tr><th>判定项</th><th>本次取值</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td class="item">运行环境 / 时刻</td><td class="val">Windows · bash · 2026-11-15 15:17 GMT+8</td><td class="note">由 <code>date "+%Y-%m-%d %A %H:%M %Z"</code> 取得</td></tr>
+      <tr><td class="item">星期 / 交易状态</td><td class="val">Sunday · 休市</td><td class="note">A股周末不开市</td></tr>
+      <tr><td class="item">目标数据日 T</td><td class="val"><b>2026-11-13（周五）收盘</b></td><td class="note">最近一个已完成收盘的交易日；页面首屏已显式标注，避免把历史数据表述为"今日盘中"</td></tr>
+      <tr><td class="item">时点例外</td><td class="val">两融 = T-1（2026-11-12）</td><td class="note">交易所 T 日盘后披露 T-1 余额，页面已单独标注截止日，不与当日行情混用</td></tr>
+    </tbody>
+  </table>
+
+  <h3>B. 数据获取说明</h3>
+  <p class="mini"><b>B1 · 取数路由（固定优先级，逐级降级）</b></p>
+  <table>
+    <thead><tr><th>层级</th><th>数据源</th><th>本次命中情况</th><th>处置</th></tr></thead>
+    <tbody>
+      <tr><td class="item">1</td><td class="val">用户已连接的金融类 MCP</td><td class="note"><b>未命中</b>：本会话仅连接 agent-mail，无行情／财务／资金类 MCP</td><td class="note">记录原因后降级，不裸答、不凭记忆填数</td></tr>
+      <tr><td class="item">2</td><td class="val">domain_search 多源检索</td><td class="note"><b>命中</b>：2 次调用，返回行情快照、宽度、成交、板块、行业资金、事件归因、两融及原始引用</td><td class="note">作为主数据源</td></tr>
+      <tr><td class="item">3</td><td class="val">WebSearch 公开兜底</td><td class="note"><b>未启用</b>：第 2 层已覆盖全部字段需求</td><td class="note">无需降级；若启用须标媒体名 + 日期 + 非实时</td></tr>
+      <tr><td class="item">校验层</td><td class="val">交易所页面 / 数据宝 / 媒体收评</td><td class="note"><b>命中</b>：上交所市场数据、证券时报·数据宝、21 财经雷达</td><td class="note">用于交叉核对与口径分歧识别，不替代主数据源</td></tr>
+    </tbody>
+  </table>
+
+  <p class="mini" style="margin-top:12px"><b>B2 · 检索意图原文（逐字，可原样重放）</b>。委派保持"一句话意图"，字段筛选、表格化、排序与计算一律在取回数据后由主流程完成。</p>
+  <pre>query-1 = "复盘 A 股 2026年11月13日收盘的大盘表现与资金流向"
+query-2 = "查询 A 股 2026年11月13日收盘的涨跌家数、涨停跌停家数与两融余额等市场宽度数据"</pre>
+  <p class="mini">query-2 为必要补查：query-1 未返回用户明确要求的涨跌家数维度，属增量检索而非重复调用。两次返回均含结构化原始表与可点击引用，据此建立下列数据源清单。</p>
+
+  <p class="mini" style="margin-top:12px"><b>B3 · 数据源清单</b>（层级标注遵循：一手 &gt; 专业数据商统计 &gt; 财经媒体 &gt; 券商观点）</p>
+  <table>
+    <thead><tr><th>编号</th><th>来源 / 层级</th><th>覆盖字段</th><th>数据时点</th><th>复核入口</th></tr></thead>
+    <tbody>
+      <tr><td class="item">D1</td><td class="note">行情接口 westock-data quote（行情快照，一手接口）</td><td class="note">6 大指数 <code>price / prev_close / change / change_percent / amount / turnover_rate / volume_ratio / range_pct</code></td><td class="note">2026-11-13 收盘</td><td class="note">检索返回的 quote 原始表</td></tr>
+      <tr><td class="item">D2</td><td class="note">上交所"市场数据"页（交易所披露，一手）</td><td class="note">上证指数 3634.353 / −0.59% / 7706.14 亿；科创50 1000.08 亿、沪深300 4602.46 亿；沪市融资融券</td><td class="note">2026-11-13 16:29</td><td class="note"><a href="https://www.sse.com.cn/home/wechat/marketData/" target="_blank">sse.com.cn</a></td></tr>
+      <tr><td class="item">D3</td><td class="note">证券时报·数据宝《38只股涨停 最大封单资金4.96亿元》（媒体统计，非一手）</td><td class="note">765 / 4748 / 58、涨停 38、跌停 39、主板 36 / 创业板 2、封单与连板结构</td><td class="note">2026-11-13 16:49</td><td class="note"><a href="https://dy.163.com/article/LBKLTH5U053469RG.html" target="_blank">转载页</a></td></tr>
+      <tr><td class="item">D4</td><td class="note">"A股行情指标"聚合表（二手聚合）</td><td class="note">765 / 4748 / 38 / 39，用于交叉核对 D3</td><td class="note">2026-11-13</td><td class="note">检索返回表格</td></tr>
+      <tr><td class="item">D5</td><td class="note">Choice 口径收评（第三方数据二次引用，非一手）</td><td class="note">沪深京 1.67 万亿、缩量 2788 亿、行业涨跌榜、行业净流入／净流出、盘面个股与机构观点</td><td class="note">2026-11-13</td><td class="note"><a href="https://gu.qq.com/resources/shy/news/detail-v2/index.html?t=1#/index?_tentrees_trans=0&amp;id=SN2026111318243698b83db8" target="_blank">腾讯自选股</a></td></tr>
+      <tr><td class="item">D6</td><td class="note">券商策略点评（研报观点，非一手，需核实原文）</td><td class="note">申万一级行业涨跌幅、红利／创成长风格、英伟达与美伊事件、油价金价、机构观点、技术位</td><td class="note">发布 2026-11-15，数据日 11-13</td><td class="note"><a href="https://gu.qq.com/resources/shy/news/detail-v2/index.html?t=1#/index?_tentrees_trans=0&amp;id=SN2026111508193794d1313b" target="_blank">腾讯自选股</a></td></tr>
+      <tr><td class="item">D7</td><td class="note">媒体收评（非一手）</td><td class="note">沪深两市 16556.68 亿、缩量 2764.14 亿、北证50 −3.5%、744 / 4415、跌停 34</td><td class="note">2026-11-13</td><td class="note">收评报道与 21 财经雷达</td></tr>
+      <tr><td class="item">D8</td><td class="note">两融（交易所 T-1 数据经媒体转引，非一手）</td><td class="note">23028.65 亿 / 22663.29 亿 / 290.34 亿 / +6.85 亿 / 9.00% / +0.03% / −0.42%</td><td class="note"><b>数据截止 2026-11-12</b>，发布 11-13</td><td class="note">证券时报 e 公司、国元点金</td></tr>
+    </tbody>
+  </table>
+
+  <p class="mini" style="margin-top:12px"><b>B4 · 字段映射字典</b>（页面展示值 → 原始字段 → 来源 → 换算 → 取值方式）</p>
+  <table>
+    <thead><tr><th>页面字段</th><th>原始字段 / 键</th><th>来源</th><th>单位换算</th><th>取值方式</th></tr></thead>
+    <tbody>
+      <tr><td class="item">收盘点位</td><td class="note"><code>price</code></td><td class="note">D1 / D2</td><td class="note">点，原值</td><td class="note">直取</td></tr>
+      <tr><td class="item">指数涨跌幅</td><td class="note"><code>change_percent</code></td><td class="note">D1</td><td class="note">%，原值</td><td class="note">直取，并用 F1 复算校验</td></tr>
+      <tr><td class="item">沪市／深市成交额</td><td class="note"><code>amount</code></td><td class="note">D1 / D2</td><td class="note">元 ÷ 1e8 → 亿元（F2）</td><td class="note">换算</td></tr>
+      <tr><td class="item">换手率／量比／振幅</td><td class="note"><code>turnover_rate / volume_ratio / range_pct</code></td><td class="note">D1</td><td class="note">% ／ 倍 ／ %，原值</td><td class="note">直取，不重算</td></tr>
+      <tr><td class="item">涨跌家数、涨停／跌停</td><td class="note">数据宝"不含当日上市新股的可交易A股"统计</td><td class="note">D3 / D4</td><td class="note">只，原值</td><td class="note">直取 + 双源交叉核对</td></tr>
+      <tr><td class="item">沪深京成交额、缩量额</td><td class="note">Choice 收评文本值</td><td class="note">D5</td><td class="note">万亿元 / 亿元</td><td class="note">直取，1.67 万亿按 16,700 亿参与 F4</td></tr>
+      <tr><td class="item">申万一级行业涨跌幅</td><td class="note">券商策略引用值</td><td class="note">D6</td><td class="note">%，原值</td><td class="note">直取，不重算（成分与加权方式未披露）</td></tr>
+      <tr><td class="item">风格指数涨跌</td><td class="note">红利指数 / 创成长</td><td class="note">D6</td><td class="note">%，原值</td><td class="note">直取，与行业口径分开标注</td></tr>
+      <tr><td class="item">行业资金净额</td><td class="note">Choice 行业资金流</td><td class="note">D5</td><td class="note">亿元，原值</td><td class="note">直取（按大单口径的统计推断）</td></tr>
+      <tr><td class="item">两融诸项</td><td class="note">全市场余额 / 融资 / 融券 / 净买入 / 占成交比</td><td class="note">D8</td><td class="note">亿元 / %，原值</td><td class="note">直取，强制标注 T-1</td></tr>
+      <tr><td class="item">事件幅度（英伟达、布油、金现）</td><td class="note">券商策略引述</td><td class="note">D6</td><td class="note">%，原值</td><td class="note">直取，仅用于归因链，不进入任何计算</td></tr>
+    </tbody>
+  </table>
+
+  <p class="mini" style="margin-top:12px"><b>B5 · 未取得维度的处理</b>：北向资金（沪深港通当日净买入）、全市场主力资金净额、龙虎榜与完整连板梯队，本次未取得可靠且可核对的数据，因此<b>不列入表格</b>，不以估算值或占位数字填充。规则固定为：缺数据 → 省略 + 在口径说明中交代，不虚构。</p>
+
+  <h3>C. 各栏目设计</h3>
+  <table>
+    <thead><tr><th>栏目</th><th>要回答的问题</th><th>行项目构成</th><th>主数据源</th><th>口径</th><th>判读规则（分析约定，非交易所标准）</th></tr></thead>
+    <tbody>
+      <tr><td class="item">一 · 主要指数涨跌</td><td class="note">跌了多少？是谁在扛指数？</td><td class="note">6 个主要宽基点位与涨跌幅 + 北证50（媒体口径，单列标注）</td><td class="note">D1 / D2 / D7</td><td class="note">T 日收盘价与涨跌幅</td><td class="note">以上证50 与创业板指的差值（F13）识别风格背离；只描述分化，不据此判涨跌方向</td></tr>
+      <tr><td class="item">二 · 市场宽度</td><td class="note">下跌是个别权重还是全市场？</td><td class="note">涨／跌／平家数与占比、涨跌家数比、涨停／跌停、封板率</td><td class="note">D3 / D4</td><td class="note">全市场可交易 A 股，不含当日上市新股</td><td class="note"><b>本报告的风险判断主指标</b>。用"上涨占比"而非绝对家数，保证跨日可比；上涨占比低于 20% 记为极弱广度；跌停数 ≥ 涨停数且封板率偏低，记为赚钱效应为负</td></tr>
+      <tr><td class="item">三 · 成交额变化</td><td class="note">抛压有无增量资金？</td><td class="note">沪／深分市场、沪深两市合计、沪深京三市合计、环比缩量、量比</td><td class="note">D1 / D2 / D5 / D7</td><td class="note">两套市场范围并列，各自独立计算环比</td><td class="note">环比降幅 ≥ 10% 记为明显缩量；缩量下跌判定为调仓换手而非放量出逃。两个范围的降幅须互相校验（F5）</td></tr>
+      <tr><td class="item">四 · 板块表现</td><td class="note">钱从哪里撤、往哪里去？</td><td class="note">申万一级领涨／领跌各前三、风格价差、逆势热点与代表个股</td><td class="note">D5 / D6</td><td class="note">申万一级行业口径与风格指数口径分开标注，不混算</td><td class="note">风格价差 &gt; 3 个百分点记为极端分化；行业涨跌与细分概念分列，避免颗粒度错配</td></tr>
+      <tr><td class="item">五 · 资金流向</td><td class="note">流向是配置信号还是单日脉冲？</td><td class="note">行业净流入／净流出首位、集中度倍数、两融余额与融资净额、占成交比</td><td class="note">D5 / D8</td><td class="note">Choice 大单口径（当日）与交易所两融（T-1）分别标注时点</td><td class="note">单日行业资金流只作结构描述，不作配置结论；杠杆数据须带截止日；净流出／净流入倍数用于衡量抛压集中度</td></tr>
+      <tr><td class="item">表下说明段</td><td class="note">情绪由什么驱动？风险依据哪个指标？</td><td class="note">固定五段式：外部事件 → 中间变量 → A股映射 → 风险判档（点名主指标）→ 辅助指标与观察清单</td><td class="note">D5 / D6 + 上述派生值</td><td class="note">归因属相关性描述，非因果检验</td><td class="note">风险判断必须写出<b>具体指标名称与数值</b>（本次为上涨家数占比 13.73% 与涨跌比 1:6.2），不得只给形容词</td></tr>
+    </tbody>
+  </table>
+  <p class="mini" style="margin-top:10px"><b>设计原则</b>：① 指数与宽度必须并排，否则无法识别"权重撑指数、广度先恶化"；② 广度用占比而非绝对家数，避免市场范围变化导致跨日不可比；③ 成交额的两种市场范围并列而不相加；④ 板块与风格两套口径分开标注；⑤ 单日资金与 T-1 杠杆分开标注时点；⑥ 传导链必须经过"中间变量"，不写"事件 → 指数"的跳步归因；⑦ 图表严格红涨绿跌（<code>v &gt;= 0 ? '#c62828' : '#2e7d32'</code>）。</p>
+
+  <h3>D. 计算方法（公式 + 代入 + 结果）</h3>
+  <p class="mini">下列 F1–F13 为本页全部派生值。凡来源未披露分子／分母的字段一律直取、不自行构造假设，清单见本节末。</p>
+  <table>
+    <thead><tr><th>编号</th><th>指标</th><th>公式</th><th>代入</th><th>结果 / 页面位置</th></tr></thead>
+    <tbody>
+      <tr><td class="item">F1</td><td class="note">涨跌幅校验式</td><td class="note"><code>(price − prev_close) ÷ prev_close × 100</code></td><td class="note">(3634.35 − 3655.83) ÷ 3655.83 × 100 = −21.48 ÷ 3655.83</td><td class="note">−0.5876% → 显示 <b>−0.59%</b>，与 D1 的 <code>change_percent</code> 一致；用于验证接口值未被误读</td></tr>
+      <tr><td class="item">F2</td><td class="note">成交额单位换算</td><td class="note"><code>amount ÷ 1e8</code></td><td class="note">770,614,169,984 ÷ 1e8</td><td class="note"><b>7,706.14 亿元</b>（沪市）；深市同法得 8,850.54 亿元</td></tr>
+      <tr><td class="item">F3</td><td class="note">沪深两市合计</td><td class="note"><code>沪 + 深</code></td><td class="note">7,706.14 + 8,850.54</td><td class="note"><b>16,556.68 亿元</b>（1.656 万亿），表格第三栏</td></tr>
+      <tr><td class="item">F4</td><td class="note">前一交易日成交额（反推）</td><td class="note"><code>当日 + 缩量额</code></td><td class="note">16,556.68 + 2,764.14；16,700 + 2,788</td><td class="note"><b>19,320.82 亿</b>（沪深口径）／<b>19,488 亿</b>（沪深京口径）</td></tr>
+      <tr><td class="item">F5</td><td class="note">成交额环比降幅</td><td class="note"><code>缩量额 ÷ 前值 × 100</code></td><td class="note">2,764.14 ÷ 19,320.82；2,788 ÷ 19,488</td><td class="note"><b>14.31% / 14.31%</b> → 四舍五入统一写 <b>−14%</b>；两口径互为校验</td></tr>
+      <tr><td class="item">F6</td><td class="note">上涨／下跌／平盘占比</td><td class="note"><code>各类家数 ÷ 总家数 × 100</code>，总家数 = 765+4748+58 = 5,571</td><td class="note">765÷5571 / 4748÷5571 / 58÷5571</td><td class="note"><b>13.73% / 85.23% / 1.04%</b>，合计 100.00%；结论卡与宽度栏</td></tr>
+      <tr><td class="item">F7</td><td class="note">涨跌家数比</td><td class="note"><code>下跌 ÷ 上涨</code></td><td class="note">4,748 ÷ 765</td><td class="note"><b>6.21</b> → 记作 <b>1 : 6.2</b>；风险判断主指标之一</td></tr>
+      <tr><td class="item">F8</td><td class="note">封板率</td><td class="note"><code>涨停 ÷ (涨停 + 触板未封) × 100</code></td><td class="note">38 ÷ (38 + 24) × 100</td><td class="note"><b>61.29%</b>；与检索返回的封板率一致</td></tr>
+      <tr><td class="item">F9</td><td class="note">风格价差（百分点）</td><td class="note"><code>红利涨跌幅 − 创成长涨跌幅</code></td><td class="note">0.68 − (−5.27)</td><td class="note"><b>5.95 pct</b>；板块栏与风险辅助指标</td></tr>
+      <tr><td class="item">F10</td><td class="note">资金集中度倍数</td><td class="note"><code>|净流出首位| ÷ |净流入首位|</code></td><td class="note">104.24 ÷ 13.87</td><td class="note"><b>7.51</b> → <b>7.5 倍</b>；用于判断抛压集中而非普跌性失血</td></tr>
+      <tr><td class="item">F11</td><td class="note">融资余额环比</td><td class="note"><code>融资净买入 ÷ 融资余额 × 100</code></td><td class="note">6.85 ÷ 22,663.29 × 100</td><td class="note"><b>0.030%</b> → 与来源"环比增 0.03%"一致</td></tr>
+      <tr><td class="item">F12</td><td class="note">两融余额加总校验</td><td class="note"><code>融资余额 + 融券余额</code> 对比披露总额</td><td class="note">22,663.29 + 290.34 = 22,953.63，披露总额 23,028.65</td><td class="note"><b>差 75.02 亿，未通过</b>。来源未说明差额构成，按 R6 标"待核实"，页面按原值分别列示，<b>不据此推出任何结论</b></td></tr>
+      <tr><td class="item">F13</td><td class="note">指数风格背离（定性用）</td><td class="note"><code>上证50 涨跌幅 − 创业板指涨跌幅</code></td><td class="note">0.11 − (−3.32)</td><td class="note"><b>3.43 pct</b>；支撑"结构性避险而非全面出清"的判断</td></tr>
+    </tbody>
+  </table>
+  <p class="mini" style="margin-top:10px"><b>直接取数、不重算清单</b>：量比 1.05 / 0.99 / 0.94、换手率、日内振幅、申万一级行业涨跌幅、行业资金净额、两融占成交比 9.00%、北证50 −3.5%、事件幅度（英伟达收跌超 4%、布油 +3.4%、伦敦金现 −2.8%）。理由：原始分子／分母未随来源披露，自行构造会引入不可复现的假设；这些字段只作事实陈述，不参与派生计算。</p>
+
+  <h3>E. 口径分歧裁定规则与台账</h3>
+  <div class="mini">
+    <b>R1 层级优先</b>：交易所／行情接口 &gt; 专业数据商统计 &gt; 财经媒体 &gt; 券商观点（观点仅用于归因，不作为行情数值来源）。<br>
+    <b>R2 多口径</b>：同一指标只选一个主口径贯穿全表，其余口径在表下或本附录列出并写明差异原因，禁止单元格混用。<br>
+    <b>R3 范围差异</b>：沪深两市与沪深京三市不是数据矛盾，并列展示并标注范围，不做加减合并。<br>
+    <b>R4 时点</b>：T-1 数据必须标注截止日，不得表述为"当日"；盘中数据不得用于收盘复盘。<br>
+    <b>R5 缺失</b>：未取得的维度省略并说明，不估算、不占位。<br>
+    <b>R6 校验失败</b>：数值降级为"待核实"，从结论推导链中剔除，不静默修改原值。
+  </div>
+  <table style="margin-top:10px">
+    <thead><tr><th>分歧项</th><th>采用口径（A）</th><th>其他口径（B）</th><th>裁定依据</th></tr></thead>
+    <tbody>
+      <tr><td class="item">涨跌家数</td><td class="note">765 / 4,748 / 58，全市场可交易 A 股、不含当日新股（D3 与 D4 互证）</td><td class="note">744 / 4,415（D7，沪深两市）</td><td class="note">R1 + R2；差异来自是否含北交所、ST 与次新剔除规则</td></tr>
+      <tr><td class="item">跌停家数</td><td class="note">39（D3 与 21 财经一致）</td><td class="note">34（D7 收评）</td><td class="note">R2；38/39 与数据宝同文且双源一致，取 39 并在表下披露 34</td></tr>
+      <tr><td class="item">成交额</td><td class="note">1.656 万亿（沪深两市）与 1.67 万亿（沪深京）并列</td><td class="note">—</td><td class="note">R3；两者降幅均为 14.31%，互相印证而非冲突</td></tr>
+      <tr><td class="item">两融加总</td><td class="note">分项 22,663.29 + 290.34 = 22,953.63</td><td class="note">披露总额 23,028.65，差 75.02 亿</td><td class="note">R6；标待核实，不参与结论</td></tr>
+      <tr><td class="item">北证50 −3.5%</td><td class="note">媒体口径，表中标注"需核实原文"</td><td class="note">无行情接口一手值</td><td class="note">R1；仅作定性补充，<b>不进入 ECharts 图表</b>（图表只含 D1 的 6 个指数）</td></tr>
+    </tbody>
+  </table>
+
+  <h3>F. 复现步骤（按顺序执行即可重建本页）</h3>
+  <ol>
+    <li>取运行时刻：<code>date "+%Y-%m-%d %A %H:%M %Z"</code>，按附录 A 判定 T 与交易状态标签。</li>
+    <li>检查会话已连接的金融类 MCP；若无，记录降级原因（本次为"仅 agent-mail，无行情类 MCP"）。</li>
+    <li>按 B2 的 query-1 检索；若返回中缺涨跌家数，再执行 query-2。保留返回的原始表与引用链接。</li>
+    <li>按 B4 抽取字段，执行 F2 单位换算；用 F1 复算 <code>change_percent</code> 与接口值比对。</li>
+    <li>按 C 组装五个栏目；缺失维度按 R5 省略；按 R3/R4 标注市场范围与数据截止日。</li>
+    <li>逐条执行 F3–F11、F13 的代入计算，百分比保留 2 位小数；F12 若不平，标待核实且不写入结论。</li>
+    <li>跑 G 的全部校验式；任一数值类不通过，回到第 4 步核对原始字段，不得直接改结论。</li>
+    <li>生成 HTML：浅底研报风、首屏结论卡、单张大表、ECharts CDN 横向柱（颜色按 <code>v &gt;= 0 ? 红 : 绿</code>）、CSS 传导链、表下说明段、来源清单、本附录。</li>
+    <li>交付前抽出内联 script 做语法校验，通过后呈现文件：</li>
+  </ol>
+  <pre>python -c "import re; p='A股大盘复盘-20261113.html'; s=open(p,encoding='utf-8').read(); b=re.findall(r'&lt;script(?![^&gt;]*src)[^&gt;]*&gt;(.*?)&lt;/script&gt;',s,re.S); open('_check.js','w',encoding='utf-8').write('\n'.join(b))"
+node --check _check.js</pre>
+  <p class="mini">本次执行结果：内联 script 块 1 个，<code>node --check</code> 通过；临时 <code>_check.js</code> 校验后已删除，不作为交付物。</p>
+
+  <h3>G. 自洽校验清单（本次全部实跑结果）</h3>
+  <table>
+    <thead><tr><th>校验式</th><th>期望</th><th>本次结果</th><th>状态</th></tr></thead>
+    <tbody>
+      <tr><td class="item">765 + 4,748 + 58</td><td class="val">= 5,571</td><td class="note">5,571</td><td class="note"><span class="chk ok">通过</span></td></tr>
+      <tr><td class="item">13.73% + 85.23% + 1.04%</td><td class="val">= 100.00%</td><td class="note">100.00%</td><td class="note"><span class="chk ok">通过</span></td></tr>
+      <tr><td class="item">7,706.14 + 8,850.54</td><td class="val">= 16,556.68 亿</td><td class="note">16,556.68 亿，与 D7 收评一致</td><td class="note"><span class="chk ok">通过</span></td></tr>
+      <tr><td class="item">2,764.14 ÷ 19,320.82</td><td class="val">≈ 14%</td><td class="note">14.31%</td><td class="note"><span class="chk ok">通过</span></td></tr>
+      <tr><td class="item">2,788 ÷ 19,488</td><td class="val">≈ 14%，且与上式一致</td><td class="note">14.31%，两口径一致</td><td class="note"><span class="chk ok">通过</span></td></tr>
+      <tr><td class="item">(3634.35 − 3655.83) ÷ 3655.83</td><td class="val">= 接口 −0.59%</td><td class="note">−0.5876% → −0.59%</td><td class="note"><span class="chk ok">通过</span></td></tr>
+      <tr><td class="item">38 ÷ (38 + 24)</td><td class="val">= 61.29%</td><td class="note">61.29%</td><td class="note"><span class="chk ok">通过</span></td></tr>
+      <tr><td class="item">104.24 ÷ 13.87</td><td class="val">≈ 7.5</td><td class="note">7.51</td><td class="note"><span class="chk ok">通过</span></td></tr>
+      <tr><td class="item">0.68 − (−5.27)</td><td class="val">= 5.95</td><td class="note">5.95 pct</td><td class="note"><span class="chk ok">通过</span></td></tr>
+      <tr><td class="item">6.85 ÷ 22,663.29</td><td class="val">≈ 0.03%</td><td class="note">0.030%</td><td class="note"><span class="chk ok">通过</span></td></tr>
+      <tr><td class="item">22,663.29 + 290.34 vs 23,028.65</td><td class="val">应相等</td><td class="note">差 75.02 亿，来源未说明构成</td><td class="note"><span class="chk warn">待核实 · 不参与结论</span></td></tr>
+      <tr><td class="item">内联 JS <code>node --check</code></td><td class="val">无语法错误</td><td class="note">通过</td><td class="note"><span class="chk ok">通过</span></td></tr>
+    </tbody>
+  </table>
+
+  <h3>H. 已知局限与不可复现项</h3>
+  <ul>
+    <li><b>非一手来源</b>：D3、D5、D6、D7、D8 均为媒体／数据商／券商二次引用，需核实原文；D6 的策略观点与技术位仅作归因参考，不作为行情数值。</li>
+    <li><b>行业主力资金流</b>是按大单／中单／小单划分的统计推断，不同数据商口径差异较大，单日数值不可跨源直接比较。</li>
+    <li><b>两融为 T-1</b>（数据截止 2026-11-12），不能代表 11-13 当日的杠杆行为；F12 加总不平亦未解决。</li>
+    <li><b>归因是相关性描述</b>，未做事件研究或因果检验；事件时点跨时区（11-12 美东 → 11-13 A股），未做收益率对齐。</li>
+    <li><b>北证50 与部分细分板块</b>为媒体口径，未取得行情接口一手值，已从图表中剔除。</li>
+    <li><b>单日截面</b>：本页不含多日序列，按方法论要求不以单日数据下趋势或配置结论；"广度恶化先于指数回落"属框架性判断，需后续交易日验证。</li>
+    <li><b>静态快照</b>：页面为离线 HTML，图表数据写死于内联数组，无实时刷新；复现需按 F 节重新取数。</li>
+  </ul>
+
+  <h3>I. 变更记录</h3>
+  <p class="mini">v1.0（2026-11-15 15:17）：生成复盘表、指数图、传导链、表下说明与来源清单，内联 JS 校验通过。<br>v1.1（2026-11-15 15:49）：追加本附录 A–I（目标周期判定、取数路由、数据源清单、字段映射、栏目设计、F1–F13 计算方法、口径裁定规则、复现步骤、校验清单、局限说明），并新增页首锚点。<b>未改动任何行情数值、板块数据与既定结论</b>；本次追加过程中发现两融加总差 75.02 亿，按 R6 记为待核实。</p>
+</section>
+
+</div>
+<script>
+(function () {
+  var names = ['创业板指', '科创50', '深证成指', '沪深300', '上证指数', '上证50'];
+  var vals = [-3.32, -2.30, -2.05, -0.68, -0.59, 0.11];
+  var bars = vals.map(function (v) {
+    return { value: v, itemStyle: { color: v >= 0 ? '#c62828' : '#2e7d32' } };
+  });
+  echarts.init(document.getElementById('idxChart')).setOption({
+    tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, formatter: '{b}: {c}%' },
+    grid: { left: 92, right: 70, top: 12, bottom: 28 },
+    xAxis: {
+      type: 'value', name: '%', max: 1, min: -4,
+      axisLabel: { color: '#6b7280' },
+      splitLine: { lineStyle: { color: '#eceff3' } }
+    },
+    yAxis: {
+      type: 'category', data: names,
+      axisLabel: { color: '#374151', fontSize: 12 },
+      axisLine: { lineStyle: { color: '#d1d5db' } },
+      axisTick: { show: false }
+    },
+    series: [{
+      type: 'bar', data: bars, barWidth: '52%',
+      label: { show: true, position: 'right', formatter: '{c}%', color: '#374151', fontSize: 12 }
+    }]
+  });
+})();
+</script>
+</body>
+</html>

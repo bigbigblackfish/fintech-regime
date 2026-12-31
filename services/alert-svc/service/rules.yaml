@@ -1,0 +1,27 @@
+version: 1
+rules:
+  - id: regime_bear_confirmed
+    name: 熊市状态确认
+    when:
+      all:
+        - {feature: regime, op: "==", value: BEAR}
+        - {feature: confidence, op: ">=", value: 0.75}
+        - {feature: changepoint_confirmed, op: "==", value: true}
+        - {feature: stability_days, op: ">=", value: 2}
+    for_days: 2
+    severity: HIGH
+    channels: [websocket, audit]
+    message: "熊市状态已连续 {{stability_days}} 日确认（置信度 {{confidence}}）"
+    compliance:
+      disclosure: RESTRICTED
+      require_approval: true
+
+  - id: macro_stale_warning
+    name: 宏观特征陈旧度超限
+    when:
+      any:
+        - {feature: pmi_staleness_days, op: ">", value: 45}
+        - {feature: cpi_staleness_days, op: ">", value: 60}
+    severity: MEDIUM
+    channels: [websocket]
+    remediation: RECOMPUTE

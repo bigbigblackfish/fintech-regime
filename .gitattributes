@@ -1,0 +1,14 @@
+* text=auto eol=lf
+*.sh text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+bootstrap.sh text eol=lf
+
+# 批处理交给 cmd.exe 解释，用 CRLF。LF-only 的 .cmd 在部分跳转场景会出问题，
+# 而这些文件要随离线包分发到同学机器上。
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
+# PowerShell 脚本带 UTF-8 BOM，PowerShell 5.1 才能正确读里面的中文。
+# BOM 是字节级的，text 过滤器不碰它，但明确写出来以免有人用工具剥掉。
+*.ps1 text eol=crlf

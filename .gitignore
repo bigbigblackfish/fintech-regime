@@ -1,0 +1,120 @@
+# 课堂凭据分发策略（2026-11-22 定案，见 delivery/00 安全自查节）：
+#   入库：.env（局域网口令+LLM主密钥）、configs/mcp_servers.json、mcp.json、
+#         demo-video/agent/config.json（api_key_enc 加密态，配套主密钥已在 .env）。
+#   理由：都只在教室局域网/班级内生效，学生克隆即用；出课堂须整体重生成。
+#   仍排除：其余 .env.*、运行日志（audit.log）、构建中间产物。
+.env.*
+!.env.example
+demo-video/agent/audit.log
+# 演示视频产线的中间产物与成片（可由 demo-video/*.sh 重新生成，不入库）
+# *.mp4 已由上面的通用规则排除
+demo-video/frames/
+demo-video/runs/
+
+# Python 本地环境
+.venv/
+.venv-test/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+
+# 系统与 IDE
+.DS_Store
+*.swp
+.idea/
+.vscode/
+
+# 构建产物（Flink 本地编译输出保留在 deploy/flink/build，可按需忽略）
+# deploy/flink/build/
+
+# ── 本地数据工作区（运行时挂载 / 体积数 GB，绝不入库）──
+# db/ 是本地行情备用库与原始 CSV/XLSX，只有临时探针脚本，不含需交付的代码
+db/
+
+# quartDB/ 以只读方式挂给容器（docker-compose: ./quartDB:/data/gyzq:ro），
+# 内含 2.3GB SQLite 库、1.8GB 新闻 CSV、研报语料与 Excel 源表。
+# 只入库其中的 ETL 代码与说明文档，其余为数据。
+quartDB/*
+!quartDB/_etl/
+!quartDB/*.md
+# 研报短文件名副本，只为容器能打开超长中文文件名。原文仍在 全球资金信息摘要/
+
+# ═══════════════════════════════════════════════
+#  仓库策略：仅入库代码与文档
+# ═══════════════════════════════════════════════
+
+# ── Node 依赖（由 npm install 重建，绝不入库）──
+node_modules/
+
+# ── Playwright E2E 产物（每次跑都重生成，不入库）──
+# 截图集是可再生的交付素材：用 npm run e2e 随时重跑就有，
+# 入库只会让仓库凭空多出几百 MB 二进制。
+services/web/e2e/screenshots/
+services/web/e2e/.artifacts/
+services/web/e2e/.report/
+services/web/test-results/
+services/web/playwright-report/
+
+# ── 历史文档镜像副本（落后于主树，见 docs/00-目录结构.md）──
+.deploy-source/
+
+# ── 部署期下载/编译的二进制 ──
+# 注意：GitHub 单文件上限 100MB，flink-dist jar 为 121MB 必须排除
+deploy/flink/build/
+# Flink 连接器 jar（共 6 个约 15MB，单文件最大 5.9MB）必须随仓库分发：
+# compose 以单文件方式挂载进 flink-jm/tm，缺失时容器起不来（一键启动红线）。
+# 大于 100MB 的 flink-dist 缓存仍在 build/ 被排除。
+!deploy/flink/lib/*.jar
+deploy/minio/minio
+deploy/minio/
+
+# ── 视频素材 ──
+*.mp4
+
+# ── 真实数据 ETL 的落盘产物（体积大，由脚本生成，非代码非文档）──
+# 注意：deploy/seed/realdata/ 下的 Python/Shell 脚本本身必须入库，
+# 它是任务一「用 MCP 采数据」的主体，评审从 Git 克隆后要能看到这些代码。
+deploy/seed/realdata/raw/
+deploy/seed/realdata/stage/
+deploy/seed/realdata/batches/
+
+# ── 宏观看板探索（独立研究工具，10MB+ 且含可重建产物与数据快照）──
+# 采集脚本、生成的 HTML 与数据快照均不入库；评估结论见 docs/21-看板探索与应用数据融合评估.md
+dashboard/
+
+# ── 覆盖率与本地报告 ──
+.coverage.*
+*.log
+logs/
+*.pid
+*.log.err
+
+# ── 本地临时目录（脚本运行产物、临时日志、一次性脚本）──
+temp/
+
+# ── 配置文件的手动备份（如 .gitignore.bak.20261010190747）──
+*.bak
+*.bak.*
+
+# ── 离线镜像与数据卷包（含数据库口令，体积数 GB，勿入库）──
+/offline-bundle/
+
+# ── Gitea 运维脚本的运行时产物（每次执行都会重生成，不入库）──
+deploy/gitea/set-static-ip-result.txt
+deploy/gitea/sync-address-result.txt
+
+# ── 培训材料包（含 11MB 的 .mp4，与上面「*.mp4 不入库」策略冲突）──
+# 留作离线包 / U 盘交付，不进 Git；需要看内容时用 docs/competition/ 下的其他文档
+docs/competition/效能平台绑定教程.zip
+docs/competition/效能平台绑定教程/
+
+# ── dashboard/ 的本地备份，源目录本身不入库，备份同样不入库 ──
+/dashboard-bak/
+
+# GitHub 公开快照不含课堂凭据四件套（仅班级 Gitea 仓分发）
+.env
+mcp.json
+configs/mcp_servers.json
+demo-video/agent/config.json

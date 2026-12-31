@@ -1,0 +1,11 @@
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+pydantic==2.10.4
+httpx==0.28.1
+clickhouse-connect==0.7.19
+redis==5.2.1
+PyYAML==6.0.2
+PyMySQL==1.1.1
+# 与 data-svc 相同：caching_sha2 完整认证依赖 cryptography。
+cryptography==44.0.0
+SQLAlchemy==2.0.36

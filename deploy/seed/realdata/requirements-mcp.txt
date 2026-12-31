@@ -1,0 +1,4 @@
+# 与 .venv-test 内 pytest/pydantic 共存；勿用无上限 mcp>=1（曾触发 ResolutionImpossible）
+mcp==2.3.0
+anyio>=4.0
+httpx>=0.27

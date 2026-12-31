@@ -1,0 +1,16 @@
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+pydantic==2.10.4
+httpx==0.28.1
+clickhouse-connect==0.7.19
+redis==5.2.1
+PyYAML==6.0.2
+PyMySQL==1.1.1
+# ★ 必须装：MySQL 8 默认认证插件是 caching_sha2_password。
+# 服务端密码缓存命中时 PyMySQL 走 fast path 不需要它，但缓存一旦失效
+# （MySQL 重启、REVOKE/GRANT 权限变更都会触发失效）就必须做完整认证，
+# 完整认证要用 RSA 交换密码 → 没有 cryptography 会直接抛
+# "'cryptography' package is required for sha256_password or caching_sha2_password"。
+# 这个坑很隐蔽：刚启动时能写进去，一改权限就全线 503。
+cryptography==44.0.0
+SQLAlchemy==2.0.36

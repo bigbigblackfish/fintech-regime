@@ -1,0 +1,13 @@
+---
+description: 数据、特征、预警、合规与工作台的改动边界
+globs: services/**/*.py,services/**/*.jsx,services/**/*.js
+alwaysApply: false
+---
+
+# 服务 → AGENTS.md §2
+
+规则正文见根目录 `AGENTS.md` §2（服务表、鉴权、分层、测试），改 `services/**` 前先读。
+
+最硬约束：可复用逻辑放 `packages/core`，服务只做传输和鉴权；SQL 参数绑定；不另加网关容器；改完跑 `python -m pytest tests/ -q --cov=packages --cov=services`，覆盖率 ≥30%。
+
+规则改动只编辑 `AGENTS.md`（见规则 `agents-source`）。

@@ -1,0 +1,13 @@
+# Every address this Gitea server has been reachable under on the classroom LAN.
+#
+# sync-gitea-address.ps1 rewrites exactly these to the live address. The list
+# is a whitelist on purpose: a blanket "rewrite every 192.168.0.x" rule would
+# also rewrite the router gateway (192.168.0.1) that set-static-ip.ps1 needs.
+#
+# Add a new line whenever the machine is given another address, so the next
+# drift is cleaned up automatically.
+192.168.0.101
+192.168.0.102
+192.168.0.103
+192.168.0.104
+192.168.0.107

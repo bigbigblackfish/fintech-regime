@@ -1,0 +1,164 @@
+[
+  {
+    "id": "00",
+    "visual": "card:intro",
+    "subtitle": "上海科技大学第一届金融科技竞赛",
+    "text": "金融市场状态识别与智能投研平台。",
+    "audio": "frames/audio/vo-00.mp3",
+    "vo_dur": 3.74,
+    "shot_dur": 4.64
+  },
+  {
+    "id": "01",
+    "visual": "shot:09-cross-research",
+    "subtitle": "市场状态会动态切换，单一模型难以刻画",
+    "text": "资产价格从不围绕单一分布波动。宏观周期、流动性、风险偏好与突发事件，让市场在牛市、熊市与震荡之间不断切换。识别这种切换，是量化投研的起点，也是难点。",
+    "audio": "frames/audio/vo-01.mp3",
+    "vo_dur": 16.92,
+    "shot_dur": 17.82
+  },
+  {
+    "id": "02",
+    "visual": "shot:02-lite-board",
+    "subtitle": "数据 → 特征 → 状态 → 服务，全链路闭环",
+    "text": "我们构建了一套分布式金融市场状态监控平台：从多源数据接入，到特征计算与状态识别，再到接口、推送与自研网页看板，形成从数据到模型、从模型到预测的完整闭环。",
+    "audio": "frames/audio/vo-02.mp3",
+    "vo_dur": 16.01,
+    "shot_dur": 16.91
+  },
+  {
+    "id": "03",
+    "visual": "arch:framework",
+    "subtitle": "架构说明 · 四层架构自上而下",
+    "text": "系统按四层组织。上层接入行情、宏观和舆情。存储层用 MySQL、ClickHouse、Redis 和 MinIO。特征与模型层做日频特征、主成分和隐马尔可夫识别。最上层由数据、特征、预警服务和工作台提供查询与看板。",
+    "audio": "frames/audio/vo-03.mp3",
+    "vo_dur": 22.18,
+    "shot_dur": 23.08
+  },
+  {
+    "id": "04",
+    "visual": "arch:topology",
+    "subtitle": "架构说明 · 服务拓扑与数据流向",
+    "text": "采集任务把数据送入队列，经实时计算和批处理形成特征，质量探针同步检查。结果写入 ClickHouse、MySQL、Redis 和 MinIO。其上是数据、特征、预警、合规四个微服务，工作台读取结果并接收推送。",
+    "audio": "frames/audio/vo-04.mp3",
+    "vo_dur": 20.28,
+    "shot_dur": 21.18
+  },
+  {
+    "id": "05",
+    "visual": "shot:06-browser",
+    "subtitle": "任务一 · 明细行情七百六十万条",
+    "text": "任务一解决数据问题。股票、指数、债券、商品、汇率与宏观指标，先映射到统一数据模型，校验通过后再按贴源、明细、汇总、应用分层入库。截至十二月九日复核，明细行情七百六十万条，覆盖一万五千余个标的。",
+    "audio": "frames/audio/vo-05.mp3",
+    "vo_dur": 21.58,
+    "shot_dur": 22.48
+  },
+  {
+    "id": "06",
+    "visual": "shot:11-ingest",
+    "subtitle": "质量、时点与血缘，让数字可追溯",
+    "text": "完整性、一致性与时效性三类质量探针结果落库可查。宏观数据按当时可得的时点拼接，避免前视偏差。字段血缘记录从原始数据到特征的每一步。",
+    "audio": "frames/audio/vo-06.mp3",
+    "vo_dur": 15.12,
+    "shot_dur": 16.02
+  },
+  {
+    "id": "07",
+    "visual": "shot:05-news",
+    "subtitle": "新闻与公告 · PDF 可预览",
+    "text": "财经新闻与公司公告走同一套接入链路；演示选公告栏目，PDF 落在 MinIO，左侧列表、右侧直接预览，补充文本侧的观察视角。",
+    "audio": "frames/audio/vo-07.mp3",
+    "vo_dur": 8.42,
+    "shot_dur": 9.32
+  },
+  {
+    "id": "08",
+    "visual": "shot:08-model-library",
+    "subtitle": "任务二 · 四个主成分，解释方差百分之九十三",
+    "text": "任务二聚焦状态识别。我们在日频宽表上计算波动、动量、相关性与风险特征，再用主成分分析提取市场共同因子。十二月十七日按扩池后的宽表重跑，四个主成分累计解释百分之九十三的方差。",
+    "audio": "frames/audio/vo-08.mp3",
+    "vo_dur": 18.48,
+    "shot_dur": 19.38
+  },
+  {
+    "id": "09",
+    "visual": "shot:07-gyzq-board",
+    "subtitle": "主办方数据已接入应用并持续更新",
+    "text": "主办方的价格、宏观日历与新闻资讯已进入国元数据页与研究链路，不是只入库保存。研报按赛题要求归档备查，正文为脱敏文字，演示不展开研报频道，避免合规疑问。",
+    "audio": "frames/audio/vo-09.mp3",
+    "vo_dur": 17.66,
+    "shot_dur": 18.56
+  },
+  {
+    "id": "10",
+    "visual": "shot:01-dashboard",
+    "subtitle": "状态看板 · 结论与依据同时呈现",
+    "text": "状态看板展示最新判定：市场状态、后验概率、投资方向、权益与防御权重，以及每一步判断依据。每条结论都能展开看到依据，而不是一个孤立的标签。",
+    "audio": "frames/audio/vo-10.mp3",
+    "vo_dur": 14.23,
+    "shot_dur": 15.13
+  },
+  {
+    "id": "11",
+    "visual": "shot:03-invest-board",
+    "subtitle": "投资看板 · 五类资产读数与历史分位",
+    "text": "投资看板把库内指标按宏观、汇率、债券、商品、股票五类展开，读数配有历史分位与变动说明，帮助分析人员快速理解当前所处位置。",
+    "audio": "frames/audio/vo-11.mp3",
+    "vo_dur": 13.94,
+    "shot_dur": 14.84
+  },
+  {
+    "id": "12",
+    "visual": "shot:04-heatmap",
+    "subtitle": "任务三 · 接口服务与状态热力图",
+    "text": "任务三把能力服务化。REST 与 GraphQL 提供查询，预警通过网页套接字实时推送；自研看板提供状态热力图，让历史状态的切换一目了然。",
+    "audio": "frames/audio/vo-12.mp3",
+    "vo_dur": 12.91,
+    "shot_dur": 13.81
+  },
+  {
+    "id": "13",
+    "visual": "shot:13-research-macro",
+    "subtitle": "研究空间 · 按角色划分的权限视野",
+    "text": "工作台按角色划分视野。实习生只进入投研页面，分析师还可进入研究空间，以及数据接入与运行日志。五类资产的研究页读取各自的状态与特征目录。",
+    "audio": "frames/audio/vo-13.mp3",
+    "vo_dur": 14.21,
+    "shot_dur": 15.11
+  },
+  {
+    "id": "14",
+    "visual": "shot:12-run-logs",
+    "subtitle": "运行日志、鉴权限流与合规审计",
+    "text": "运行日志留下接入与作业过程。登录采用令牌鉴权，接口默认限流。合规服务对字段分级，导出前做披露检查，越权访问返回拒绝。",
+    "audio": "frames/audio/vo-14.mp3",
+    "vo_dur": 13.15,
+    "shot_dur": 14.05
+  },
+  {
+    "id": "15",
+    "visual": "shot:10-invest-board-plus",
+    "subtitle": "升级板 · 五板块下钻，图形与依据同屏",
+    "text": "投资看板的升级板按宏观、汇率、债券、商品、股票五个板块下钻，图形、读数和依据放在同一屏。",
+    "audio": "frames/audio/vo-15.mp3",
+    "vo_dur": 10.27,
+    "shot_dur": 11.17
+  },
+  {
+    "id": "16",
+    "visual": "shot:17-research-equity",
+    "subtitle": "股票研究 · 状态、特征与证据同屏",
+    "text": "股票研究页读取该层状态、特征目录和模型卡片。决定数字与证据放在同一屏，方便分析人员核对。",
+    "audio": "frames/audio/vo-16.mp3",
+    "vo_dur": 9.91,
+    "shot_dur": 10.81
+  },
+  {
+    "id": "17",
+    "visual": "card:outro",
+    "subtitle": "一键启动 · 266 项通过 · 覆盖率 54％",
+    "text": "一条命令即可拉起整套技术栈。十二月九日复核，两百六十六项自动化测试通过，覆盖率百分之五十四，高于赛题百分之三十的门槛。从数据到模型，从状态到决策。",
+    "audio": "frames/audio/vo-17.mp3",
+    "vo_dur": 15.1,
+    "shot_dur": 16.0
+  }
+]

@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#e8edf5">
+<meta name="description" content="金融市场状态识别与智能投研平台 · 任务三：可视化平台、微服务、认证与限流">
+<title>任务三 · 可视化平台与系统建设 | 金融科技竞赛</title>
+<style>
+/* 答辩增强浅色：任务三页；主题 docs/05；表述 docs/18；样板对照 system-framework / task2-framework */
+:root{
+  --bg:#e8edf5; --bg2:#dfe6f2; --panel:#ffffff; --panel2:#f3f6fc;
+  --line:#c5d0e3; --line2:#9aadc8;
+  --fg:#0f1b2e; --fg2:#2a3a55; --fg3:#5a6d8c;
+  --accent:#0f4fbf; --accent2:#1558c7;
+  --green:#0a7a5a; --amber:#a66a08; --red:#c03434; --violet:#5b4db8;
+  --main:#0f4fbf; --backup:#0a7a5a; --ctrl:#a66a08;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Courier New",monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:56px}
+body{
+  margin:0; color:var(--fg);
+  background:
+    radial-gradient(900px 380px at 92% -80px, rgba(15,79,191,.08), transparent 60%),
+    var(--bg);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-size:16px; line-height:1.65; -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+/* 仅正文容器留底边距；Hero/导航内的 .wrap 不得继承大底边距（此前 64px 造成头重脚轻） */
+main.wrap{padding-bottom:48px}
+a{color:var(--accent2);text-decoration:none}
+a:hover{text-decoration:underline}
+
+header.hero{
+  position:relative;overflow:hidden;color:#eaf2ff;
+  padding:28px 0 24px;
+  background:
+    radial-gradient(700px 280px at 82% -10%, rgba(96,156,255,.18), transparent 65%),
+    linear-gradient(155deg,#071528 0%,#0c2348 50%,#123a7a 100%);
+  box-shadow:0 1px 0 var(--line2), 0 8px 22px rgba(7,21,40,.16);
+}
+header.hero::before{
+  content:"";position:absolute;top:0;left:0;right:0;height:4px;
+  background:linear-gradient(90deg,var(--main) 0%,var(--backup) 50%,var(--ctrl) 100%);
+}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:10px;margin:0 0 8px;
+  color:#8fc0ff;font-size:13px;letter-spacing:.2em;font-weight:600;
+}
+.eyebrow::before{content:"";width:22px;height:2px;border-radius:2px;background:#6ea8ff}
+h1{
+  font-size:clamp(28px,4vw,40px);line-height:1.2;margin:0 0 8px;font-weight:800;letter-spacing:-.02em;
+  color:#fff;
+}
+.sub{color:#b8cceb;font-size:16px;margin:0 0 12px;max-width:none}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.badge{
+  display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;
+  font-size:13px;font-weight:600;border:1px solid rgba(140,190,255,.4);
+  background:rgba(7,21,40,.5);color:#d6e6ff;
+}
+.dot{width:8px;height:8px;border-radius:50%;flex:none}
+.d-main{background:#6ea8ff}.d-backup{background:#3dbe96}.d-ctrl{background:#e0a84a}
+
+nav.toc{
+  position:sticky;top:0;z-index:20;
+  background:rgba(255,255,255,.94);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);
+  box-shadow:0 1px 0 rgba(15,27,46,.04);
+}
+nav.toc ul{display:flex;flex-wrap:wrap;gap:2px;list-style:none;margin:0;padding:5px 0}
+nav.toc a{
+  display:block;padding:5px 12px;border-radius:6px;color:var(--fg2);font-size:14px;font-weight:600;
+}
+nav.toc a:hover{background:var(--panel2);color:var(--fg)}
+nav.toc a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+section{margin:28px 0 0;scroll-margin-top:48px}
+main > section:first-child{margin-top:20px}
+h2{
+  font-size:22px;margin:0 0 4px;font-weight:800;letter-spacing:-.01em;color:var(--fg);
+  padding-bottom:8px;
+  border-bottom:none;
+  background:linear-gradient(90deg,var(--accent) 0,rgba(15,79,191,.35) 240px,var(--line) 460px) bottom / 100% 2px no-repeat;
+}
+.lead{color:var(--fg2);margin:0 0 12px;font-size:15px;max-width:none;line-height:1.7}
+
+.frame{
+  background:var(--bg2);border:1px solid var(--line2);border-radius:14px;
+  padding:14px 14px;overflow-x:auto;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.65);
+}
+.frame svg{display:block;margin:0 auto;min-width:920px;width:100%;height:auto}
+.legend{
+  display:flex;flex-wrap:wrap;gap:12px 20px;margin:10px 0 0;padding:0;list-style:none;
+  font-size:13px;color:var(--fg2);font-weight:600;
+}
+.legend li{display:inline-flex;align-items:center;gap:8px}
+.swatch{width:28px;height:4px;border-radius:2px;flex:none}
+.swatch.solid{background:var(--main)}
+.swatch.dash{background:transparent;border-top:4px dashed var(--backup);height:0}
+.swatch.ctrl{background:var(--ctrl)}
+.swatch.promote{background:var(--green);height:4px}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+@media (max-width:900px){.grid2,.grid3{grid-template-columns:1fr}}
+
+.card{
+  background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;
+  box-shadow:0 1px 3px rgba(15,27,46,.07);
+}
+.card h3{margin:0 0 8px;font-size:16px;font-weight:700;color:var(--fg)}
+.card p,.card li{font-size:14px;color:var(--fg2);margin:0}
+.card ul{margin:8px 0 0;padding-left:1.15em}
+.card li{margin:4px 0}
+.card .note{
+  margin-top:10px;padding:10px 12px;border-radius:8px;font-size:13px;line-height:1.55;
+  background:rgba(10,122,90,.06);border-left:3px solid var(--backup);color:var(--fg2);
+}
+.tag{
+  display:inline-block;font-size:11px;font-weight:700;letter-spacing:.04em;
+  padding:2px 8px;border-radius:4px;vertical-align:middle;margin-left:6px;
+}
+.tag-main{background:rgba(15,79,191,.1);color:#0c3f99;border:1px solid rgba(15,79,191,.28)}
+.tag-backup{background:rgba(10,122,90,.1);color:#086348;border:1px solid rgba(10,122,90,.28)}
+.tag-ctrl{background:rgba(166,106,8,.1);color:#8a5600;border:1px solid rgba(166,106,8,.28)}
+.tag-data{background:rgba(91,77,184,.1);color:#4338a0;border:1px solid rgba(91,77,184,.28)}
+
+table.cmp{
+  width:100%;border-collapse:collapse;font-size:14px;
+  background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;
+  box-shadow:0 1px 3px rgba(15,27,46,.06);
+}
+table.cmp th,table.cmp td{
+  text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top;
+}
+table.cmp th{background:var(--panel2);color:var(--fg2);font-weight:700;font-size:13px}
+table.cmp tr:last-child td{border-bottom:0}
+table.cmp tr:hover td{background:rgba(15,79,191,.04)}
+.mono{font-family:var(--mono);font-size:.88em}
+
+footer.note{
+  margin-top:32px;padding-top:14px;border-top:1px solid var(--line);
+  font-size:13px;color:var(--fg3);
+}
+
+.n{font-family:inherit;font-size:12px;fill:var(--fg);font-weight:600}
+.n-sm{font-size:10.5px;fill:var(--fg2);font-weight:500}
+.n-xs{font-size:9.5px;fill:var(--fg3);font-weight:500}
+.box{stroke-width:1.75;rx:8}
+.box-main{fill:#e4eefc;stroke:var(--main)}
+.box-backup{fill:#e3f5ef;stroke:var(--backup)}
+.box-store{fill:#ffffff;stroke:var(--line2)}
+.box-svc{fill:#fff6e8;stroke:var(--amber)}
+.box-ctrl{fill:#fff6e8;stroke:var(--ctrl)}
+.box-web{fill:#dce8fb;stroke:#0c2348}
+.arrow{fill:none;stroke-width:1.85}
+.arrow-main{stroke:var(--main)}
+.arrow-backup{stroke:var(--backup);stroke-dasharray:5 3.5}
+.arrow-promote{stroke:var(--green);stroke-width:2.4}
+.arrow-ctrl{stroke:var(--ctrl);stroke-width:1.85}
+.arrow-muted{stroke:var(--line2)}
+.lane{fill:rgba(255,255,255,.45);stroke:var(--line2);stroke-width:1.25;stroke-dasharray:5 4;rx:12}
+.lane-lab{font-size:10.5px;fill:var(--fg2);font-weight:700;letter-spacing:.04em}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">上海科技大学 · 第一届金融科技竞赛</p>
+    <h1>任务三 · 可视化平台与系统建设</h1>
+    <p class="sub">金融市场状态识别与智能投研平台 · 自研 Web、数据 / 特征 / 预警微服务、REST · GraphQL · WebSocket、JWT 与限流</p>
+    <ul class="badges">
+      <li class="badge"><span class="dot d-main"></span>查询与看板</li>
+      <li class="badge"><span class="dot d-backup"></span>推送与热缓存</li>
+      <li class="badge"><span class="dot d-ctrl"></span>认证与限流</li>
+    </ul>
+  </div>
+</header>
+
+<nav class="toc" aria-label="页面导航">
+  <div class="wrap">
+    <ul>
+      <li><a href="#overview">总览</a></li>
+      <li><a href="#views">三个视图</a></li>
+      <li><a href="#api">接口面</a></li>
+      <li><a href="#security">认证与限流</a></li>
+      <li><a href="#cache">缓存</a></li>
+      <li><a href="#boundary">边界与状态</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<section id="overview">
+  <h2>1. 平台总览</h2>
+  <p class="lead">工作台经前端代理访问数据、特征、预警、合规四个服务。页面只读任务一、二已发布的查询与模型结果，不在前端重算状态。蓝色为查询与看板路径；绿色为 WebSocket 与热缓存；琥珀为登录、令牌校验与限流。</p>
+  <div class="frame" role="img" aria-label="任务三平台总览图">
+    <svg viewBox="0 0 1100 340" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="am" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#0f4fbf"/></marker>
+        <marker id="ab" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#0a7a5a"/></marker>
+        <marker id="ac" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#a66a08"/></marker>
+        <marker id="ah" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#5a6d8c"/></marker>
+      </defs>
+
+      <rect class="lane" x="16" y="36" width="150" height="268"/>
+      <text class="lane-lab" x="28" y="26">① 工作台</text>
+      <rect class="lane" x="182" y="36" width="168" height="268"/>
+      <text class="lane-lab" x="194" y="26">② 前端代理</text>
+      <rect class="lane" x="366" y="36" width="400" height="268"/>
+      <text class="lane-lab" x="378" y="26">③ 微服务</text>
+      <rect class="lane" x="782" y="36" width="160" height="268"/>
+      <text class="lane-lab" x="794" y="26">④ 存储</text>
+      <rect class="lane" x="958" y="36" width="126" height="268"/>
+      <text class="lane-lab" x="970" y="26">⑤ 认证与文档</text>
+
+      <rect class="box box-web" x="32" y="72" width="118" height="88"/>
+      <text class="n" x="91" y="104" text-anchor="middle">React 工作台</text>
+      <text class="n-xs" x="91" y="122" text-anchor="middle">:5173</text>
+      <text class="n-xs" x="91" y="138" text-anchor="middle">投研 / 研究 / 系统</text>
+
+      <rect class="box box-web" x="32" y="188" width="118" height="72"/>
+      <text class="n-sm" x="91" y="216" text-anchor="middle">看板 · 热力图</text>
+      <text class="n-sm" x="91" y="234" text-anchor="middle">特征分析</text>
+
+      <rect class="box box-main" x="200" y="88" width="132" height="56"/>
+      <text class="n" x="266" y="114" text-anchor="middle">路径前缀转发</text>
+      <text class="n-xs" x="266" y="130" text-anchor="middle">按前缀转发</text>
+
+      <rect class="box box-backup" x="200" y="172" width="132" height="56"/>
+      <text class="n" x="266" y="198" text-anchor="middle">WS 升级</text>
+      <text class="n-xs" x="266" y="214" text-anchor="middle">/ws/alerts</text>
+
+      <rect class="box box-svc" x="392" y="56" width="130" height="52"/>
+      <text class="n" x="457" y="80" text-anchor="middle">data-svc</text>
+      <text class="n-xs" x="457" y="96" text-anchor="middle">8001 · 行情查询</text>
+
+      <rect class="box box-svc" x="560" y="56" width="130" height="52"/>
+      <text class="n" x="625" y="80" text-anchor="middle">feature-svc</text>
+      <text class="n-xs" x="625" y="96" text-anchor="middle">8002 · 模型 / GQL</text>
+
+      <rect class="box box-svc" x="392" y="140" width="130" height="52"/>
+      <text class="n" x="457" y="164" text-anchor="middle">alert-svc</text>
+      <text class="n-xs" x="457" y="180" text-anchor="middle">8003 · 规则 / WS</text>
+
+      <rect class="box box-svc" x="560" y="140" width="130" height="52"/>
+      <text class="n" x="625" y="164" text-anchor="middle">compliance</text>
+      <text class="n-xs" x="625" y="180" text-anchor="middle">8004 · 导出审计</text>
+
+      <text class="n-xs" x="566" y="220" fill="#5a6d8c">四服务直连；不另设网关容器</text>
+
+      <rect class="box box-store" x="800" y="56" width="124" height="44"/>
+      <text class="n-sm" x="862" y="82" text-anchor="middle">ClickHouse</text>
+      <rect class="box box-store" x="800" y="116" width="124" height="44"/>
+      <text class="n-sm" x="862" y="142" text-anchor="middle">MySQL 注册</text>
+      <rect class="box box-backup" x="800" y="176" width="124" height="44"/>
+      <text class="n-sm" x="862" y="202" text-anchor="middle">Redis 热特征</text>
+      <rect class="box box-store" x="800" y="236" width="124" height="40"/>
+      <text class="n-xs" x="862" y="260" text-anchor="middle">进程内 LRU</text>
+
+      <rect class="box box-ctrl" x="976" y="64" width="92" height="52"/>
+      <text class="n-sm" x="1022" y="86" text-anchor="middle">JWT</text>
+      <text class="n-xs" x="1022" y="102" text-anchor="middle">HS256</text>
+      <rect class="box box-ctrl" x="976" y="140" width="92" height="52"/>
+      <text class="n-sm" x="1022" y="162" text-anchor="middle">限流</text>
+      <text class="n-xs" x="1022" y="178" text-anchor="middle">Redis 计数</text>
+      <rect class="box box-ctrl" x="976" y="216" width="92" height="48"/>
+      <text class="n-sm" x="1022" y="244" text-anchor="middle">OpenAPI</text>
+
+      <!-- 连线：正交走泳道间隙；端点落边中点；不穿框 -->
+      <!-- ①→② -->
+      <path class="arrow arrow-main" marker-end="url(#am)" d="M150,116 H176 V116 H200"/>
+      <path class="arrow arrow-backup" marker-end="url(#ab)" d="M150,224 H176 V200 H200"/>
+
+      <!-- ②→③ 路径转发经 x=360 竖总线：左列直入；右列经上下行间隙 y=124 -->
+      <path class="arrow arrow-muted" d="M332,116 H360"/>
+      <path class="arrow arrow-muted" d="M360,82 V166"/>
+      <path class="arrow arrow-main" marker-end="url(#am)" d="M360,82 H392"/>
+      <path class="arrow arrow-main" marker-end="url(#am)" d="M360,166 H392"/>
+      <path class="arrow arrow-muted" d="M360,124 H625"/>
+      <path class="arrow arrow-main" marker-end="url(#am)" d="M625,124 V108"/>
+      <path class="arrow arrow-main" marker-end="url(#am)" d="M625,124 V140"/>
+      <path class="arrow arrow-backup" marker-end="url(#ab)" d="M332,200 H348 V166 H392"/>
+
+      <!-- ③→④ 仅从右列服务右缘出，经 x=760 竖总线入存储（不穿左列框） -->
+      <path class="arrow arrow-muted" d="M690,82 H760"/>
+      <path class="arrow arrow-muted" d="M690,166 H760"/>
+      <path class="arrow arrow-muted" d="M760,78 V256"/>
+      <path class="arrow arrow-muted" marker-end="url(#ah)" d="M760,78 H800"/>
+      <path class="arrow arrow-muted" marker-end="url(#ah)" d="M760,138 H800"/>
+      <path class="arrow arrow-backup" marker-end="url(#ab)" d="M760,198 H800"/>
+      <path class="arrow arrow-muted" marker-end="url(#ah)" d="M760,256 H800"/>
+
+      <!-- ④→⑤ 存储右缘 → 认证与文档左缘中点 -->
+      <path class="arrow arrow-ctrl" marker-end="url(#ac)" d="M924,78 H952 V90 H976"/>
+      <path class="arrow arrow-ctrl" marker-end="url(#ac)" d="M924,198 H952 V166 H976"/>
+      <path class="arrow arrow-ctrl" marker-end="url(#ac)" d="M924,256 H952 V240 H976"/>
+    </svg>
+  </div>
+  <ul class="legend">
+    <li><span class="swatch solid"></span>查询与看板</li>
+    <li><span class="swatch dash"></span>推送与热缓存</li>
+    <li><span class="swatch ctrl"></span>认证 / 限流 / 文档</li>
+  </ul>
+</section>
+
+<section id="views">
+  <h2>2. 三个视图</h2>
+  <p class="lead">导航分投研、研究、系统管理。投研只读结论与热力图；研究可核对特征、主成分、异常与规则，并可发起按模型评估；系统管理收进采集、水位、质量与合规导出。实习生仅见投研层。</p>
+  <div class="grid3">
+    <div class="card">
+      <h3>状态看板 <span class="tag tag-main">默认页</span></h3>
+      <ul>
+        <li>最新 HMM 中文标签、映射后的牛 / 熊 / 震荡、后验概率、交易日、模型版本</li>
+        <li>方向与权益 / 防御权重，附接口返回的依据原文</li>
+        <li>样本外相对样本内似然比；高于 1.15 时警示样式，不隐藏数字</li>
+        <li>同一日规则基线并列；标题分清统计模型与规则</li>
+        <li>WebSocket 已连接后列出已推送预警；未触发不补假预警</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>状态热力图 <span class="tag tag-ctrl">对照带</span></h3>
+      <ul>
+        <li>上：交易日横轴；两行分别为 HMM 映射三类状态与规则基线</li>
+        <li>悬停显示原始中文标签、后验、模型版本；默认近 120 个交易日</li>
+        <li>下：少量预选标的 × 日期，默认着色 20 日波动；空值留白</li>
+        <li>债券图题写明收益率序列；不按标的编造牛熊矩阵</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>特征分析 <span class="tag tag-backup">研究</span></h3>
+      <ul>
+        <li>特征目录（可按类别筛选）</li>
+        <li>热特征：缓存来自 Redis 或 ClickHouse，展示本次耗时；非赛题四项达标证明</li>
+        <li>PCA 得分与时间；页脚版本 pca-market-v1</li>
+        <li>异常日期、序列与分数</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="api">
+  <h2>3. 接口面与路由</h2>
+  <p class="lead">/api/v1/features 在数据服务与特征服务同名、含义不同：前者为单标的特征行，后者为特征目录。工作台以路径前缀区分，由前端代理转发至对应服务。不另设 API 网关容器。</p>
+  <table class="cmp">
+    <thead>
+      <tr><th>工作台路径</th><th>转到</th><th>用途</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>/api/v1/bars、ingestion、quality、lineage、/health、/ready</td>
+        <td>数据服务 8001</td>
+        <td>行情与接入；此处 features 仍为单标的特征行</td>
+      </tr>
+      <tr>
+        <td>/feat</td>
+        <td>特征服务 8002</td>
+        <td>目录、热特征、HMM、对照、PCA、配置、GraphQL</td>
+      </tr>
+      <tr>
+        <td>/alert</td>
+        <td>预警服务 8003</td>
+        <td>规则、按模型评估</td>
+      </tr>
+      <tr>
+        <td>/ws/alerts</td>
+        <td>预警服务（WebSocket 升级）</td>
+        <td>仅推送预警，不改行情推送</td>
+      </tr>
+      <tr>
+        <td>/comp</td>
+        <td>合规服务 8004</td>
+        <td>导出与审计；角色以令牌为准</td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="grid2" style="margin-top:16px">
+    <div class="card">
+      <h3>REST 与 GraphQL</h3>
+      <ul>
+        <li>REST 继续承担命令与单资源查询</li>
+        <li>GraphQL 仅特征服务 /graphql（经 /feat/graphql）：查询 dashboard，参数为交易日</li>
+        <li>返回最新 HMM、配置依据、该日规则基线、披露提示；调用现有函数，不新写 SQL</li>
+        <li>披露提示读取失败时该字段为空，看板其余字段仍返回</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>OpenAPI</h3>
+      <ul>
+        <li>各服务既有 /docs，不另建文档站</li>
+        <li>工作台页脚给出数据、特征、预警、合规四个入口</li>
+        <li>GraphQL 字段说明写在 schema，可在自带查询页查看</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="security">
+  <h2>4. 认证与限流</h2>
+  <p class="lead">正式通知将 REST、GraphQL、WebSocket、JWT 或 OAuth2、限流、OpenAPI 列为统一要求。角色以令牌为准；存活与就绪探针不鉴权，避免容器健康检查失败。</p>
+  <div class="grid2">
+    <div class="card">
+      <h3>JWT <span class="tag tag-ctrl">统一要求</span></h3>
+      <ul>
+        <li>算法 HS256；密钥来自环境变量 JWT_SECRET</li>
+        <li>演示账号：分析师 analyst、实习生 intern；口令来自环境变量</li>
+        <li>登录：特征服务 POST /api/v1/auth/login；返回令牌与角色，有效期 8 小时</li>
+        <li>四业务服务校验 Authorization Bearer；未登录业务接口返回 401</li>
+        <li>合规导出读令牌角色；不再以请求头 X-Role 作为权限依据</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>API 限流 <span class="tag tag-ctrl">统一要求</span></h3>
+      <ul>
+        <li>Redis 按用户与路径分组计数</li>
+        <li>默认 100 次 / 60 秒；次数与窗口可配置</li>
+        <li>超限返回 429</li>
+        <li>/health、/ready、登录接口不计入业务限额</li>
+        <li>满足「有限流」；不表示已达并发 100 的性能指标</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="cache">
+  <h2>5. 缓存</h2>
+  <p class="lead">赛题要求 Redis 与本地缓存。本仓库服务为 Python：热特征走 Redis；本地缓存用进程内最近最少使用缓存对应同一职责，不为此增加 Java 进程。</p>
+  <table class="cmp">
+    <thead>
+      <tr><th>层次</th><th>内容</th><th>说明</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Redis 热特征</td>
+        <td>键含特征版本；TTL 60 秒</td>
+        <td>宽表重算后避免读到旧值；命中耗时可展示，非端到端达标证明</td>
+      </tr>
+      <tr>
+        <td>进程内 LRU</td>
+        <td>特征目录、最新一条 HMM</td>
+        <td>键带模型版本或特征版本；容量小</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="boundary">
+  <h2>6. 边界与完成状态</h2>
+  <p class="lead">任务三主链路已可演示：看板、热力图、特征分析、预警订阅、JWT、限流、GraphQL dashboard、四服务 OpenAPI 入口。跨资产与舆情仍按抽样表述；在线状态表规则基线与 HMM 分开展示。四项性能仅本机单客户端测量，未写成达标。</p>
+  <div class="grid2">
+    <div class="card">
+      <h3>已可演示</h3>
+      <ul>
+        <li>状态看板：HMM、依据、规则对照、似然比警示</li>
+        <li>热力图双时间带 + 横截面波动；债券收益率图题</li>
+        <li>特征分析：目录、热特征（二次命中 Redis）、PCA、异常</li>
+        <li>WebSocket 经代理握手；按模型评估未触发时明确说明</li>
+        <li>未带令牌 401；实习生导出拒绝；超限 429</li>
+        <li>GraphQL dashboard 与 REST 同日、同依据</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>本轮不做 / 未达标声明</h3>
+      <ul>
+        <li>加分：服务注册发现、可拖拽看板、压力测试报告</li>
+        <li>按标的 HMM；拖拽看板；特征重要性可视化</li>
+        <li>API 小于 50 毫秒、推送小于 100 毫秒、首屏小于 2 秒、并发大于 100：未达标，不引用为已达</li>
+        <li>热特征约亚毫秒级命中只说明缓存有效，不替代四项指标</li>
+      </ul>
+    </div>
+  </div>
+  <table class="cmp" style="margin-top:16px">
+    <thead>
+      <tr><th>赛题条目</th><th>状态</th><th>说明</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>数据 / 特征 / 状态查询</td><td>已落地</td><td>页面接既有 REST，不新造查询语义</td></tr>
+      <tr><td>WebSocket 预警</td><td>已落地</td><td>页面订阅；前端代理已转发</td></tr>
+      <tr><td>自研 Web 三视图</td><td>已落地</td><td>看板、热力图、特征分析</td></tr>
+      <tr><td>微服务拆分</td><td>已落地</td><td>数据 / 特征 / 预警 + 合规；无网关容器</td></tr>
+      <tr><td>REST + GraphQL + WS</td><td>已落地</td><td>GraphQL 为看板聚合一层</td></tr>
+      <tr><td>JWT + 限流 + OpenAPI</td><td>已落地</td><td>统一要求项；非加分项</td></tr>
+      <tr><td>Redis + 本地缓存</td><td>已落地</td><td>Redis 热特征；进程内 LRU 对应本地缓存</td></tr>
+      <tr><td>性能四项</td><td>本机已测未达标</td><td>详见 docs/11 第 10 节；不作为赛题达标引用</td></tr>
+      <tr><td>加分三项</td><td>本轮不做</td><td>注册发现、拖拽看板、压测报告</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<footer class="note">
+  金融市场状态识别与智能投研平台 · 任务三框架图 · 主题 docs/05 · 表述 docs/18 · 规划 docs/11 · 正式通知第 3.3 节
+</footer>
+</main>
+
+</body>
+</html>
